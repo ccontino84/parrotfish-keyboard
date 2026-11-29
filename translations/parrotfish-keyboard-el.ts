@@ -588,6 +588,10 @@
         <comment>typing aids</comment>
         <translation>Ανενεργά</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Καθυστέρηση μενού παρατεταμένου πατήματος</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -630,6 +634,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Το διάστημα μετατρέπει το :-) σε 🙂. Αλλιώς το προτείνει το κουμπί emoji</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Τόνος με παρατεταμένο πάτημα</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Το παρατεταμένο πάτημα επιλέγει τον πιο συχνό τόνο της γλώσσας που γράφετε</translation>
     </message>
 </context>
 <context>

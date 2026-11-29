@@ -589,6 +589,10 @@
         <comment>typing languages</comment>
         <translation>Brak</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Opóźnienie menu długiego naciśnięcia</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -631,6 +635,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Spacja zamienia :-) na 🙂. W przeciwnym razie proponuje je przycisk emoji</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Znak diakrytyczny długim naciśnięciem</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Długie naciśnięcie wybiera najczęstszy znak diakrytyczny języka, w którym piszesz</translation>
     </message>
 </context>
 <context>

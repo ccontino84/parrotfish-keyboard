@@ -589,6 +589,10 @@
         <comment>typing languages</comment>
         <translation>Niciuna</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Întârzierea meniurilor la apăsare lungă</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -631,6 +635,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Spațiul transformă :-) în 🙂. Altfel, butonul de emoji îl oferă</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Diacritic la apăsare lungă</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>O apăsare lungă selectează diacriticul cel mai folosit al limbii în care scrieți</translation>
     </message>
 </context>
 <context>

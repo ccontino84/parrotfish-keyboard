@@ -588,6 +588,10 @@
         <comment>typing languages</comment>
         <translation>Ei mitään</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Pitkän painalluksen valikon viive</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -630,6 +634,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Välilyönti muuttaa :-) muotoon 🙂. Muuten emojipainike tarjoaa sitä</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Aksentti pitkällä painalluksella</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Pitkä painallus valitsee kirjoituskielesi yleisimmän aksentin</translation>
     </message>
 </context>
 <context>

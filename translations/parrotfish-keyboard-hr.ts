@@ -589,6 +589,10 @@
         <comment>typing languages</comment>
         <translation>Nijedan</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Odgoda izbornika dugog pritiska</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -631,6 +635,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Razmak pretvara :-) u 🙂. Inače ga nudi gumb za emojije</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Dijakritika dugim pritiskom</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Dugi pritisak odabire najčešću dijakritiku jezika kojim pišete</translation>
     </message>
 </context>
 <context>

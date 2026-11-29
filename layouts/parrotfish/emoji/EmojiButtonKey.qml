@@ -49,7 +49,7 @@ CharacterKey {
 
     Timer {
         id: hold
-        interval: 500   // as Jolla's long press
+        interval: emojiKey.layout ? emojiKey.layout.longPressDelay : 500
         onTriggered: {
             emojiKey._held = true
             if (emojiKey.layout)

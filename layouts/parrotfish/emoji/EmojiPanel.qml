@@ -22,6 +22,7 @@ Item {
     property var recent: []   // the recent emoji, most used first
     property var picked: ({})   // the variant last picked per emoji: { emoji: variant }
     property bool longPressHint: true   // dots on emoji with variants
+    property int longPressDelay: 500
     property bool keyboardKey: false   // a key back to the letters (split landscape: no bar)
     property bool current: true   // its layout is the one in use: it takes touches
 
@@ -455,7 +456,7 @@ Item {
 
     Timer {
         id: longPress
-        interval: 500
+        interval: panel.longPressDelay
         onTriggered: panel._openMenu()
     }
 

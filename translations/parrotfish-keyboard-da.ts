@@ -588,6 +588,10 @@
         <comment>typing languages</comment>
         <translation>Ingen</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Forsinkelse for langt tryk-menuer</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -630,6 +634,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Mellemrum gør :-) til 🙂. Ellers tilbyder emoji-knappen det</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Accent ved langt tryk</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Et langt tryk vælger den mest brugte accent i det sprog, du skriver på</translation>
     </message>
 </context>
 <context>

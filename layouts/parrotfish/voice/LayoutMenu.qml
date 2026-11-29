@@ -94,7 +94,7 @@ Item {
 
     Timer {
         id: hold
-        interval: 500
+        interval: menu.layout ? menu.layout.longPressDelay : 500
         onTriggered: menu._openMenu()
     }
 

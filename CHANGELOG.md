@@ -5,6 +5,32 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 
 # Changelog
 
+## 1.4.1 (2026-11-29)
+
+### New
+
+- **Accent on long press** (Typing aids, off by default): a long press on
+  a letter selects the most used accent of the language you are typing in
+  (è in Italian, ä in German), so releasing types it. Moving the finger
+  selects as before; the menu's order doesn't change.
+- **Long-press menu delay** on the Typing page: how soon the long-press
+  menus open (250–800 ms, 500 by default, as before), on Parrotfish's
+  keys, the emoji key and the spacebar.
+
+### Fixed
+
+- *Typing languages*: turning on a third language turned off the others.
+- With no language installed for a layout's alphabet, a long press shows
+  all of a key's accents directly, not only ›.
+- Android apps: a word still underlined when you switched apps or closed
+  the keyboard was deleted, or typed twice, by the next key.
+
+### Improved
+
+- Dutch: ë comes before é in the long-press order (corpus counts).
+- The new settings texts were translated without native speakers:
+  corrections are welcome.
+
 ## 1.4.0 (2026-11-24)
 
 ### New

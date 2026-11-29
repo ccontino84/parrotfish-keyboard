@@ -588,6 +588,10 @@
         <comment>typing languages</comment>
         <translation>Aucune</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Délai des menus d'appui long</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -630,6 +634,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Espace transforme :-) en 🙂. Sinon, le bouton émoji le propose</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Accent sur appui long</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Un appui long sélectionne l'accent le plus utilisé de la langue où vous écrivez</translation>
     </message>
 </context>
 <context>

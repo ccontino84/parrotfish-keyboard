@@ -64,6 +64,12 @@ KeyboardLayout {
     // Shown on the spacebar until the engine knows the language.
     readonly property string arrangementName: arrangement.name
 
+    // Until a long press opens a menu, in ms (Jolla's: 500).
+    readonly property int longPressDelay: {
+        var ms = parseInt(longPressDelayConfig.value)
+        return ms >= 250 && ms <= 800 ? ms : 500
+    }
+
     // Key backgrounds (parrotfish/KeyBackground.qml).
     property string keyFill: keyFillConfig.value
     property string keyBorder: keyBorderConfig.value
@@ -73,6 +79,27 @@ KeyboardLayout {
     readonly property var punctuation: Languages.punctuation(_typingLanguages)
     // The accented letters the long-press menus show first; a change rebuilds the rows.
     readonly property string accentLetters: Languages.menuLetters(_typingLanguages)
+    // No typing language installed for the script: every accent shows, none behind ›.
+    readonly property bool allAccents: {
+        var revision = Languages.revision
+        return Languages.typing(languagesConfig.value, script).length === 0
+    }
+    // Read from the sources, not a property bound to them: a build runs in
+    // their change handlers, before such a property has followed.
+    function _menuLetters() {
+        return allAccents ? null : accentLetters
+    }
+    // The accents a long press starts on: the text's language's, as the
+    // language keys pick it; null with no language installed.
+    readonly property bool accentFirst: accentFirstConfig.value === true || accentFirstConfig.value === "true"
+    readonly property var startLetters: {
+        if (allAccents)
+            return null
+        var revision = Languages.revision
+        var codes = Languages.typing(languagesConfig.value, script)
+        var last = String(lastLanguageConfig.value)
+        return Languages.menuLetters([codes.indexOf(last) >= 0 ? last : codes[0]])
+    }
     // Again after a download changes the default (revision).
     readonly property var _typingLanguages: {
         var revision = Languages.revision
@@ -210,6 +237,7 @@ KeyboardLayout {
 
     onArrangementChanged: _build()
     onAccentLettersChanged: _build()
+    onAllAccentsChanged: _build()
     Component.onCompleted: {
         _updateGroupLanguage()
         _build()
@@ -269,7 +297,7 @@ KeyboardLayout {
         })
         var menus = function() {
             return Arrangements.menusOf(parrotfishLayout.arrangement,
-                                        parrotfishLayout._slotLetter(slot, ""), parrotfishLayout.accentLetters)
+                                        parrotfishLayout._slotLetter(slot, ""), parrotfishLayout._menuLetters())
         }
         key.accents = Qt.binding(function() { return menus().a })
         key.accentsShifted = Qt.binding(function() { return menus().A })
@@ -382,6 +410,18 @@ KeyboardLayout {
     }
 
     ConfigurationValue {
+        id: accentFirstConfig
+        key: "/apps/parrotfish-keyboard/long-press-accent"   // true, false (default)
+        defaultValue: false
+    }
+
+    ConfigurationValue {
+        id: longPressDelayConfig
+        key: "/apps/parrotfish-keyboard/long-press-delay"   // ms, 250-800 (default 500)
+        defaultValue: ""
+    }
+
+    ConfigurationValue {
         id: longPressHintConfig
         key: "/apps/parrotfish-keyboard/long-press-hint"   // dot, off
         defaultValue: "dot"
@@ -480,6 +520,7 @@ KeyboardLayout {
         recent: parrotfishLayout.emojiRecent
         picked: parrotfishLayout.emojiPicked
         longPressHint: parrotfishLayout.longPressHint
+        longPressDelay: parrotfishLayout.longPressDelay
         keyboardKey: parrotfishLayout.splitActive
         current: typeof keyboard !== "undefined" && keyboard.layout === parrotfishLayout
         height: parrotfishLayout._numberRowHeight + 4 * parrotfishLayout.keyHeight
@@ -538,6 +579,7 @@ KeyboardLayout {
     LongPressMenu {
         keyboardItem: typeof keyboard !== "undefined" ? keyboard : null
         layout: parrotfishLayout
+        delay: parrotfishLayout.longPressDelay
         onPicked: if (Arrangements.stickySigns.indexOf(sign) >= 0) stickyConfig.value = sign
     }
 
@@ -706,7 +748,7 @@ KeyboardLayout {
                 if (i + 1 === emojiAt)
                     keys.push(emojiKeyComponent.createObject(row3))
                 var k = spec.keys[i]
-                var menus = Arrangements.accentMenus(k.a || "", k.A || "", accentLetters, k.c)
+                var menus = Arrangements.accentMenus(k.a || "", k.A || "", _menuLetters(), k.c)
                 if (k.switchTo) {
                     keys.push(switchKeyComponent.createObject(rows[r], {"caption": k.c, "target": k.switchTo,
                                                                         "layout": parrotfishLayout}))

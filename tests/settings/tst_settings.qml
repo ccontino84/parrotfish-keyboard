@@ -184,7 +184,21 @@ Item {
             verify(!byLabel(a, "Replace emoticons").checked)
             byLabel(a, "Period on double space").clicked(null)
             verify(!byLabel(a, "Period on double space").checked, "switched off")
+            verify(!byLabel(a, "Accent on long press").checked, "off by default")
+            byLabel(a, "Accent on long press").clicked(null)
+            compare(Dconf.values["/apps/parrotfish-keyboard/long-press-accent"], true)
+            verify(byLabel(a, "Long-press menu delay") === null, "on the Typing page")
             a.destroy()
+            Dconf.values = {"/apps/parrotfish-keyboard/long-press-accent": true}
+            p = load("ParrotfishTyping.qml")
+            compare(byLabel(p, "Typing aids").value, "3 on")
+            var delay = byLabel(p, "Long-press menu delay")
+            compare(delay.value, 500, "Jolla's")
+            Dconf.values = {"/apps/parrotfish-keyboard/long-press-delay": "300"}
+            compare(delay.value, 300)
+            Dconf.values = {"/apps/parrotfish-keyboard/long-press-delay": "100"}
+            compare(delay.value, 500, "out of range")
+            p.destroy()
         }
 
         function test_layout() {

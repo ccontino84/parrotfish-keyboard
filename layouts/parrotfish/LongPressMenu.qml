@@ -3,13 +3,17 @@
 //
 // Our additions to Jolla's long-press menu (the Popper): the arrows to a
 // key's other letters (› and ‹, after `dwell` ms), the key's own letter in
-// its place (_fixOrder), and picked(sign) for the sticky key.
+// its place (_fixOrder), picked(sign) for the sticky key, our long-press
+// `delay` on our keys (Jolla's 500 ms on its layouts' keys), and the start
+// on an accent while the finger holds still (layout.accentFirst,
+// _startOnAccent).
 //
 // The Popper isn't an exported type: it is found among the keyboard's
 // children (two levels deep). Its cells are a ListModel ({labelText,
 // inputText}), swapped here; release() types the active cell through a key
 // of its own (PopupKey), passed to the input handler.
 import QtQuick 2.6
+import Sailfish.Silica 1.0
 import com.jolla.keyboard 1.0
 import "arrangements.js" as Arrangements
 
@@ -18,26 +22,52 @@ Item {
 
     property Item keyboardItem   // Jolla's keyboard (KeyboardBase)
     property Item layout         // the layout: only its keys are changed
-    property int dwell: 400
+    property int delay: 500
+    property int dwell: Math.round(delay * 0.8)
+    // How far the finger can move while holding still: sideways (fingers
+    // roll more that way) and up or down.
+    property real stillX: geometry.accentPopperCellWidth / 2
+    property real stillY: Theme.paddingMedium
     signal picked(string sign)
 
     property Item _popper: null
     property Item _popupKey: null
     property Item _row: null       // the Popper's row of cells
     property var _cells: null      // the Popper's ListModel
+    property var _expandTimer: null
+    // Jolla's touch areas (MultiPointTouchArea, MouseArea): finger moves.
+    property Item _touchArea: null
+    property Item _mouseArea: null
+    property var _point: null      // the finger's last place: {id, x, y}
     // While the other letters show: the menu's cells and the Popper's place.
     property var _saved: null
     // A switch was made: none until the finger leaves the arrow.
     property bool _switched: false
+    // Started on an accent, while the finger holds still: {cell, accent
+    // (cells), text (the first cell's), first and shown (their items), at
+    // (the finger's place then, or null)}.
+    property var _start: null
 
     onKeyboardItemChanged: _find()
     Component.onCompleted: _find()
+    Component.onDestruction: if (_expandTimer) _expandTimer.interval = 500
 
     function _find() {
         _popper = _findPopper(keyboardItem, 0)
         _popupKey = null
         _row = null
         _cells = null
+        _expandTimer = null
+        _touchArea = null
+        _mouseArea = null
+        var own = keyboardItem ? keyboardItem.children : []
+        for (var j = 0; j < own.length; ++j) {
+            if (own[j].touchPoints !== undefined && own[j].minimumTouchPoints !== undefined)
+                _touchArea = own[j]
+            else if (own[j].pressedButtons !== undefined && own[j].hoverEnabled !== undefined
+                     && own[j].anchors.fill === keyboardItem)
+                _mouseArea = own[j]
+        }
         if (!_popper)
             return
         var children = _popper.children
@@ -52,6 +82,8 @@ Item {
             var r = _popper.resources[i]
             if (r && typeof r.move === "function" && r.count !== undefined)
                 _cells = r
+            else if (r && r.interval !== undefined && r.triggeredOnStart !== undefined)
+                _expandTimer = r
         }
     }
 
@@ -76,6 +108,14 @@ Item {
     function _inLayout(item) {
         for (; item; item = item.parent)
             if (item === layout)
+                return true
+        return false
+    }
+
+    // A key of any Parrotfish layout: each one's menu then sets the same delay.
+    function _ours(item) {
+        for (; item; item = item.parent)
+            if (item.longPressDelay !== undefined && item.accentLetters !== undefined)
                 return true
         return false
     }
@@ -149,6 +189,11 @@ Item {
         _switched = true
         popper.activeCell = _arrowAt(under) !== "" ? under : -1
         _drawArrows(popper)
+        _feedback()
+    }
+
+    // As the Popper's on a new active cell.
+    function _feedback() {
         if (typeof SampleCache !== "undefined")
             SampleCache.play("/usr/share/sounds/jolla-ambient/stereo/keyboard_letter.wav")
         if (typeof buttonPressEffect !== "undefined")
@@ -158,17 +203,64 @@ Item {
     Connections {
         target: menu._popper
         onTargetChanged: {
+            // A running timer restarts with a new interval.
+            if (menu._expandTimer)
+                menu._expandTimer.interval = menu._ours(menu._popper.target) ? menu.delay : 500
             dwellTimer.stop()
             menu._saved = null
             menu._switched = false
+            menu._start = null   // its cells are gone
             menu._fixOrder()
         }
         onExpandedChanged: {
-            if (menu._popper.expanded)
+            if (menu._popper.expanded) {
                 menu._drawArrows(menu._popper)
+                menu._startOnAccent()
+            }
             menu._watchArrow()
         }
-        onActiveCellChanged: menu._watchArrow()
+        onActiveCellChanged: {
+            if (menu._start && menu._popper.activeCell !== menu._start.cell)
+                menu._endStart()
+            menu._watchArrow()
+        }
+    }
+
+    // Connected after Jolla's handlers: a move to another cell has ended the
+    // start already.
+    Connections {
+        target: menu._touchArea
+        onPressed: menu._touched(touchPoints)
+        onUpdated: menu._touched(touchPoints)
+    }
+
+    Connections {
+        target: menu._mouseArea
+        onPressed: menu._moved(1, mouse.x, mouse.y)
+        onPositionChanged: menu._moved(1, mouse.x, mouse.y)
+    }
+
+    function _touched(points) {
+        for (var i = 0; i < points.length; ++i)
+            _moved(points[i].pointId, points[i].x, points[i].y)
+    }
+
+    // A move ends the start: the cell under the finger is active again.
+    function _moved(id, x, y) {
+        _point = {"id": id, "x": x, "y": y}
+        var s = _start
+        if (!s)
+            return
+        if (!s.at) {
+            s.at = _point
+            return
+        }
+        var dx = (x - s.at.x) / stillX, dy = (y - s.at.y) / stillY
+        if (id !== s.at.id || dx * dx + dy * dy <= 1)
+            return
+        _endStart()
+        if (_popper && _popper.activeCell === s.cell)
+            _feedback()
     }
 
     Connections {
@@ -209,6 +301,55 @@ Item {
         if (_row)
             _row.x = popper.radius - want * geometry.accentPopperCellWidth
                      + Math.floor((popper.width - 2 * popper.radius - geometry.accentPopperCellWidth) * .5)
+    }
+
+    // The Popper's cell item showing `text`.
+    function _cellItem(text) {
+        var children = _row ? _row.children : []
+        for (var i = 0; i < children.length; ++i)
+            if (children[i].character === text && children[i].active !== undefined)
+                return children[i]
+        return null
+    }
+
+    // The cells stay as they are: the accent shows as the active one, and
+    // the finger's cell types it until the finger moves.
+    function _startOnAccent() {
+        var popper = _popper
+        var key = popper.target
+        if (!layout.accentFirst || !key || typeof key.moreAccents !== "string" || key.sticky === true
+                || !_inLayout(key) || keyboardItem.inSymView || keyboardItem.inSymView2 || !_cells)
+            return
+        var at = Arrangements.startAccent(key.accents, key.caption, layout.startLetters)
+        var text = keyboardItem.isShifted ? key.accentsShifted : key.accents
+        if (at < 0 || text.length !== key.accents.length)
+            return
+        var letter = text.charAt(at)
+        var cell = popper.activeCell, accent = -1
+        for (var i = 0; i < _cells.count; ++i)
+            if (_cells.get(i).labelText === letter)
+                accent = i
+        if (cell < 0 || cell >= _cells.count || accent < 0 || accent === cell)
+            return
+        var first = _cellItem(_cells.get(cell).labelText), shown = _cellItem(letter)
+        if (!first || !shown)
+            return
+        _start = {"cell": cell, "accent": accent, "text": _cells.get(cell).inputText, "first": first, "shown": shown,
+                  "at": _point}
+        _cells.setProperty(cell, "inputText", letter)
+        first.active = false
+        shown.active = true
+    }
+
+    function _endStart() {
+        var s = _start
+        if (!s)
+            return
+        _start = null
+        if (_cells && s.cell < _cells.count)
+            _cells.setProperty(s.cell, "inputText", s.text)
+        s.first.active = Qt.binding(function() { return menu._popper.activeCell === s.cell })
+        s.shown.active = Qt.binding(function() { return menu._popper.activeCell === s.accent })
     }
 
     // The arrows' cells show a MoreArrow (cells are made anew every time).

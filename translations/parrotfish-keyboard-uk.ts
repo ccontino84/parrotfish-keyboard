@@ -589,6 +589,10 @@
         <comment>typing aids</comment>
         <translation>Вимк.</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Затримка меню довгого натиску</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -631,6 +635,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Пробіл перетворює :-) на 🙂. Інакше це запропонує кнопка емодзі</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Діакритика довгим натиском</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Довгий натиск вибирає найчастіший діакритичний знак мови, якою ви пишете</translation>
     </message>
 </context>
 <context>

@@ -11,7 +11,9 @@ LANG.language, one setting a line (# comments):
                              Cyrl, Grek; a layout types the languages of its script
   experimental               too little text to build and test its data well
   menu-letters LETTERS       the accented letters its long-press menus show
-                             first (about 0.05 % of everyday words or more)
+                             first (about 0.05 % of everyday words or more),
+                             most used first: a long press can start on a
+                             key's first one (Typing aids)
   comma-extra SIGNS          signs added to the comma's long press (—)
   period-before SIGNS        signs before ! . ? in the period's (¡)
   period-after SIGNS         ... and after them (¿)

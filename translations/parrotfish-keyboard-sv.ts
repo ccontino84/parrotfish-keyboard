@@ -588,6 +588,10 @@
         <comment>typing languages</comment>
         <translation>Inga</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Fördröjning för långtrycksmenyer</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -630,6 +634,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Mellanslag gör :-) till 🙂. Annars erbjuder emojiknappen den</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Accent vid långt tryck</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Ett långt tryck väljer den vanligaste accenten i språket du skriver på</translation>
     </message>
 </context>
 <context>

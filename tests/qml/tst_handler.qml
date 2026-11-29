@@ -715,6 +715,45 @@ Item {
             compare(MInputMethodQuick.preedits[0], ["s", undefined, undefined, undefined])
         }
 
+        function test_typeOnAfterReset() {
+            // An app switch resets the keyboard in the middle of "hel".
+            // A Qt app commits it and leaves the field: typing on takes it back.
+            context("I think ")
+            type("hel")
+            handler.reset()
+            MInputMethodQuick.surroundingTextValid = false
+            MInputMethodQuick.surroundingText = ""
+            wait(10)
+            field("I think hel")
+            MInputMethodQuick.preedits = []
+            compare(type("lo "), "hello ")
+            compare(MInputMethodQuick.preedits[0], ["hell", -3, 3, undefined], "hel taken back")
+            // An Android app never lets go: it may still compose the word, or
+            // have committed it. Taken back before the key either way.
+            context("I think ")
+            type("hel")
+            handler.reset()
+            field("I think hel")
+            MInputMethodQuick.preedits = []
+            compare(type("lo "), "hello ")
+            compare(MInputMethodQuick.preedits[0], ["hel", -3, 3, undefined], "taken back")
+            compare(MInputMethodQuick.preedits[1], ["hell", undefined, undefined, undefined])
+            // Space too: it commits the word, not over it.
+            context("I think ")
+            type("help")
+            handler.reset()
+            field("I think help")
+            compare(type(" "), "help ")
+            // Another field: a new word.
+            context("Dear ")
+            type("hel")
+            handler.reset()
+            field("")
+            type("s")
+            compare(handler.preedit, "s")
+            handler.reset()
+        }
+
         // The user puts the cursor at `pos` of `text` (no key of ours).
         function putCursor(text, pos) {
             field(text)

@@ -78,8 +78,12 @@ InputHandler {
     // The text before a word taken back as preedit (the app still reports
     // the word before the cursor); null: _textBefore().
     property var _contextBefore: null
-    // The word being typed when the keyboard last closed.
+    // The word being typed when the keyboard last closed, or dropped by a
+    // reset (an app switch: Android apps may keep it as their composing text).
     property string _interrupted: ""
+    // _interrupted came from a reset and the field still ends with it: Android
+    // may still compose it (app switch) or have committed it (close).
+    property bool _resetKept: false
     // A word taken back where the cursor was put ({ word, next }; next: the
     // character after it, "" if unknown), or null.
     property var _tappedBack: null
@@ -313,6 +317,7 @@ InputHandler {
     Connections {
         target: MInputMethodQuick
         onSurroundingTextChanged: {
+            resetKeptCheck.restart()
             inputHandler._awaitingReport = false
             // The field emptied (a message sent): a text ends.
             var empty = MInputMethodQuick.surroundingTextValid && MInputMethodQuick.surroundingText === ""
@@ -325,6 +330,7 @@ InputHandler {
                 emojiDeletingCheck.restart()
         }
         onCursorPositionChanged: {
+            resetKeptCheck.restart()
             inputHandler._awaitingReport = false
             inputHandler._contextChanged("cursor")
             takeBackCheck.restart()
@@ -466,6 +472,8 @@ InputHandler {
         if (pressedKey.keyType !== KeyType.ShiftKey && pressedKey.keyType !== KeyType.SymbolKey)
             _autoSpaced = ""   // only the next key (after Shift or ?123) may replace it
         keyboard.expandedPaste = false
+        if (preedit === "" && _resetKept && _interruptedBefore())
+            _adoptInterrupted()
 
         if (pressedKey.key === Qt.Key_Space) {
             var emoticon = emoticonBefore
@@ -747,6 +755,39 @@ InputHandler {
         return ""
     }
 
+    // The cursor is right after the whole word _interrupted.
+    function _interruptedBefore() {
+        var word = _interrupted
+        if (word === "" || !MInputMethodQuick.surroundingTextValid || MInputMethodQuick.hasSelection)
+            return false
+        var text = MInputMethodQuick.surroundingText
+        var start = MInputMethodQuick.cursorPosition - word.length
+        return start >= 0 && text.substr(start, word.length) === word && !isInputCharacter(text.charAt(start - 1))
+    }
+
+    // A Qt app commits the word and leaves the field (invalid text). Checked
+    // once both the text and the cursor are in.
+    Timer {
+        id: resetKeptCheck
+        interval: 0
+        onTriggered: if (inputHandler._resetKept && !inputHandler._interruptedBefore()) inputHandler._resetKept = false
+    }
+
+    // The word a reset dropped is taken back before any key: a replacement
+    // is right whether the app still composes it or committed it.
+    function _adoptInterrupted() {
+        var word = _interrupted
+        var text = MInputMethodQuick.surroundingText
+        var start = MInputMethodQuick.cursorPosition - word.length
+        _interrupted = ""
+        _resetKept = false
+        _afterDigit = _isDigit(text.charAt(start - 1))
+        _contextBefore = text.substring(Math.max(0, start - 1000), start)
+        predictionEngine.log("word after a reset taken back: " + word.length + " letters")
+        MInputMethodQuick.sendPreedit(word, undefined, -word.length, word.length)
+        preedit = word
+    }
+
     // The cursor was put right after a word (its letters before the cursor):
     // the word is taken back as preedit, for the bar's corrections.
     function _takeBackAtCursor() {
@@ -755,6 +796,10 @@ InputHandler {
                 || !MInputMethodQuick.surroundingTextValid || MInputMethodQuick.hasSelection
                 || (keyboard.layout && keyboard.layout.emojiView === true))
             return
+        if (_resetKept && _interruptedBefore()) {
+            _adoptInterrupted()
+            return
+        }
         var text = MInputMethodQuick.surroundingText
         var cursor = MInputMethodQuick.cursorPosition
         var pos = cursor
@@ -840,6 +885,7 @@ InputHandler {
     Connections {
         target: MInputMethodQuick
         onActiveChanged: {
+            predictionEngine.log("keyboard " + (MInputMethodQuick.active ? "shown" : "hidden"))
             if (!MInputMethodQuick.active) {
                 Voice.pause()
                 return
@@ -851,8 +897,11 @@ InputHandler {
     }
 
     function reset() {
-        if (preedit !== "")
+        if (preedit !== "") {
             predictionEngine.log("reset: preedit of " + preedit.length + (_tappedBack !== null ? " taken back" : ""))
+            _interrupted = preedit
+            _resetKept = true
+        }
         preedit = ""
         _correction = null
         _reopened = null

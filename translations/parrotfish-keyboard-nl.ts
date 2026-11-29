@@ -588,6 +588,10 @@
         <comment>typing languages</comment>
         <translation>Geen</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Vertraging van menu's bij lang drukken</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -630,6 +634,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Spatie maakt van :-) 🙂. Anders biedt de emojiknop het aan</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Accent bij lang drukken</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Lang drukken selecteert het meest gebruikte accent van de taal waarin je schrijft</translation>
     </message>
 </context>
 <context>

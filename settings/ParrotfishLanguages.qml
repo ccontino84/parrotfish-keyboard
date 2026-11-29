@@ -14,9 +14,14 @@ Page {
 
     // The languages typed in, as the keyboard picks them: none of an
     // alphabet whose Parrotfish layouts are all off in Jolla's Keyboards.
+    // A JS array: Qt 5.6 gives a QStringList as a sequence that concat() doesn't spread.
     readonly property var typed: {
         var revision = Languages.revision
-        return Languages.typingAll(languagesConfig.value, enabledLayoutsConfig.value)
+        var list = Languages.typingAll(languagesConfig.value, enabledLayoutsConfig.value)
+        var out = []
+        for (var i = 0; i < list.length; ++i)
+            out.push(list[i])
+        return out
     }
     readonly property var scripts: ["Latn", "Cyrl", "Grek"]
     readonly property var scriptsOn: Languages.scriptsOn(enabledLayoutsConfig.value)

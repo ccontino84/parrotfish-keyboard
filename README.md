@@ -38,17 +38,18 @@ What it adds to Jolla's keyboard:
   Polish, Portuguese and Spanish, less well in Danish, Romanian, Slovenian
   and Swedish; Norwegian isn't supported.
 - **Typing aids,** each one on or off: automatic capitals, a period on
-  double space, a space before ! ? : ; (in French text), and emoticons
-  replaced by their emoji.
+  double space, a space before ! ? : ; (in French text), emoticons
+  replaced by their emoji, and a long press that selects your language's
+  most used accent.
 - **Five arrangements,** with Jolla's keys: QWERTY, QWERTZ and AZERTY for
   any Latin-script language, ЙЦУКЕН for Russian and Ukrainian (with both,
   a globe key switches between their keys), and Greek.
   Optional language keys put the most used accented letters of the
   language you are typing on keys of their own (å ö ä for Swedish, ł ę ż
   for Polish), and change with it. A dot marks the keys with more
-  characters; a long press shows your languages' accents first, and the
-  sticky key keeps the last sign you picked. Digits come in a number row
-  or as a numpad on the ?123 page.
+  characters; a long press (its delay can be set) shows your languages'
+  accents first, and the sticky key keeps the last sign you picked. Digits
+  come in a number row or as a numpad on the ?123 page.
 - **Customizable, and at home on Sailfish:** it looks like Jolla's keyboard,
   and key fill, border, height, spacing, the width of the space key, the
   digits and hints can be changed, with a live preview.

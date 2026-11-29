@@ -532,6 +532,33 @@ function keepSigns(keys, moved) {
     return result
 }
 
+// The index in a long-press `menu` (a key's accents) of the letter a long
+// press starts on instead of the key's own (`own`), or -1: the first of the
+// language's `letters` in the menu, none if that is `own`; with `letters`
+// null (no language installed), the menu's only letter besides `own`.
+function startAccent(menu, own, letters) {
+    own = own.toLowerCase()
+    var at = -1, i, c
+    if (letters === null) {
+        for (i = 0; i < menu.length; ++i) {
+            c = menu.charAt(i).toLowerCase()
+            if (c === c.toUpperCase() || c === own || (c >= "a" && c <= "z"))
+                continue   // a sign (› too) or the key's own letter
+            if (at >= 0)
+                return -1
+            at = i
+        }
+        return at
+    }
+    for (i = 0; i < letters.length; ++i) {
+        c = letters.charAt(i)
+        at = menu.indexOf(c)
+        if (at >= 0)
+            return c === own ? -1 : at
+    }
+    return -1
+}
+
 // The long-press menus for a language key showing `letter`: those of the
 // key that has it among its accents (è: E's).
 function menusOf(a, letter, letters) {
@@ -680,8 +707,11 @@ var more = "\u22ef"   // ⋯, drawn as ›
 var back = "\u22ee"   // ⋮, drawn as ‹ (with a key's other letters)
 
 // A key's long-press menus for the typing languages' `letters`: {a, A,
-// more, moreShifted}; the other letters go behind `more`.
+// more, moreShifted}; the other letters go behind `more`. `letters` null:
+// all in the menu.
 function accentMenus(a, A, letters, plain) {
+    if (letters === null)
+        return {"a": a, "A": A, "more": "", "moreShifted": ""}
     var own = plain ? plain.toLowerCase() : ""
     var split = function(accents) {
         var keep = "", rest = ""

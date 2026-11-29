@@ -43,6 +43,10 @@ Page {
         id: replaceEmoticonsConfig
         key: "/apps/parrotfish-keyboard/replace-emoticons"
     }
+    ConfigurationValue {
+        id: accentFirstConfig
+        key: "/apps/parrotfish-keyboard/long-press-accent"
+    }
     // As SettingSwitch reads them: unset is `defaultValue`.
     function _on(value, defaultValue) {
         return value === undefined || value === null || value === "" ? defaultValue
@@ -114,10 +118,21 @@ Page {
                             + (page._on(doubleSpacePeriodConfig.value, true) ? 1 : 0)
                             + (page._on(spaceBeforeConfig.value, false) ? 1 : 0)
                             + (page._on(replaceEmoticonsConfig.value, false) ? 1 : 0)
+                            + (page._on(accentFirstConfig.value, false) ? 1 : 0)
                     // The number of typing aids on.
                     return on > 0 ? qsTr("%n on", "typing aids", on) : qsTr("Off", "typing aids")
                 }
                 onClicked: pageStack.animatorPush(Qt.resolvedUrl("ParrotfishTypingAids.qml"))
+            }
+
+            SettingSlider {
+                key: "long-press-delay"
+                label: qsTr("Long-press menu delay")
+                minimumValue: 250
+                maximumValue: 800
+                stepSize: 50
+                defaultValue: 500
+                suffix: " ms"
             }
         }
 

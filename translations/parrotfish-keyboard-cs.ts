@@ -589,6 +589,10 @@
         <comment>typing languages</comment>
         <translation>Žádné</translation>
     </message>
+    <message>
+        <source>Long-press menu delay</source>
+        <translation>Prodleva nabídky dlouhého stisku</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishTypingAids</name>
@@ -631,6 +635,14 @@
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
         <translation>Mezera změní :-) na 🙂. Jinak ho nabídne tlačítko emoji</translation>
+    </message>
+    <message>
+        <source>Accent on long press</source>
+        <translation>Diakritika dlouhým stiskem</translation>
+    </message>
+    <message>
+        <source>A long press selects the most used accent of the language you are typing in</source>
+        <translation>Dlouhý stisk vybere nejčastější diakritiku jazyka, ve kterém píšete</translation>
     </message>
 </context>
 <context>

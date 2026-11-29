@@ -59,6 +59,12 @@ Page {
                 text: qsTr("Replace emoticons")
                 description: qsTr("Space turns :-) into 🙂. Otherwise the emoji button offers it")
             }
+
+            SettingSwitch {
+                key: "long-press-accent"
+                text: qsTr("Accent on long press")
+                description: qsTr("A long press selects the most used accent of the language you are typing in")
+            }
         }
 
         VerticalScrollDecorator {}

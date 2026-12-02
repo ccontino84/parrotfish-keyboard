@@ -65,18 +65,11 @@ LETTER_ORDER = 4        # 3 letters of context (5: no better, three times the si
 LETTER_MIN_COUNT = 2
 
 
-def fold(word, own=""):
-    """Lowercase, strip combining marks, ß→ss: the key for accent pairs.
-    The letters in `own` (lowercase) keep their marks."""
-    s = "".join(c if c in own else unicodedata.normalize("NFD", c) for c in word.lower())
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return s.replace("ß", "ss")
-
-
 # Letters with no Unicode decomposition that are typed as a plain letter
-# when the keyboard lacks them (Danish/Norwegian ø, æ; French œ); a Greek
-# final sigma typed inside a word is a slip for σ.
-BASE_EXTRA = {"ø": "o", "æ": "a", "œ": "o", "ς": "σ"}
+# when the keyboard lacks them or the writer skips them (Danish/Norwegian
+# ø, æ; French œ; Polish ł, Croatian đ); a Greek final sigma typed inside a
+# word is a slip for σ.
+BASE_EXTRA = {"ø": "o", "æ": "a", "œ": "o", "ł": "l", "đ": "d", "ς": "σ"}
 
 
 def base_char(c, own=""):

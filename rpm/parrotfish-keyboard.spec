@@ -99,8 +99,9 @@ Links:
 %package languages-latin
 Summary:    Languages for Parrotfish Keyboard: Czech, Dutch, English, French, German, Italian, Polish, Portuguese, Slovenian, Spanish
 # The Slovenian dictionary comes from the Sloleks lexicon and the Kres
-# n-grams (CC BY-SA 4.0).
-License:    Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR AND CC-BY-SA-4.0
+# n-grams (CC BY-SA 4.0); the Polish one uses SGJP forms (BSD-2-Clause) and
+# NKJP n-grams (CC BY 4.0).
+License:    Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR AND CC-BY-SA-4.0 AND BSD-2-Clause AND CC-BY-4.0
 BuildArch:  noarch
 Requires:   %{name}
 Requires:   parrotfish-dictionary-format = %{dictformat}

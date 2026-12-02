@@ -8,9 +8,10 @@
 #
 #   tools/data/regenerate-lists.sh CORPUS_DIR [--fetch | --reuse-counts] [LANG...]
 #
-# --fetch downloads Common Voice (sparse clone) and the Tatoeba exports into
-# CORPUS_DIR first. --reuse-counts keeps the word counts made by an earlier
-# run (CORPUS_DIR/<src>-{cv,tatoeba,all}.tsv). Without LANG, all languages.
+# --fetch downloads Common Voice (sparse clone), the Tatoeba exports and, for
+# Polish, the NKJP n-grams and the SGJP inflection data into CORPUS_DIR
+# first. --reuse-counts keeps the word counts made by an earlier run
+# (CORPUS_DIR/<src>-{cv,tatoeba,all}.tsv). Without LANG, all languages.
 # Review the diff of data/rules afterwards.
 set -eu
 C=$1
@@ -19,6 +20,8 @@ cd "$(dirname "$0")/../.."
 mkdir -p "$C" build/data
 
 ALL="en it de es fr pt_BR pt_PT nl sv da nb ro fi pl cs sl hr ru uk el"
+# Polish word forms (sgjp-forms.py): Morfeusz 2's SGJP data of this date.
+SGJP=sgjp-20261115
 
 # The corpus language of a dictionary: both Portuguese lists share one.
 src() { case $1 in pt_*) echo pt ;; *) echo $1 ;; esac; }
@@ -57,6 +60,13 @@ if [ "${1:-}" = "--fetch" ]; then
         curl -sSfL -o "$C/${t}_sentences.tsv.bz2" \
             "https://downloads.tatoeba.org/exports/per_language/$t/${t}_sentences.tsv.bz2"
     done
+    mkdir -p "$C/nkjp-ngrams" "$C/$SGJP"
+    for n in 1 2; do
+        curl -sSfL -o "$C/nkjp-ngrams/${n}grams.gz" \
+            "https://zil.ipipan.waw.pl/NKJPNGrams?action=AttachFile&do=get&target=${n}grams.gz"
+    done
+    curl -sSfL -o "$C/$SGJP/$SGJP.tab.gz" "https://download.sgjp.pl/morfeusz/${SGJP#sgjp-}/$SGJP.tab.gz"
+    rm -f "$C/nkjp-ngrams/words.tsv"
 fi
 COUNT=1
 if [ "${1:-}" = "--reuse-counts" ]; then
@@ -91,8 +101,15 @@ for l in $LANGS; do
     python3 -I tools/data/find-accent-misspellings.py $l "$(aosp $l)" "$C/$s-all.tsv" data/rules data/rules/$l.misspellings
     python3 -I tools/data/find-supplement.py $l "$(aosp $l)" "$C/$s-cv.tsv" "$C/$s-tatoeba.tsv" data/rules \
         data/rules/$l.supplement $others
-    python3 -I tools/data/complete-paradigms.py $l "$(aosp $l)" data/rules/$l.supplement "$C/$s-all.tsv" data/rules \
-        data/rules/$l.forms
+    if [ $l = pl ]; then
+        [ -f "$C/nkjp-ngrams/words.tsv" ] && [ -f "$C/nkjp-ngrams/pairs.tsv" ] ||
+            python3 -I tools/data/nkjp-ngrams.py "$C/nkjp-ngrams"
+        python3 -I tools/data/sgjp-forms.py "$C/$SGJP/$SGJP.tab.gz" "$C/nkjp-ngrams/words.tsv" "$(aosp $l)" \
+            data/rules/$l.supplement data/rules/$l.forms
+    else
+        python3 -I tools/data/complete-paradigms.py $l "$(aosp $l)" data/rules/$l.supplement "$C/$s-all.tsv" \
+            data/rules data/rules/$l.forms
+    fi
     python3 -I tools/data/find-boosts.py $l "$(aosp $l)" data/rules/$l.supplement "$C/$s-tatoeba.tsv" data/rules \
         data/rules/$l.boost
     python3 -I tools/data/make-oov-list.py $l "$C/$s-cv.tsv" "$C/$s-tatoeba.tsv" "$(aosp $l)" data/rules \
@@ -101,10 +118,12 @@ done
 
 # Word pairs counted elsewhere, added to a language's own (count-pairs.py):
 # sl, the Kres corpus n-grams 2.0 (CC BY-SA 4.0, hdl.handle.net/11356/1193:
-# all_1-5-grams_Kres.zip, its 2-gram file, in CORPUS_DIR/kres/).
+# all_1-5-grams_Kres.zip, its 2-gram file, in CORPUS_DIR/kres/); pl, the
+# NKJP n-grams (CC BY, nkjp-ngrams.py), with the SGJP forms as known words.
 morepairs() {
     case $1 in
         sl) echo "--bigrams $C/kres/kres_lc_c-no_n-2_t-1_x-1.txt --corpus-weight 300" ;;
+        pl) echo "--bigrams $C/nkjp-ngrams/pairs.tsv --corpus-weight 100 --min-count 100 --forms data/rules/pl.forms" ;;
     esac
 }
 for l in $LANGS; do

@@ -5,7 +5,7 @@
 
 Usage: count-pairs.py OUT.tsv.gz WORDLIST.combined.gz SUPPLEMENT RULES_DIR FILE...
                       [--prev N] [--next K] [--min-count C] [--exclude TEST_FILE]...
-                      [--respellings RESPELLINGS]
+                      [--respellings RESPELLINGS] [--forms FORMS]
 
 FILE is plain text (one sentence per line) or a Tatoeba export, as for
 count-words.py. Words are compared in lowercase. For the N most frequent
@@ -18,13 +18,17 @@ the start of a sentence, `<any>` the overall most frequent words (a fallback), a
 `prev<TAB>+<TAB>types` the number of different words that follow it (how
 much the kept next words say: Witten-Bell).
 Names in RULES_DIR/supplement.stop (corpus example names) are left out.
+--forms adds the words of a LANG.forms file to the known words (pl, whose
+forms come from a lexicon and are common in the bigrams).
 
 --bigrams FILE adds word pairs counted elsewhere (`w1 w2<TAB>texts<TAB>count`,
 lowercased, as the Kres corpus n-grams of Slovenian; pairs seen in one
 text only are left out), and --corpus-weight W multiplies the counts of
 FILE... first: sl adds Kres's 100 million words to its 40,000 of Common
 Voice and Tatoeba, weighted 300 (chosen on the benchmarks: the chat-like
-corpora keep a tenth of the weight). Words seen only in the bigrams take
+corpora keep a tenth of the weight); pl adds the NKJP n-grams, weighted
+100 with --min-count 100 (the gains on new text without losses on the test
+corpora, at half the size). Words seen only in the bigrams take
 their spelling from the wordlist.
 """
 
@@ -73,6 +77,7 @@ def main():
     ap.add_argument("--respellings", help="LANG.respellings of find-respellings.py")
     ap.add_argument("--bigrams", help="pairs counted elsewhere: `w1 w2<TAB>texts<TAB>count`")
     ap.add_argument("--corpus-weight", type=float, default=1.0)
+    ap.add_argument("--forms", help="LANG.forms whose words count as known")
     args = ap.parse_args()
 
     known = set()
@@ -84,7 +89,7 @@ def main():
                 if fields.get("not_a_word") != "true" and int(fields["f"]) > 0:
                     known.add(fields["word"].lower())
                     listed.setdefault(fields["word"].lower(), fields["word"])
-    for line in read_list(args.supplement):
+    for line in read_list(args.supplement) + (read_list(args.forms) if args.forms else []):
         known.add(line.split("\t")[0].lower())
     # Current spellings in, old ones out (find-respellings.py, as build-dict.py).
     for line in read_list(args.respellings) if args.respellings else []:

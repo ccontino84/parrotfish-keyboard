@@ -11,6 +11,8 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 | Sloleks Morphological Lexicon of Slovene 3.1 (Čibej, Gantar, Dobrovoljc, Krek, Holozan, Erjavec, Romih, Arhar Holdt, Krsnik, Robnik-Šikonja; hdl.handle.net/11356/2080, CLARIN.SI) | CC BY-SA 4.0 | its word forms with their Gigafida 2.0 counts, the 250,000 most frequent (names added automatically left out), as the Slovenian wordlist `data/sloleks/sl_wordlist.combined.gz` (`tools/data/sloleks-wordlist.py`), with frequencies on the AOSP scale; the Slovenian dictionary built from it (`sl.pfd`) is CC BY-SA 4.0 too |
 | Leipzig Corpora Collection, Universität Leipzig / InfAI (wortschatz-leipzig.de; news corpora `ukr_news_2020_1M`, `_2022_1M`, `_2023_1M`, `_2024_1M`, `ukr_newscrawl_2011_1M`) | CC BY (Leipzig's terms name no version; CC BY 4.0 assumed) | word counts of their sentences, up to 250,000 of the commonest word forms (Latin-script words, Russian quotes, rare acronyms left out) as the Ukrainian wordlist `data/leipzig/uk_wordlist.combined.gz` (`tools/data/leipzig-wordlist.py`), with frequencies on the AOSP scale; the Ukrainian dictionary built from it (`uk.pfd`) |
 | Kres corpus n-grams 2.0 (Kaja Dobrovoljc; hdl.handle.net/11356/1193, CLARIN.SI) | CC BY-SA 4.0 | its word-pair counts (2-grams), added to those of the sentence collections for the Slovenian next-word data `data/pairs/sl.tsv.gz` (`tools/data/count-pairs.py --bigrams`), which is CC BY-SA 4.0 too |
+| SGJP inflection data of Morfeusz 2 (Marcin Woliński, Zbigniew Bronk, Włodzimierz Gruszczyński, Witold Kieraś, Zygmunt Saloni, Danuta Skowrońska, Robert Wołosz; download.sgjp.pl/morfeusz/20261115/, `sgjp-20261115.tab.gz`) | BSD-2-Clause | its word forms seen often in the NKJP n-grams and missing from the AOSP Polish list (archaic, dialectal, vulgar and incorrect forms and abbreviations left out), with frequencies on the AOSP scale, as `data/rules/pl.forms` (`tools/data/sgjp-forms.py`) |
+| N-grams of the balanced National Corpus of Polish (NKJP), Instytut Podstaw Informatyki PAN (zil.ipipan.waw.pl/NKJPNGrams, `1grams.gz`, `2grams.gz` of 2014-12-29) | CC BY (the page names no version; CC BY 4.0 assumed) | word counts for the frequencies of the Polish forms above; word-pair counts (punctuation stripped, pairs seen once left out; `tools/data/nkjp-ngrams.py`) added to those of the sentence collections for the Polish next-word data `data/pairs/pl.tsv.gz` (`tools/data/count-pairs.py --bigrams`) |
 | Common Voice sentences (commonvoice.mozilla.org) | CC0-1.0 | word and word-pair counts; random samples as test sentences (`tests/data/`) |
 | Tatoeba sentences (tatoeba.org) | CC BY 2.0 FR | word and word-pair counts; random samples as test sentences (`tests/data/`) |
 | Data derived from both (`data/pairs/`, `data/rules/*.boost`, `*.supplement`, `*.respellings`), built into the dictionaries | CC BY 2.0 FR and CC0-1.0 | generated word pairs, frequencies and word lists |
@@ -24,6 +26,13 @@ wortschatz-leipzig.de), licensed under CC BY.
 Contains word frequencies derived from sentences of the Tatoeba collection
 (tatoeba.org), licensed under CC BY 2.0 FR, and of Mozilla Common Voice
 (CC0). Contains wordlists of the Android Open Source Project (Apache-2.0).
+The Polish word forms (`pl.forms`) come from the SGJP inflection data of
+Morfeusz 2, Copyright © 2007–2026 Marcin Woliński, Zbigniew Bronk,
+Włodzimierz Gruszczyński, Witold Kieraś, Zygmunt Saloni, Danuta Skowrońska,
+Robert Wołosz, licensed under BSD-2-Clause (LICENSES/BSD-2-Clause.txt).
+The Polish frequencies and next-word data use the n-grams of the National
+Corpus of Polish (NKJP, Instytut Podstaw Informatyki PAN), licensed under
+CC BY.
 The Slovenian wordlist, next-word data and dictionary are adapted from the
 Sloleks Morphological Lexicon of Slovene 3.1 (hdl.handle.net/11356/2080)
 and the Kres corpus n-grams 2.0 (hdl.handle.net/11356/1193), both licensed

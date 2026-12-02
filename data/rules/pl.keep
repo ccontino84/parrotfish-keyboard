@@ -3,8 +3,16 @@
 # Plain spellings that find-accent-misspellings.py must not mark: real
 # words of their own.
 boja
+cala
+cale
+Daly
 kolacje
+malej
+oddal
 piec
+polowa
+polowe
+polowy
 produkcje
 rocznice
 role
@@ -15,3 +23,4 @@ siec
 skore
 skory
 unie
+wydala

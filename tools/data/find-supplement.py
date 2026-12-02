@@ -74,9 +74,13 @@ def own_letters(rules):
     return own + (OWN_LETTERS if any(r[0] == "no-misspellings" for r in rules) else "")
 
 
+# build-dict.py's BASE_EXTRA without ø, æ, œ, which these lists never folded.
+STROKE = {"ł": "l", "đ": "d"}
+
+
 def fold(word, keep=""):
     """Lowercase without accents; the letters in `keep` stay as they are."""
-    s = "".join(c if c in keep else unicodedata.normalize("NFD", c) for c in word.lower())
+    s = "".join(c if c in keep else unicodedata.normalize("NFD", STROKE.get(c, c)) for c in word.lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return s.replace("ß", "ss")
 

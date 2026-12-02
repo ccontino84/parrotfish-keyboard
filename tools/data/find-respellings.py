@@ -57,9 +57,13 @@ import sys
 import unicodedata
 
 
+# build-dict.py's BASE_EXTRA without ø, æ, œ, which these lists never folded.
+STROKE = {"ł": "l", "đ": "d"}
+
+
 def fold(word, own=""):
     """Lowercase, without accents (but on the letters of `own`), ß as ss."""
-    s = "".join(c if c in own else unicodedata.normalize("NFD", c) for c in word.lower())
+    s = "".join(c if c in own else unicodedata.normalize("NFD", STROKE.get(c, c)) for c in word.lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return s.replace("ß", "ss")
 

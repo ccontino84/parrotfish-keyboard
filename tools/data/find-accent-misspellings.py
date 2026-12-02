@@ -39,10 +39,24 @@ import sys
 import unicodedata
 
 
+# build-dict.py's BASE_EXTRA without ø, æ, œ, which these lists never folded.
+STROKE = {"ł": "l", "đ": "d"}
+
+
 def fold(word, own=""):
-    s = "".join(c if c in own else unicodedata.normalize("NFD", c) for c in word.lower())
+    s = "".join(c if c in own else unicodedata.normalize("NFD", STROKE.get(c, c)) for c in word.lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return s.replace("ß", "ss")
+
+
+def plain_form_of(word, accented, own=""):
+    """`word` has no marks or ß (a stroke is a letter: głownie is a plain form
+    of głównie) and no stroke where `accented` has another letter (wałka is
+    not one of walką)."""
+    marks = any(unicodedata.category(m) == "Mn"
+                for c in word.lower() if c not in own for m in unicodedata.normalize("NFD", c))
+    return not marks and "ß" not in word.lower() \
+        and not any(c in STROKE and c != a for c, a in zip(word.lower(), accented.lower()))
 
 
 def read_list(path):
@@ -136,10 +150,10 @@ def main():
     marked, skipped = [], {"keep": 0, "marks": 0, "dict": 0, "count": 0, "ratio": 0, "paradigm": 0}
     for group in by_fold.values():
         accented = [w for w in group if fold(w, own) != w.lower()]
-        plain = [w for w in group if fold(w, own) == w.lower()]
-        if not accented or not plain:
+        if not accented:
             continue
         acc = max(accented, key=lambda w: words[w])
+        plain = [w for w in group if w != acc and plain_form_of(w, acc, own)]
         ca = counts.get(acc.lower(), 0)
         for p in plain:
             cp = counts.get(p.lower(), 0)

@@ -31,7 +31,7 @@ import unicodedata
 OWN_LETTERS = "åäöæø"   # with `no-misspellings`
 # Letters without a Unicode decomposition, typed as a plain letter (as
 # build-dict.py).
-BASE_EXTRA = {"ø": "o", "æ": "a", "œ": "o", "ς": "σ"}
+BASE_EXTRA = {"ø": "o", "æ": "a", "œ": "o", "ł": "l", "đ": "d", "ς": "σ"}
 
 
 def own_letters(rules):

@@ -96,6 +96,8 @@ void testUtf8()
     CHECK(utf8::isUpper(U'É'));
     CHECK(utf8::latinBase(U'ù') == U'u');
     CHECK(utf8::latinBase(U'ø') == U'o');
+    CHECK(utf8::latinBase(U'ł') == U'l');
+    CHECK(utf8::latinBase(U'đ') == U'd');
     CHECK(utf8::latinBase(U'ß') == U'ß');
     CHECK(utf8::latinBase(U'u') == U'u');
 }
@@ -371,6 +373,25 @@ void testCorrections()
     de.engine.setStrength(Strength::Normal);
     CHECK_EQ(de.space("Hausschlüsselbund"), "Hausschlüsselbund");
     CHECK_EQ(de.space("beziehungweise"), "beziehungsweise");
+}
+
+// Letters typed without their accents, ł included (no Unicode decomposition).
+void testAccentVariants()
+{
+    Setup pl({"pl"});
+    CHECK_EQ(pl.first("bylo"), "było");
+    CHECK_EQ(pl.space("glos"), "głos");     // pl.misspellings
+    CHECK_EQ(pl.first("zolw"), "żółw");
+    // A valid word stays; all its accent forms come right after the first suggestion.
+    CHECK_EQ(pl.space("laka"), "laka");
+    const Result r = pl.type("laka");
+    int variants = 0;
+    for (size_t i = 0; i < r.suggestions.size() && i < 2; ++i)
+        variants += s8(r.suggestions[i].word) == "łąka" || s8(r.suggestions[i].word) == "łąką";
+    CHECK(variants == 2);
+
+    Setup hr({"hr"});
+    CHECK_EQ(hr.first("medu"), "među");
 }
 
 void testOffensive()
@@ -1285,6 +1306,7 @@ int main(int argc, char **argv)
     testDictionary();
     testKeyModel();
     testCorrections();
+    testAccentVariants();
     testOffensive();
     testLanguages();
     testNextWords();

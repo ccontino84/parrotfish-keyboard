@@ -5,6 +5,21 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 
 # Changelog
 
+## 1.4.2 (2026-12-02)
+
+### Improved
+
+- **Polish typed without diacritics:** l now finds ł as an accent-less
+  letter, as a finds ą (bylo → było, wlasnie → właśnie, zolw → żółw). The
+  same for đ in Croatian (medu → među).
+- When the letters you typed have more than one accented form, all of them
+  come right after the first suggestion (laka → łąka, łąką).
+- Polish dictionary: about 120,000 more word forms (wyjrzeć, głosowaliśmy)
+  from the SGJP inflection data, and next-word data from the National
+  Corpus of Polish. The Polish download grows from 2.5 to 4.5 MB.
+- Updated dictionaries for Polish, Croatian, French and Slovenian: update
+  them in *Typing languages*.
+
 ## 1.4.1 (2026-11-29)
 
 ### New

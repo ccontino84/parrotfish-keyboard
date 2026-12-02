@@ -170,5 +170,6 @@ version (LGPL-2.1-or-later), see [LICENSE](LICENSE). Parts adapted from
 Jolla's keyboard are also under BSD-3-Clause. The dictionaries are built
 from the Android Open Source Project's wordlists (Apache-2.0) and from
 sentences of Mozilla Common Voice (CC0) and Tatoeba (tatoeba.org, CC BY 2.0
-FR): see [THIRD-PARTY.md](THIRD-PARTY.md).
+FR), with lexicons and corpus counts for Polish, Slovenian and Ukrainian:
+see [THIRD-PARTY.md](THIRD-PARTY.md).
 Copyright (c) 2026 [ccontino84](https://github.com/ccontino84).

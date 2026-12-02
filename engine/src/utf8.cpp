@@ -160,11 +160,11 @@ bool isUpper(char32_t c)
 
 char32_t latinBase(char32_t c)
 {
-    // Sorted; generated with unicodedata (NFD) from U+00E0-U+017F.
+    // Sorted; generated with unicodedata (NFD) from U+00E0-U+017F, plus BASE_EXTRA's Latin letters (build-dict.py).
     static const char32_t accented[] =
-        U"àáâãäåæçèéêëìíîïñòóôõöøùúûüýÿāăąćĉċčďēĕėęěĝğġģĥĩīĭįĵķĺļľńņňōŏőœŕŗřśŝşšţťũūŭůűųŵŷźżž";
+        U"àáâãäåæçèéêëìíîïñòóôõöøùúûüýÿāăąćĉċčďđēĕėęěĝğġģĥĩīĭįĵķĺļľłńņňōŏőœŕŗřśŝşšţťũūŭůűųŵŷźżž";
     static const char32_t base[] =
-        U"aaaaaaaceeeeiiiinoooooouuuuyyaaaccccdeeeeegggghiiiijklllnnnoooorrrssssttuuuuuuwyzzz";
+        U"aaaaaaaceeeeiiiinoooooouuuuyyaaaccccddeeeeegggghiiiijkllllnnnoooorrrssssttuuuuuuwyzzz";
     static_assert(sizeof(accented) == sizeof(base), "one base per letter");
     const char32_t *end = accented + sizeof(accented) / sizeof(char32_t) - 1;
     const char32_t *it = std::lower_bound(accented, end, c);

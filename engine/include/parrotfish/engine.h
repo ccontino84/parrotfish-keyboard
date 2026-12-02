@@ -405,6 +405,7 @@ private:
     void unknownReading(Decision &d) const;
     void shares(Decision &d) const;
     bool bar(Decision &d) const;
+    void accentFormsFirst(Decision &d) const;
     bool languageSure(Decision &d) const;
     bool otherLanguageAllows(Decision &d) const;
     bool fixValidWord(Decision &d) const;

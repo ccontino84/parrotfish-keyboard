@@ -238,6 +238,7 @@ bool Engine::bar(Decision &d) const
     for (size_t i = 0; i < r.suggestions.size() && d.candidate < 0; ++i)
         if (d.canFix(r.suggestions[i]))
             d.candidate = static_cast<int>(i);
+    accentFormsFirst(d);
     if (d.candidate < 0) {
         r.reason = d.digits ? Reason::Digits : Reason::NoCandidate;
         return false;
@@ -252,6 +253,30 @@ bool Engine::bar(Decision &d) const
             d.bestProb += m.prob;
     r.confidence = d.total > 0 ? d.bestProb / d.total : 0;
     return true;
+}
+
+// The typed letters' other accent forms (cafe: café) go first among the
+// corrections after the first suggestion; completions keep their places.
+void Engine::accentFormsFirst(Decision &d) const
+{
+    std::vector<Suggestion> &bar = d.r.suggestions;
+    std::vector<size_t> slots;   // the corrections after the first
+    for (size_t i = 1; i < bar.size(); ++i)
+        if (!bar[i].completion)
+            slots.push_back(i);
+    std::vector<size_t> order = slots;
+    std::stable_partition(order.begin(), order.end(), [&](size_t i) {
+        return fold(bar[i].word) == d.typedFolded && lower(bar[i].word) != d.typedLower;
+    });
+    std::vector<Suggestion> moved;
+    for (size_t i : order)
+        moved.push_back(bar[i]);
+    const int candidate = d.candidate;
+    for (size_t k = 0; k < slots.size(); ++k) {
+        bar[slots[k]] = moved[k];
+        if (candidate > 0 && order[k] == static_cast<size_t>(candidate))
+            d.candidate = static_cast<int>(slots[k]);
+    }
 }
 
 bool Engine::languageSure(Decision &d) const

@@ -51,18 +51,18 @@
    "pfdSha256": "91cd680a35e8c47d1945af162370196ea2e7af08415549dfbd47475dab36492c"
   },
   "fr": {
-   "tag": "languages-1",
-   "size": 4065549,
-   "sha256": "5abcf7668a5b90d80dc7080eccb75a244b750a6989a830cecbd07a39f4243f9d",
-   "pfdSize": 7134984,
-   "pfdSha256": "2fde43969782feb0c4a983e6977ce3a4e7f8bd1f1e70ebf5e7a61e45ca7bb7a3"
+   "tag": "languages-2",
+   "size": 4065538,
+   "sha256": "e9609e9a0b3e3075750473fdcafd5ef9c1797a783d60a704814029e014dbaddb",
+   "pfdSize": 7134960,
+   "pfdSha256": "7d0e04d0b327adfeec487d86ed95c65f93004329398739ce274abec9d239898d"
   },
   "hr": {
-   "tag": "languages-1",
-   "size": 1694560,
-   "sha256": "4d9e456f1165d4e8cdca50f2e6456f43a13855b24c023a391814404574d1a8c3",
-   "pfdSize": 3571624,
-   "pfdSha256": "157059573f1863c197c75962c25b9456b201b7a64231d2d538274bab17ad6fcb"
+   "tag": "languages-2",
+   "size": 1692563,
+   "sha256": "b9806d254093d6d1213d623fb2f63f8c8399e243aac7896d7fb8c19e18aa29c9",
+   "pfdSize": 3566720,
+   "pfdSha256": "5f5ab5442b7db89646a31ffc6b679dcb574fa78d2fad0aebf6a0a72c626acbd6"
   },
   "it": {
    "tag": "languages-1",
@@ -86,11 +86,11 @@
    "pfdSha256": "9c7115a5dcc86c40228356eeda4442b15fe624b46b91becbc050748da086214a"
   },
   "pl": {
-   "tag": "languages-1",
-   "size": 2481638,
-   "sha256": "0897b6560197c210c90f66d1ed4a02eabcb4ec061b071446e68c682c1ef959b6",
-   "pfdSize": 4597056,
-   "pfdSha256": "164bd7f2a1a9441fd7ee1a6f137be074945c5f4685ee2255d89cc80c0a1cba63"
+   "tag": "languages-2",
+   "size": 4488564,
+   "sha256": "c843a62f33b17dd6faf07c749d733030eee1e2331c23da7b09972cfa5e6b1611",
+   "pfdSize": 7979736,
+   "pfdSha256": "ee98343abac8bdfe6f94734dbb36c5e45dcee78f96a13f9954fa5cad35e272aa"
   },
   "pt_BR": {
    "tag": "languages-1",
@@ -121,11 +121,11 @@
    "pfdSha256": "0189b2a344e3bf0652889c752cf52ee91da9e3ab48b4d4cb65d7650ffd6ffa98"
   },
   "sl": {
-   "tag": "languages-1",
-   "size": 4910652,
-   "sha256": "b2c91a659256915700ab2af6a41497f8e26cf35144d66632510e410fae9e5bf9",
-   "pfdSize": 8442104,
-   "pfdSha256": "c9ea2b99ce1e88117e397565f8e425aa43a126bf349b6fb89e8239ce6def1bf7"
+   "tag": "languages-2",
+   "size": 4910451,
+   "sha256": "1bb6b4a42e1c0954cbdd65e5aa0e21990e25799214e0238966c456aaea1d1e73",
+   "pfdSize": 8441800,
+   "pfdSha256": "6f8b822db86ba2f890c573d4105abd9ce95b5102d1959be8d90000ea45f04f06"
   },
   "sv": {
    "tag": "languages-1",

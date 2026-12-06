@@ -70,4 +70,4 @@ attached, with `cjk/patches/`, to each release; the pinyin data's sources
 are attached to each `chinese-N` release.
 
 The licence texts are in `LICENSES/`. Where each source was taken from
-(commits, dates): DEVELOPMENT.md, "Dictionary data".
+(commits, dates): `data/README.md`.

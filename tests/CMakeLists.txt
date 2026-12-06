@@ -56,7 +56,7 @@ set_tests_properties(bench-final-apostrophes PROPERTIES
                      PASS_REGULAR_EXPRESSION "un \\| po' \\| di.*girls' \\| room.*boys \\| toys.*said \\| hello \\| to.*casa \\| de \\| nonni"
                      FAIL_REGULAR_EXPRESSION "hello'|boys'|de'")
 
-# The voice helper's network block (voice/helper/sandbox.cpp).
+# The helpers' network block (helper-common/sandbox.cpp).
 add_executable(helper-sandbox-test unit/helper-sandbox-test.cpp)
 target_link_libraries(helper-sandbox-test PRIVATE parrotfish-helper-common)
 add_test(NAME helper-sandbox COMMAND helper-sandbox-test)

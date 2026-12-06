@@ -42,7 +42,6 @@ using namespace voice;
 
 namespace {
 
-
 // The CPUs with the highest maximum frequency: the big cores.
 std::vector<int> bigCores()
 {

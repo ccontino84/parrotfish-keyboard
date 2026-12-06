@@ -277,15 +277,15 @@ InputHandler {
             keyboard.chineseOverrideForEnter = composing
     }
 
-    // Only when it changed: some Android apps reset the input method on a
-    // preedit sent again. Without the syllables' spaces: a tap elsewhere
-    // makes the app commit the preedit as shown, and the letters must stay
-    // one word (taken back whole).
     function _hidePreedit() {
         MInputMethodQuick.sendPreedit("")
         _shownPreedit = ""
     }
 
+    // Only when it changed: some Android apps reset the input method on a
+    // preedit sent again. Without the syllables' spaces: a tap elsewhere
+    // makes the app commit the preedit as shown, and the letters must stay
+    // one word (taken back whole).
     function _showPreedit() {
         _updateEnter()
         var shown = engine.preedit.replace(/ /g, "")

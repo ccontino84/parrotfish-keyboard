@@ -9,8 +9,8 @@ A language is more than a wordlist: it needs spelling rules, word lists
 generated from public sentences and reviewed, test sentences, and benchmark
 runs. Contributions are welcome as a pull request; say in it how well you
 know the language. Building and testing are described in
-[DEVELOPMENT.md](../DEVELOPMENT.md); the data files in its section
-"Dictionary data".
+[DEVELOPMENT.md](../DEVELOPMENT.md); the data files in
+[data/README.md](../data/README.md).
 
 **1. Check that the data exists.**
 
@@ -48,9 +48,9 @@ know the language. Building and testing are described in
 
 | File | What to put in it |
 |---|---|
-| `data/aosp/xx_wordlist.combined.gz` | the AOSP list, from the commit in DEVELOPMENT.md's "Dictionary data" table (or a newer one, noted there) |
+| `data/aosp/xx_wordlist.combined.gz` | the AOSP list, from the commit in `data/README.md`'s sources table (or a newer one, noted there) |
 | `data/rules/xx.language` | name, `script`, `experimental`, `menu-letters`, `extra-keys`, punctuation, `system-languages` (format: `tools/data/language-list.py`) |
-| `data/rules/xx.rules` | spelling rules and generator settings (DEVELOPMENT.md, "Dictionary data"); for languages with many forms per word, `suffix` and `compound` rules |
+| `data/rules/xx.rules` | spelling rules and generator settings (`data/README.md`); for languages with many forms per word, `suffix` and `compound` rules |
 | `data/rules/xx.keep`, `.lowercase`, `.shorthands`, `.paradigms` | optional, by hand (same table) |
 | `data/CMakeLists.txt` | `xx:<AOSP name>` in `PARROTFISH_LANGUAGES` (`xx:<folder>/xx` for a list outside `data/aosp/`) |
 | `tools/data/regenerate-lists.sh` | `xx` in `ALL`; its Common Voice folder in `cvdir` and Tatoeba code in `tatoeba` if they differ from `xx` |
@@ -104,7 +104,7 @@ tools/pf compare before xx         # no other language may get worse
 
 Also run `lang-bench` with the languages people mix it with, and with
 close languages (es/pt, da/nb, cs/pl, hr/sl): the language must be told apart from them
-(commands in DEVELOPMENT.md, "Build and test"). If many words of the test sentences are
+(commands in `tests/bench/README.md`). If many words of the test sentences are
 unknown (Finnish: 10% before its rules), add `suffix`/`compound` rules or
 mark the language experimental.
 
@@ -114,7 +114,7 @@ mark the language experimental.
   (`tools/split-languages.py`). Update the language names in the
   `%package` Summary and `%description` of `rpm/parrotfish-keyboard.spec`,
   in the README (feature list and install steps) and in `CHANGELOG.md`.
-- Record the sources in the table under "Dictionary data" in DEVELOPMENT.md (the AOSP list,
+- Record the sources in the table in `data/README.md` (the AOSP list,
   the Common Voice commit, the Tatoeba export date).
 - Data under another licence (CC BY-SA): its files in `REUSE.toml`, the
   licence text in `LICENSES/`, a row in THIRD-PARTY.md, and the licence in

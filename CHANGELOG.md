@@ -5,6 +5,50 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 
 # Changelog
 
+## 1.5.0 (unreleased)
+
+### New
+
+- **Chinese pinyin** (simplified, aarch64): the *Auto (拼音)* layout turns
+  the letters you type into characters. The candidates are in the bar,
+  all of them in a grid behind …; a tap takes one, or a part of the
+  reading (Backspace undoes it). Space takes the first candidate, Return
+  the letters as typed, and next characters follow each pick. It learns
+  from what you pick, with the shared learning setting, and *Learned
+  words* lists and clears it. The data (35 MB) is downloaded in *Typing
+  languages*, or installed with the new package
+  `parrotfish-keyboard-languages-chinese`. Conversion runs in a process of
+  its own that can't use the network. Password, e-mail and URL fields get
+  the letters as they are.
+- **Drag Backspace to delete words** (Layout page, on by default): slide
+  left from Backspace and the words before the cursor go one by one as
+  the finger moves; back right brings them back; lifting keeps the text
+  as it is. The bar shows what is being deleted. A tap and a hold work as
+  before.
+
+### Fixed
+
+- Android apps (Firefox, web pages): words were rewritten or doubled
+  while typing, and Backspace could stop or bring deleted words back.
+  Corrections, picks and undo are now one change for the app.
+- The emoji button is back in fields that turn suggestions off, such as
+  search boxes in the Sailfish Browser (not in password fields).
+- *Learned words*: *Clear one language* did nothing.
+- Chinese, Japanese or Korean characters were taken back as a word
+  (underlined) by Backspace or the cursor after them.
+- Labels that shrink to fit (‰, the language keys) no longer run over
+  the key's edges with a large key spacing.
+- A script error in a key no longer leaves the keyboard stuck with every
+  key acting as a long press.
+
+### Improved
+
+- Voice input's helper quits after a minute unused instead of five, also
+  counting the time the phone sleeps; the model loads again in the
+  background while the microphone already records.
+- The packages and releases name the licences of Chinese input's
+  libraries, and each release carries their exact sources.
+
 ## 1.4.2 (2026-12-02)
 
 ### Improved

@@ -12,7 +12,7 @@ switching keyboards again and again, often in the middle of a sentence.
 Parrotfish follows the language you are writing instead. And it stays just
 a keyboard: fully open source, it changes nothing in the system, never
 goes online by itself (the only network access is a download you start in
-the settings: a language or the speech model), and leaves out everything
+the settings: a language, the Chinese data or the speech model), and leaves out everything
 that isn't about typing.
 
 What it adds to Jolla's keyboard:
@@ -37,14 +37,20 @@ What it adds to Jolla's keyboard:
   well in Croatian, Czech, Dutch, English, Finnish, French, German, Italian,
   Polish, Portuguese and Spanish, less well in Danish, Romanian, Slovenian
   and Swedish; Norwegian isn't supported.
+- **Chinese pinyin** (simplified, aarch64): the *Auto (拼音)* layout turns
+  the letters you type into characters, with the candidates in the bar
+  (all of them in a grid), next characters after each pick, and learning
+  from what you pick. Space takes the first candidate, Return the letters
+  as typed. The data (35 MB) is downloaded from the settings, or installed
+  with `parrotfish-keyboard-languages-chinese`.
 - **Typing aids,** each one on or off: automatic capitals, a period on
   double space, a space before ! ? : ; (in French text), emoticons
   replaced by their emoji, a long press that selects your language's
   most used accent, and a drag left from Backspace that deletes whole
   words (back right brings them back).
-- **Five arrangements,** with Jolla's keys: QWERTY, QWERTZ and AZERTY for
+- **Six arrangements,** with Jolla's keys: QWERTY, QWERTZ and AZERTY for
   any Latin-script language, ЙЦУКЕН for Russian and Ukrainian (with both,
-  a globe key switches between their keys), and Greek.
+  a globe key switches between their keys), Greek, and pinyin for Chinese.
   Optional language keys put the most used accented letters of the
   language you are typing on keys of their own (å ö ä for Swedish, ł ę ż
   for Polish), and change with it. A dot marks the keys with more
@@ -58,12 +64,13 @@ What it adds to Jolla's keyboard:
 Languages: Czech, Dutch, English, French, German, Italian, Polish,
 Portuguese (Brazil and Portugal), Slovenian, Spanish. Experimental:
 Croatian, Danish, Finnish, Norwegian Bokmål, Romanian, Swedish. In other
-scripts: Russian; experimental: Ukrainian, Greek. There is too little
+scripts: Russian, Chinese (simplified, pinyin); experimental: Ukrainian,
+Greek. There is too little
 public text to build and test the experimental ones as well as the others;
 feedback from native speakers is welcome. The settings are translated into
 all of them.
 
-**Status:** 1.4. Tested on Sailfish OS 5.2 (aarch64);
+**Status:** 1.5. Tested on Sailfish OS 5.2 (aarch64);
 the 32-bit build (armv7hl) is untested, reports are welcome.
 
 ## Install
@@ -78,13 +85,14 @@ the 32-bit build (armv7hl) is untested, reports are welcome.
    and install it. The keyboard restarts by itself.
 4. In **Settings > Text input > Keyboards**, turn on the Parrotfish layout
    for your arrangement, for example *Auto (QWERTY)*, and *Auto (ЙЦУКЕН)* or
-   *Auto (Ελληνικά)* for Cyrillic or Greek. The *Auto* layouts are at the
+   *Auto (Ελληνικά)* for Cyrillic or Greek, *Auto (拼音)* for Chinese
+   (aarch64). The *Auto* layouts are at the
    top of the list. Each one types the languages of its alphabet. Switch
    to it as to any other keyboard: long-press the spacebar, or swipe.
 5. Its settings are under **Settings > Text input**, in the Parrotfish
    section. In *Typing languages*, tap the languages you type in to
-   download them (2–5 MB each). For voice input, download the speech model
-   in *Voice input* (Wi-Fi is better).
+   download them (2–5 MB each; Chinese 35 MB). For voice input, download
+   the speech model in *Voice input* (Wi-Fi is better).
 
 **Language packages** are the other way to get the languages: download
 them from the same release and install them after the keyboard, for
@@ -93,8 +101,9 @@ example to set up several phones or one that is rarely online:
 Dutch, English, French, German, Italian, Polish, Portuguese, Slovenian,
 Spanish), `parrotfish-keyboard-languages-latin-experimental` (Croatian,
 Danish, Finnish, Norwegian, Romanian, Swedish),
-`parrotfish-keyboard-languages-cyrillic` (Russian, Ukrainian) and
-`parrotfish-keyboard-languages-greek`. A language downloaded in
+`parrotfish-keyboard-languages-cyrillic` (Russian, Ukrainian),
+`parrotfish-keyboard-languages-greek` and, with the aarch64 builds,
+`parrotfish-keyboard-languages-chinese`. A language downloaded in
 the settings is used instead of the package's.
 
 **Upgrading** works the same way: install the new RPM over the old one.
@@ -120,6 +129,7 @@ From a terminal (Developer mode):
 devel-su pkcon remove parrotfish-keyboard-languages-latin-experimental   # if installed
 devel-su pkcon remove parrotfish-keyboard-languages-latin                # if installed
 devel-su pkcon remove parrotfish-keyboard-languages-cyrillic parrotfish-keyboard-languages-greek   # if installed
+devel-su pkcon remove parrotfish-keyboard-languages-chinese              # if installed
 devel-su pkcon remove parrotfish-keyboard
 ```
 
@@ -140,7 +150,8 @@ rm -r ~/.local/share/parrotfish-keyboard
   files this version lists, checked by SHA-256. GitHub and Hugging Face
   see the download, as for any download. Speech is recognised on the
   phone, by a process that can't use the network; the audio is neither
-  sent nor saved.
+  sent nor saved. Pinyin is converted the same way, in a process of its
+  own that can't use the network.
   Learned words are stored only on the phone. *Clear all learned data*, in
   the settings, removes them. Recent emoji are kept with the settings; a
   long press in the panel removes one.
@@ -171,6 +182,7 @@ version (LGPL-2.1-or-later), see [LICENSE](LICENSE). Parts adapted from
 Jolla's keyboard are also under BSD-3-Clause. The dictionaries are built
 from the Android Open Source Project's wordlists (Apache-2.0) and from
 sentences of Mozilla Common Voice (CC0) and Tatoeba (tatoeba.org, CC BY 2.0
-FR), with lexicons and corpus counts for Polish, Slovenian and Ukrainian:
-see [THIRD-PARTY.md](THIRD-PARTY.md).
+FR), with lexicons and corpus counts for Polish, Slovenian and Ukrainian.
+Chinese input uses libime and fcitx5's utility library (LGPL-2.1-or-later)
+and fcitx's pinyin data: see [THIRD-PARTY.md](THIRD-PARTY.md).
 Copyright (c) 2026 [ccontino84](https://github.com/ccontino84).

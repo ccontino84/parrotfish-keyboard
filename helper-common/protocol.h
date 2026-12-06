@@ -7,7 +7,8 @@
 // TYPE FIELDS...", so the keyboard can drop the replies of an old session;
 // the helper's own messages have session and sequence 0 ("ready", "bye").
 // The replies to a request end with a "." line, so that the keyboard can
-// wait for all of them.
+// wait for all of them; a helper may still send replies under that request's
+// sequence later (the voice helper's recording events), not waited for.
 #pragma once
 
 #include <functional>

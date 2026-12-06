@@ -16,7 +16,7 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 | Common Voice sentences (commonvoice.mozilla.org) | CC0-1.0 | word and word-pair counts; random samples as test sentences (`tests/data/`) |
 | Tatoeba sentences (tatoeba.org) | CC BY 2.0 FR | word and word-pair counts; random samples as test sentences (`tests/data/`) |
 | Data derived from both (`data/pairs/`, `data/rules/*.boost`, `*.supplement`, `*.respellings`), built into the dictionaries | CC BY 2.0 FR and CC0-1.0 | generated word pairs, frequencies and word lists |
-| Jolla keyboard 0.10.4 (`PreeditHandler.qml`, layouts `en`, `de`, `fr`, `fi`, `el`, `ru` (as on Sailfish OS 5.1) and accents of `da`, `pt`, `ro`), Jolla Ltd. | BSD-3-Clause | adapted in `handler/ParrotfishHandler.qml` and `layouts/parrotfish/arrangements.js` (our engine, autocorrect and undo; an apostrophe key and accents per language; the sticky key in the bottom row of `ru` and `el`); Jolla's notice kept in the files |
+| Jolla keyboard 0.10.4 (`PreeditHandler.qml`, `PasteInputHandler.qml`, layouts `en`, `de`, `fr`, `fi`, `el`, `ru` (as on Sailfish OS 5.1) and accents of `da`, `pt`, `ro`), Jolla Ltd. | BSD-3-Clause | adapted in `handler/ParrotfishHandler.qml` and `layouts/parrotfish/arrangements.js` (our engine, autocorrect and undo; the emoji button in the plain handler's bar; an apostrophe key and accents per language; the sticky key in the bottom row of `ru` and `el`); Jolla's notice kept in the files |
 | Jolla keyboard's Ukrainian layout `uk.qml`, Oleksii Serdiuk and Jolla Ltd. | BSD-3-Clause | its rows in `layouts/parrotfish/arrangements.js`, shown on the ЙЦУКЕН layout while typing Ukrainian; the notice kept in the file |
 
 The Ukrainian wordlist is derived from corpora of the

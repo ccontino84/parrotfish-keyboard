@@ -37,7 +37,7 @@ Item {
     property real _startY
     property double _pressTime: 0
     property bool _dragging: false
-    // The handler's DeleteDrag, or ownDrag in fields where Jolla's handler types.
+    // The handler's DeleteDrag, or ownDrag where the handler has none.
     property QtObject _drag: null
     property int _marked: 0
 

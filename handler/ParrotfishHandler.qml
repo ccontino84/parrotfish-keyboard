@@ -11,7 +11,8 @@
 // the real key geometry and the text before the cursor; the typing aids;
 // emoji and emoticons; voice input; the typing language on the spacebar;
 // dividers in the bar (delegates from Jolla's HorizontalPredictionListView.qml
-// and VerticalPredictionListView.qml).
+// and VerticalPredictionListView.qml); plainHandler is PasteInputHandler.qml
+// with the emoji button.
 import QtQuick 2.6
 import com.meego.maliitquick 1.0
 import Sailfish.Silica 1.0
@@ -1643,5 +1644,90 @@ InputHandler {
 
         propertyName: "text"
         strings: MInputMethodQuick.extensions.autoFillSuggestions || []
+    }
+
+    // For free text with prediction off (the layout picks it): Jolla's
+    // PasteInputHandler, which 5.2 doesn't export, plus the emoji button.
+    // No recent emoji: these fields ask not to be stored.
+    readonly property Item plainHandler: plain
+
+    InputHandler {
+        id: plain
+
+        signal keyClicked()
+
+        function formatText(text) {
+            return Theme.highlightText(text, MInputMethodQuick.surroundingText, palette.highlightColor)
+        }
+
+        function handleKeyClick() {
+            keyboard.expandedPaste = false
+            keyClicked()
+            return false
+        }
+
+        onSelect: MInputMethodQuick.sendCommit(text, -MInputMethodQuick.cursorPosition,
+                                               MInputMethodQuick.surroundingText.length)
+        // We're using an unused key modifier flag as a back channel.
+        onRemove: MInputMethodQuick.sendKey(Qt.Key_Delete, 0x80000000, text)
+        onPaste: {
+            if (keyboard.pasteEnabled)
+                MInputMethodQuick.sendCommit(Clipboard.text)
+        }
+        onActiveChanged: {
+            if (!active && keyboard.layout && keyboard.layout.emojiView === true)
+                keyboard.layout.emojiView = false
+        }
+
+        topItem: Component {
+            TopItem {
+                EmojiBarButton {
+                    id: plainEmojiButton
+                    z: 1
+                    anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+                    layout: keyboard.layout
+                    onToggleRequested: keyboard.layout.emojiView = !keyboard.layout.emojiView
+                }
+
+                HorizontalPredictionListView {
+                    id: plainList
+                    anchors.fill: undefined
+                    anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: plainEmojiButton.left }
+                    clip: true
+                    handler: plain
+                    model: suggestionModel
+                    canRemove: !!MInputMethodQuick.extensions.autoFillCanRemove
+                    Connections {
+                        target: suggestionModel
+                        onStringsChanged: plainList.showRemoveButton = false
+                    }
+                    Connections {
+                        target: plain
+                        onKeyClicked: plainList.showRemoveButton = false
+                    }
+                }
+            }
+        }
+
+        // The landscape split's middle bar: its emoji key is in the third row.
+        verticalItem: Component {
+            Item {
+                VerticalPredictionListView {
+                    id: plainVerticalList
+                    visible: !(keyboard.layout && keyboard.layout.emojiView === true)
+                    handler: plain
+                    model: suggestionModel
+                    canRemove: !!MInputMethodQuick.extensions.autoFillCanRemove
+                    Connections {
+                        target: suggestionModel
+                        onStringsChanged: plainVerticalList.showRemoveButton = false
+                    }
+                    Connections {
+                        target: plain
+                        onKeyClicked: plainVerticalList.showRemoveButton = false
+                    }
+                }
+            }
+        }
     }
 }

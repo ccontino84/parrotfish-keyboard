@@ -316,6 +316,20 @@ KeyboardLayout {
         updateSizes()
     }
     onSpaceWidthPercentChanged: updateSizes()
+    // KeyboardLayout's choice, except free text with prediction off (web
+    // fields with autocomplete="off"): our plain handler, with the emoji button.
+    handler: {
+        var own = model && model.handler ? canvas.layoutModel.inputHandlers[model.handler] : undefined
+        if (!own)
+            return keyboard.pasteInputHandler
+        if (type !== "")
+            return own
+        if (MInputMethodQuick.contentType !== Maliit.FreeTextContentType || MInputMethodQuick.hiddenText)
+            return keyboard.pasteInputHandler
+        if (MInputMethodQuick.predictionEnabled)
+            return own
+        return own.plainHandler ? own.plainHandler : keyboard.pasteInputHandler
+    }
     // jolla-keyboard.qml's updateInputHandler() can read `handler` before it
     // follows the field's hints, and keep the wrong one: pick again.
     onHandlerChanged: {

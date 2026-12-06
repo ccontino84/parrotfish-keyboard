@@ -33,6 +33,7 @@ Item {
         property int keyHeightPercent: 100
         property bool numberRowOn: numberRow
         property bool automaticCapitals: true
+        property bool emojiView: false
         width: 1080; height: 800
         Repeater {
             model: letters.numberRow ? "1234567890".split("") : []
@@ -1601,6 +1602,26 @@ Item {
             compare(map["\u{1F9D1}"], "\u{1F469}")
             compare(Object.keys(EmojiUtil.pickedMap("")).length, 0)
         }
+        // Free text with prediction off (autocomplete="off" in the Sailfish
+        // Browser) gets the plain handler: keys straight to the field, an
+        // autofill pick replaces the field, the emoji panel closes with it.
+        function test_plainHandler() {
+            var plain = handler.plainHandler
+            verify(plain !== null && plain !== handler)
+            compare(plain.handleKeyClick(), false, "Jolla's InputHandler commits the key")
+            MInputMethodQuick.surroundingText = "ecos"
+            MInputMethodQuick.cursorPosition = 4
+            MInputMethodQuick.commits = []
+            MInputMethodQuick.committedText = ""
+            plain.select("ecosia.org", 0)
+            compare(MInputMethodQuick.commits, [[-4, 4, undefined]])
+            compare(MInputMethodQuick.committedText, "ecosia.org")
+            plain.active = true
+            keyboard.layout.emojiView = true
+            plain.active = false
+            compare(keyboard.layout.emojiView, false)
+        }
+
         // An emoticon before the cursor: the emoji button offers its emoji,
         // replaceEmoticon() (a tap on it) puts it in the emoticon's place.
         function test_emoticon() {

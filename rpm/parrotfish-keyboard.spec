@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
 Name:       parrotfish-keyboard
-Version:    1.4.2
+Version:    1.5.0
 Release:    1
 Summary:    Better suggestions and autocorrect for the Sailfish OS keyboard
 URL:        https://github.com/ccontino84/parrotfish-keyboard
@@ -108,7 +108,7 @@ Provides:   %{name}-voice = %{version}-%{release}
 Word suggestions, autocorrect with undo, learning and next-word prediction
 for the Sailfish OS keyboard, in several languages at once: the typing
 language follows the text, and emoji. Adds layouts (QWERTY, QWERTZ,
-AZERTY, ЙЦУКЕН, Greek) to the stock keyboard, with a prediction handler and
+AZERTY, ЙЦУКЕН, Greek, and 拼音 for Chinese on aarch64) to the stock keyboard, with a prediction handler and
 a settings section in Text input; no system files are modified, and Jolla's
 own layouts are left as they are.
 
@@ -116,8 +116,9 @@ The languages are downloaded from the settings, or installed from the
 language packages by script:
 parrotfish-keyboard-languages-latin,
 parrotfish-keyboard-languages-latin-experimental,
-parrotfish-keyboard-languages-cyrillic and
-parrotfish-keyboard-languages-greek. Each one installs the keyboard too.
+parrotfish-keyboard-languages-cyrillic,
+parrotfish-keyboard-languages-greek and, on aarch64,
+parrotfish-keyboard-languages-chinese. Each one installs the keyboard too.
 
 %if 0%{?_chum}
 Title: Parrotfish Keyboard

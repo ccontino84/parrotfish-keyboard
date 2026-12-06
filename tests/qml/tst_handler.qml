@@ -52,6 +52,7 @@ Item {
         }
         Key { id: space; key: Qt.Key_Space; caption: " "; keyType: KeyType.FunctionKey; x: 270; y: 562; width: 540 }
         Key { key: Qt.Key_Backspace; caption: ""; keyType: KeyType.FunctionKey; x: 918; y: 412; width: 162 }
+        Key { key: Qt.Key_Shift; caption: ""; keyType: KeyType.ShiftKey; x: 0; y: 412; width: 162 }
     }
 
     Letters { id: withNumbers; numberRow: true }
@@ -95,11 +96,14 @@ Item {
         return x.responseText.split("\n").filter(function(l) { return l.indexOf(how + " ") === 0 })
     }
 
+    // A Backspace tap; false: left to Jolla's InputHandler, which sends a
+    // plain Backspace key event.
     function backspace() {
         var rows = keyboard.layout.children
         for (var i = 0; i < rows.length; ++i)
             if (rows[i].key === Qt.Key_Backspace)
-                tap(rows[i])
+                return tap(rows[i])
+        return null
     }
 
     function keyFor(c) {
@@ -114,7 +118,7 @@ Item {
         handler.pressedKey = k
         keyboard.lastPressedKey = k
         keyboard.lastInitialKey = k
-        handler.handleKeyClick()
+        return handler.handleKeyClick()
     }
 
     // A tap that touched `from` and lifted on `to` (Jolla: lastInitialKey).
@@ -152,9 +156,11 @@ Item {
         function init() {
             MInputMethodQuick.insertsCommits = false
             MInputMethodQuick.showsPreedit = false
+            MInputMethodQuick.backspaceCodePoints = 0
             MInputMethodQuick._baseCursor = -1
             MInputMethodQuick.surroundingText = ""
             MInputMethodQuick.cursorPosition = 0
+            MInputMethodQuick.anchorPosition = -1
             MInputMethodQuick.surroundingTextValid = false
             keyboard.layout = withNumbers
             handler.active = false
@@ -467,14 +473,166 @@ Item {
             MInputMethodQuick.cursorPosition = text.length
         }
 
+        // Firefox (Android) shows the word being typed in the text it reports,
+        // and doesn't report again while Backspace shortens that word: once
+        // the word is gone, its letters are still in the reported text. A
+        // Backspace then deletes, and takes no word back from that text.
+        function test_backspaceAfterStaleReport() {
+            context("I said that ")
+            backspace()
+            compare(handler.preedit, "that", "back into the word: the field had reported")
+            field("I said that")   // as Firefox reports it: the word shown
+            for (var i = 0; i < 4; ++i)
+                backspace()   // no report in between
+            compare(handler.preedit, "")
+            var preedits = MInputMethodQuick.preedits.length
+            compare(backspace(), false, "left to the keyboard's own Backspace")
+            compare(handler.preedit, "", "no word taken back from the stale text")
+            compare(MInputMethodQuick.preedits.length, preedits, "no preedit sent")
+            field("I said")   // the report: words before the cursor go back in again
+            backspace()
+            compare(handler.preedit, "sai")
+        }
+
+        // Shift (or ?123) changes nothing in the field: no report follows, and
+        // Backspace still goes back into the word.
+        function test_backspaceAfterShift() {
+            context("I said that ")
+            var rows = keyboard.layout.children
+            var shift = null
+            for (var i = 0; i < rows.length; ++i)
+                if (rows[i].keyType === KeyType.ShiftKey)
+                    shift = rows[i]
+            verify(shift !== null)
+            tap(shift)
+            backspace()
+            compare(handler.preedit, "that")
+        }
+
+        // A web page in Firefox (Android) resets the input method in the
+        // middle of words; Firefox keeps the letters as text. The word is
+        // taken back as plain text, nothing redrawn; it changes in
+        // one message at a time.
+        function test_androidWordStaysPlain() {
+            var e = handler.engine
+            e.setContext("I think ")   // tgat: no undos (as in test_redo)
+            e.preedit = "tgat"
+            e.rejectCorrection("tgat")
+            e.acceptCorrection("tgat")
+            e.preedit = ""
+            context("I think ")
+            type("tga")
+            handler.reset()
+            field("I think tga")
+            MInputMethodQuick.preedits = []
+            MInputMethodQuick.commits = []
+            MInputMethodQuick.committedText = ""
+            type("t")
+            compare(MInputMethodQuick.commits[0], [-3, 3, undefined], "taken back in its place")
+            compare(MInputMethodQuick.committedText, "tgat", "then the new letter")
+            compare(MInputMethodQuick.preedits, [], "nothing underlined")
+            compare(handler.preedit, "tgat", "still the word being typed")
+
+            // From here the stub's field changes as the app's does.
+            field("I think tgat")
+            MInputMethodQuick.insertsCommits = true
+            MInputMethodQuick.backspaceCodePoints = 1
+            MInputMethodQuick.sentKeys = []
+            MInputMethodQuick.commits = []
+            type(" ")
+            compare(MInputMethodQuick.surroundingText, "I think that ", "autocorrected in the field")
+            compare(MInputMethodQuick.sentKeys, [], "no Backspace events one by one (slow)")
+            compare(MInputMethodQuick.commits, [[-4, 4, undefined]], "one replacing commit")
+            type("is")
+            compare(MInputMethodQuick.preedits, [["i", undefined, undefined, undefined],
+                                                  ["is", undefined, undefined, undefined]], "a new word: underlined")
+            type(" ")
+
+            // Backspace into a word: silently too, a key event at a time.
+            MInputMethodQuick.preedits = []
+            MInputMethodQuick.sentKeys = []
+            backspace()
+            compare(handler.preedit, "is")
+            backspace()
+            compare(handler.preedit, "i")
+            compare(MInputMethodQuick.surroundingText, "I think that i")
+            compare(MInputMethodQuick.sentKeys, [Qt.Key_Backspace, Qt.Key_Backspace])
+            compare(MInputMethodQuick.preedits, [])
+
+            // The field changes under the word (the message sent): dropped,
+            // nothing deleted.
+            field("")
+            wait(0)
+            compare(handler.preedit, "", "dropped")
+            MInputMethodQuick.sentKeys = []
+            type("x")
+            compare(MInputMethodQuick.preedits.slice(-1), [["x", undefined, undefined, undefined]], "a new word")
+            compare(MInputMethodQuick.sentKeys, [])
+            MInputMethodQuick.insertsCommits = false
+            MInputMethodQuick.backspaceCodePoints = 0
+            handler.reset()
+
+            // A late report after a reset: the letter goes on with the word,
+            // taken back the same way.
+            context("I think ")
+            type("hel")
+            handler.reset()
+            field("I think he")
+            wait(10)
+            field("I think hel")
+            MInputMethodQuick.preedits = []
+            MInputMethodQuick.commits = []
+            MInputMethodQuick.committedText = ""
+            type("l")
+            compare(handler.preedit, "hell")
+            compare(MInputMethodQuick.preedits, [], "nothing underlined")
+            compare(MInputMethodQuick.commits[0], [-3, 3, undefined])
+            compare(MInputMethodQuick.committedText, "hell")
+            handler.reset()
+        }
+
+        // An Android app's plain word: deleted to the end, the next word is
+        // underlined again; a late report of a deleted letter keeps it.
+        function test_androidWordEdges() {
+            context("I think is ")
+            MInputMethodQuick.backspaceCodePoints = 1
+            MInputMethodQuick.insertsCommits = true
+            backspace()
+            compare(handler.preedit, "is")
+            backspace()
+            backspace()
+            compare(handler.preedit, "")
+            MInputMethodQuick.preedits = []
+            type("x")
+            compare(MInputMethodQuick.preedits, [["x", undefined, undefined, undefined]], "a new word")
+            handler.reset()
+            MInputMethodQuick.backspaceCodePoints = 0
+            MInputMethodQuick.insertsCommits = false
+
+            context("I think is ")
+            backspace()
+            field("I think is")
+            backspace()
+            compare(handler.preedit, "i")
+            field("I think is")   // late: the deleted s still there
+            wait(10)
+            compare(handler.preedit, "i", "kept")
+            handler.reset()
+        }
+
         function test_manualCorrection() {
             context("I think ")
             compare(type("tesy "), "tesy ", "not sure enough: typed as it is")
             field("I think tesy ")
+            MInputMethodQuick.preedits = []
+            MInputMethodQuick.backspaceCodePoints = 1
             backspace()
             compare(handler.preedit, "tesy", "Backspace goes back into the word")
+            compare(MInputMethodQuick.preedits, [], "silently: an Android app")
             backspace()
-            compare(type("t "), "test ")
+            wait(50)
+            compare(type("t "), "t ", "the word is plain text: only the new letter")
+            MInputMethodQuick.backspaceCodePoints = 0
             compare(slips("manual"), ["manual key y t"])
             // Unchanged, or a quite different word: nothing logged.
             field("I think hello ")
@@ -564,6 +722,28 @@ Item {
             e.flush()
             compare(e.autocorrection, "", "still not in Italian")
             e.destroy()
+        }
+
+        // Backspace right after a correction puts the typed word back in one
+        // message: Backspace events one per letter are slow in Android apps.
+        function test_undoInOneStep() {
+            var e = handler.engine
+            e.setContext("I think ")   // tgat: no undos (as in test_redo)
+            e.preedit = "tgat"
+            e.rejectCorrection("tgat")
+            e.acceptCorrection("tgat")
+            e.preedit = ""
+            context("I think ")
+            MInputMethodQuick.insertsCommits = true
+            type("tgat ")
+            compare(MInputMethodQuick.surroundingText, "I think that ")
+            MInputMethodQuick.sentKeys = []
+            MInputMethodQuick.commits = []
+            backspace()
+            compare(MInputMethodQuick.surroundingText, "I think tgat ", "undone")
+            compare(MInputMethodQuick.sentKeys, [], "no Backspace events")
+            compare(MInputMethodQuick.commits, [[-5, 5, undefined]], "one replacing commit")
+            e.acceptCorrection("tgat")
         }
 
         // Backspace into a word whose autocorrection was undone, ended as
@@ -676,14 +856,24 @@ Item {
 
         function test_typeOnAfterReturning() {
             // The keyboard closed in the middle of "hel": typing goes on with
-            // the same word.
+            // the same word, underlined in a native app (it reports the anchor).
+            MInputMethodQuick.anchorPosition = 0
             interrupt("hel", "I think hel")
             MInputMethodQuick.preedits = []
             compare(type("lo "), "hello ")
             compare(MInputMethodQuick.preedits[0], ["hell", -3, 3, undefined], "hel taken back")
+            MInputMethodQuick.anchorPosition = -1
+            // In an Android app as plain text.
+            interrupt("hel", "I think hel")
+            MInputMethodQuick.preedits = []
+            MInputMethodQuick.commits = []
+            compare(type("lo "), "hello ")
+            compare(MInputMethodQuick.commits[0], [-3, 3, undefined], "hel taken back")
+            compare(MInputMethodQuick.preedits, [])
             // One word for autocorrect too: tg + e is tge, fixed to the.
             interrupt("tg", "I think tg")
-            compare(type("e "), "the ")
+            type("e ")
+            compare(handler._committedContext.slice(-4), "the ")
             // Only once: then a word at the end of the text is left alone
             // (an Android app reports no text after the cursor: it may be
             // inside a word).
@@ -725,9 +915,11 @@ Item {
             MInputMethodQuick.surroundingText = ""
             wait(10)
             field("I think hel")
+            MInputMethodQuick.anchorPosition = 11   // a native app
             MInputMethodQuick.preedits = []
             compare(type("lo "), "hello ")
             compare(MInputMethodQuick.preedits[0], ["hell", -3, 3, undefined], "hel taken back")
+            MInputMethodQuick.anchorPosition = -1
             // An Android app never lets go: it may still compose the word, or
             // have committed it. Taken back before the key either way.
             context("I think ")
@@ -735,9 +927,22 @@ Item {
             handler.reset()
             field("I think hel")
             MInputMethodQuick.preedits = []
+            MInputMethodQuick.commits = []
+            compare(type("lo "), "hello ")
+            compare(MInputMethodQuick.commits[0], [-3, 3, undefined],
+                    "taken back as plain text: a replacing commit of the word")
+            compare(MInputMethodQuick.preedits, [], "nothing underlined")
+            // A native app (it reports the anchor) that keeps the field: underlined.
+            context("I think ")
+            type("hel")
+            handler.reset()
+            field("I think hel")
+            MInputMethodQuick.anchorPosition = 11
+            MInputMethodQuick.preedits = []
             compare(type("lo "), "hello ")
             compare(MInputMethodQuick.preedits[0], ["hel", -3, 3, undefined], "taken back")
             compare(MInputMethodQuick.preedits[1], ["hell", undefined, undefined, undefined])
+            MInputMethodQuick.anchorPosition = -1
             // Space too: it commits the word, not over it.
             context("I think ")
             type("help")
@@ -816,14 +1021,33 @@ Item {
             compare(handler.preedit, "tg")
             compare(type("e "), "the ")
             // At the end of the reported text (an Android app: maybe inside
-            // a word): offered, never autocorrected; a pick adds the space.
+            // a word): taken back silently, as plain text (such a field
+            // applies a replacing preedit late, maybe after a tap moved the
+            // cursor); never autocorrected; a pick adds the space.
             putCursor("I think tg", 10)
-            compare(type("e "), "tge ")
+            compare(handler.preedit, "tg")
+            compare(MInputMethodQuick.preedits, [], "nothing sent")
+            compare(type("e "), "e ", "only the new letters")
             putCursor("I think teh", 11)
             MInputMethodQuick.commits = []
             handler.applyPrediction("the", 0)
             compare(MInputMethodQuick.committedText, "the ")
-            compare(MInputMethodQuick.commits[0], [undefined, undefined, undefined], "nothing known after it")
+            compare(MInputMethodQuick.commits, [[-3, 3, undefined]], "one change; nothing known after it")
+            // A native app at the end of its text reports its anchor: underlined.
+            MInputMethodQuick.anchorPosition = 11
+            putCursor("I think tge", 11)
+            compare(MInputMethodQuick.preedits, [["tge", -3, 3, undefined]])
+            handler.reset()
+            MInputMethodQuick.anchorPosition = -1
+            // A tap elsewhere drops it, with nothing sent.
+            putCursor("I think teh", 11)
+            MInputMethodQuick.commits = []
+            field("I")
+            wait(20)
+            compare(handler.preedit, "", "dropped")
+            compare(MInputMethodQuick.commits, [])
+            compare(MInputMethodQuick.preedits, [])
+            handler.reset()
             // Letters of other scripts are no word to take back.
             putCursor("I think 你好", 10)
             compare(handler.preedit, "")
@@ -1076,9 +1300,13 @@ Item {
             type(":)")
             compare(handler.emoticonBefore.emoji, "\u{1F642}")
             MInputMethodQuick.sentKeys = []
+            MInputMethodQuick.commits = []
             MInputMethodQuick.committedText = ""
+            handler._reported = true
             handler.replaceEmoticon()
-            compare(MInputMethodQuick.sentKeys, [Qt.Key_Backspace, Qt.Key_Backspace])
+            compare(handler._reported, false, "our own change: a report follows")
+            compare(MInputMethodQuick.commits, [[-2, 2, undefined]], "one change")
+            compare(MInputMethodQuick.sentKeys, [])
             compare(MInputMethodQuick.committedText, "\u{1F642}")
             compare(handler.emoticonBefore, null)
 
@@ -1087,10 +1315,13 @@ Item {
             type(":P")
             compare(handler.preedit, "P")
             compare(handler.emoticonBefore.emoji, "\u{1F61B}")
-            MInputMethodQuick.sentKeys = []
+            MInputMethodQuick.commits = []
+            MInputMethodQuick.preedits = []
             MInputMethodQuick.committedText = ""
             handler.replaceEmoticon()
-            compare(MInputMethodQuick.sentKeys, [Qt.Key_Backspace], "only the committed colon")
+            compare(MInputMethodQuick.preedits, [["", undefined, undefined, undefined]],
+                    "the P goes first: some Android apps ignore a replacement while a preedit is shown")
+            compare(MInputMethodQuick.commits, [[-1, 1, undefined]], "then the committed colon")
             compare(handler.preedit, "")
             compare(MInputMethodQuick.committedText, "\u{1F61B}")
 
@@ -1132,9 +1363,10 @@ Item {
             type(":D")
             compare(MInputMethodQuick.surroundingText, "Hi :D", "the app shows the D")
             compare(handler.emoticonBefore.emoji, "\u{1F600}")
-            MInputMethodQuick.sentKeys = []
+            MInputMethodQuick.commits = []
             handler.replaceEmoticon()
-            compare(MInputMethodQuick.sentKeys, [Qt.Key_Backspace], "only the colon")
+            compare(MInputMethodQuick.commits, [[-1, 1, undefined]], "only the colon")
+            compare(MInputMethodQuick.surroundingText, "Hi \u{1F600}")
             context("")
             type("XD")
             compare(handler.emoticonBefore.emoji, "\u{1F606}")
@@ -1151,18 +1383,18 @@ Item {
                 handler._awaitingReport = false
             }
             fresh("I think it is ")
-            MInputMethodQuick.sentKeys = []
-            compare(type("good  "), "good . ", "the space, deleted, then the period")
-            compare(MInputMethodQuick.sentKeys, [Qt.Key_Backspace])
+            MInputMethodQuick.commits = []
+            compare(type("good  "), "good . ", "the period and the space in the space's place")
+            compare(MInputMethodQuick.commits.slice(-1), [[-1, 1, undefined]])
             compare(handler._currentTextBefore(), "I think it is good. ")
             compare(keyboard.shiftState, ShiftState.AutoShift)
             compare(type(" "), " ", "a third Space: just a space")
             fresh("I think it is ")
             type("good  ")
-            MInputMethodQuick.sentKeys = []
+            MInputMethodQuick.commits = []
             MInputMethodQuick.committedText = ""
             backspace()
-            compare(MInputMethodQuick.sentKeys, [Qt.Key_Backspace, Qt.Key_Backspace], "the period and the space")
+            compare(MInputMethodQuick.commits, [[-2, 2, undefined]], "the period and the space")
             compare(MInputMethodQuick.committedText, " ")
             compare(handler._currentTextBefore(), "I think it is good ")
             fresh("I was born in ")
@@ -1199,18 +1431,37 @@ Item {
             Dconf.values = values
             context("Hi ")
             MInputMethodQuick.sentKeys = []
-            compare(type(":D "), ":\u{1F600} ", "the colon, deleted, then the emoji")
-            compare(MInputMethodQuick.sentKeys, [Qt.Key_Backspace], "the committed colon")
+            MInputMethodQuick.commits = []
+            compare(type(":D "), ":\u{1F600} ", "the emoji and the space in the colon's place")
+            compare(MInputMethodQuick.commits.slice(-1), [[-1, 1, undefined]], "one change")
+            MInputMethodQuick.commits = []
+            MInputMethodQuick.committedText = ""
+            backspace()
+            compare(MInputMethodQuick.commits, [[-3, 3, undefined]], "the emoji and the space")
+            compare(MInputMethodQuick.committedText, ":D ")
+            context("I ")
+            compare(type("<3 "), "<3\u2764\uFE0F ")
+            MInputMethodQuick.commits = []
+            backspace()
+            compare(MInputMethodQuick.commits, [[-3, 3, undefined]], "two code units and the space")
+            compare(MInputMethodQuick.sentKeys, [], "no key events")
+            // A word that is plain text (an Android app's word taken back): the D goes too.
+            context("Hi ")
+            handler._fieldWriter.reopen("", true)   // as an Android app's word taken back
+            type(":D")
+            MInputMethodQuick.commits = []
+            type(" ")
+            compare(MInputMethodQuick.commits, [[-2, 2, undefined]])
+            handler._fieldWriter.leave()
+            // A field that reports no text: the undo's Backspace events, one per code point.
+            context("Hi ")
+            MInputMethodQuick.surroundingTextValid = false
+            type(":D ")
             MInputMethodQuick.sentKeys = []
             MInputMethodQuick.committedText = ""
             backspace()
             compare(MInputMethodQuick.sentKeys, [Qt.Key_Backspace, Qt.Key_Backspace], "the emoji and the space")
             compare(MInputMethodQuick.committedText, ":D ")
-            context("I ")
-            compare(type("<3 "), "<3\u2764\uFE0F ")
-            MInputMethodQuick.sentKeys = []
-            backspace()
-            compare(MInputMethodQuick.sentKeys.length, 3, "two code points and the space")
             Dconf.values = { "/apps/parrotfish-keyboard/languages": "en",
                              "/apps/parrotfish-keyboard/autocorrect": "normal" }
         }

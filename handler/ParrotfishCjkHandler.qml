@@ -121,25 +121,37 @@ InputHandler {
 
     Connections {
         target: MInputMethodQuick
+        // Every handler hears the field: only the active one logs and checks.
         onFocusTargetChanged: {
             inputHandler._hiddenSeen = false
+            if (!inputHandler.active)
+                return
             engine.log("focus target, active editor " + activeEditor)
             if (activeEditor)
                 takeBackCheck.restart()
         }
         // Shown again (the handler stays active): the field may not report again.
         onActiveChanged: {
+            if (!inputHandler.active)
+                return
             engine.log("keyboard shown " + MInputMethodQuick.active)
             if (MInputMethodQuick.active)
                 takeBackCheck.restart()
         }
-        onInputMethodReset: engine.log("input method reset")
+        onInputMethodReset: {
+            if (inputHandler.active)
+                engine.log("input method reset")
+        }
         onSurroundingTextChanged: {
+            if (!inputHandler.active)
+                return
             engine.log("app text, length " + MInputMethodQuick.surroundingText.length
                        + ", cursor " + MInputMethodQuick.cursorPosition)
             takeBackCheck.restart()
         }
         onCursorPositionChanged: {
+            if (!inputHandler.active)
+                return
             engine.log("app cursor " + MInputMethodQuick.cursorPosition)
             takeBackCheck.restart()
         }

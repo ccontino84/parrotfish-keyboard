@@ -89,6 +89,10 @@ InputHandler {
     property var _tappedBack: null
     // When a key, a pick or a commit of ours last changed the field (ms).
     property double _ownChangeTime: 0
+    // The field reported its text since our last change. Apps that show the
+    // preedit in it may not report a preedit change: their text is stale.
+    property bool _reported: true
+    property QtObject _fieldWriter: fieldWriter   // for the tests
     // An emoji being deleted ({ rest, before }), or null: apps delete one
     // code point per Backspace event, so the next is sent once one is done.
     property var _emojiDeleting: null
@@ -237,7 +241,7 @@ InputHandler {
     }
 
     onSelect: {
-        _ownChangeTime = Date.now()
+        _ownChange()
         if (showApplicationSuggestions) {
             MInputMethodQuick.sendCommit(text, -MInputMethodQuick.cursorPosition,
                                          MInputMethodQuick.surroundingText.length)
@@ -255,7 +259,7 @@ InputHandler {
     }
 
     onPaste: {
-        inputHandler._ownChangeTime = Date.now()
+        inputHandler._ownChange()
         inputHandler.commit(inputHandler.preedit)
         MInputMethodQuick.sendCommit(Clipboard.text)
         inputHandler._awaitingReport = false
@@ -271,6 +275,7 @@ InputHandler {
             _interrupted = preedit
             commit(preedit)
         }
+        _leaveField()
         if (!active)
             predictionEngine.endText(true)   // the keyboard closed: a text ends, fading is done if due
         else
@@ -317,31 +322,24 @@ InputHandler {
     Connections {
         target: MInputMethodQuick
         onSurroundingTextChanged: {
-            resetKeptCheck.restart()
-            inputHandler._awaitingReport = false
             // The field emptied (a message sent): a text ends.
             var empty = MInputMethodQuick.surroundingTextValid && MInputMethodQuick.surroundingText === ""
             if (empty && inputHandler._fieldHadText)
                 predictionEngine.endText()
             inputHandler._fieldHadText = !empty
-            inputHandler._contextChanged("text")
-            takeBackCheck.restart()
-            if (inputHandler._emojiDeleting !== null)
-                emojiDeletingCheck.restart()
+            inputHandler._fieldReported("text")
         }
         onCursorPositionChanged: {
-            resetKeptCheck.restart()
-            inputHandler._awaitingReport = false
-            inputHandler._contextChanged("cursor")
-            takeBackCheck.restart()
-            if (inputHandler._emojiDeleting !== null)
-                emojiDeletingCheck.restart()
+            inputHandler._fieldReported("cursor")
         }
         // Debug log only: what the field tells, and the keyboard's handler then.
         onHiddenTextChanged: inputHandler._logField("hidden text")
         onContentTypeChanged: inputHandler._logField("content type")
         onPredictionEnabledChanged: inputHandler._logField("prediction enabled")
-        onFocusTargetChanged: inputHandler._logField("focus target, active editor " + activeEditor)
+        onFocusTargetChanged: {
+            inputHandler._leaveField()
+            inputHandler._logField("focus target, active editor " + activeEditor)
+        }
     }
 
     // The keyboard's own handlers react to the same signals: log after them.
@@ -357,7 +355,8 @@ InputHandler {
                                  + ", layout changes allowed " + keyboard.allowLayoutChanges
                                  + ", keyboard handler is " + (keyboard.inputHandler === inputHandler ? "ours" : "another")
                                  + ", layout wants " + (layoutHandler === inputHandler ? "ours" : "another")
-                                 + ", active " + active)
+                                 + ", active " + active
+                                 + ", anchor " + MInputMethodQuick.anchorPosition)   // -1 in Android apps
         }
     }
 
@@ -397,23 +396,30 @@ InputHandler {
         return preedit !== "" ? _wordContext : _currentTextBefore()
     }
 
-    // Backspace key events, which every app handles (unlike replacing text).
-    function replaceEmoticon() {
+    FieldWriter { id: fieldWriter }
+
+    // The field changed under a plain word: it is no longer being typed.
+    Timer {
+        id: shownCheck
+        interval: 0
+        onTriggered: {
+            if (inputHandler.preedit !== "" && fieldWriter.dropIfMoved(inputHandler._textBefore(), inputHandler._wordContext)) {
+                predictionEngine.log("plain word dropped: the field changed")
+                inputHandler.preedit = ""
+            }
+        }
+    }
+
+    // The emoticon before the cursor becomes its emoji, then `after` (Space's
+    // space), in one change.
+    function replaceEmoticon(after) {
         var found = emoticonBefore
         if (!found)
             return
-        var typed = preedit
+        _ownChange()
         var before = _textBeforeWord()
-        var length = found.text.length - typed.length   // what was committed of it
-        if (typed !== "") {
-            preedit = ""
-            MInputMethodQuick.sendPreedit("")
-        }
-        for (var n = 0; n < length; ++n)
-            MInputMethodQuick.sendKey(Qt.Key_Backspace, 0, "\b", Maliit.KeyClick)
-        _committedContext = before.substring(0, before.length - length)
-        _awaitingReport = true
-        commit(found.emoji)
+        commit(found.emoji + (after || ""),
+               before.substring(before.length - (found.text.length - preedit.length)))
         _emojiUsed(found.emoji)
     }
 
@@ -448,8 +454,32 @@ InputHandler {
         _spaceTime = Date.now()
     }
 
-    function handleKeyClick() {
+    // The field reported its text or cursor (`why`).
+    function _fieldReported(why) {
+        _reported = true
+        _awaitingReport = false
+        resetKeptCheck.restart()
+        shownCheck.restart()
+        _contextChanged(why)
+        takeBackCheck.restart()
+        if (_emojiDeleting !== null)
+            emojiDeletingCheck.restart()
+    }
+
+    // A key, a pick or a commit of ours changes the field.
+    function _ownChange() {
         _ownChangeTime = Date.now()
+        _reported = false
+    }
+
+    function handleKeyClick() {
+        var fieldReported = _reported
+        // Shift, ?123 and the like leave the field as it is: no report follows.
+        if (pressedKey.text !== "" || pressedKey.key === Qt.Key_Backspace
+                || pressedKey.key === Qt.Key_Return || pressedKey.key === Qt.Key_Paste)
+            _ownChange()
+        else
+            _ownChangeTime = Date.now()
         var handled = false
         var correction = _correction
         _correction = null   // Backspace can only undo straight after
@@ -479,19 +509,13 @@ InputHandler {
             var emoticon = emoticonBefore
             if (emoticon !== null && (replaceEmoticonsConfig.value === true
                                       || replaceEmoticonsConfig.value === "true")) {
-                replaceEmoticon()
-                commit(" ")
+                replaceEmoticon(" ")
                 _emoticonReplaced = emoticon
             } else if (preedit !== "") {
                 _commitWord(" ")
                 keyboard.autocaps = false // assuming no autocaps after input
             } else if (_periodOnDoubleSpace(spaceTime)) {
-                // "word " → "word. ": the space deleted with a Backspace event.
-                var spaced = _currentTextBefore()
-                MInputMethodQuick.sendKey(Qt.Key_Backspace, 0, "\b", Maliit.KeyClick)
-                _committedContext = spaced.slice(0, -1)
-                _awaitingReport = true
-                commit(". ")
+                commit(". ", " ")   // "word " → "word. "
                 _periodAdded = true
             } else {
                 commit(" ")
@@ -516,12 +540,9 @@ InputHandler {
 
         } else if (pressedKey.key === Qt.Key_Backspace && preedit === "" && correction !== null
                    && _canUndo(correction)) {
-            // Undo, keeping the space or punctuation: Backspace key events
-            // (every app handles those, unlike replacing text), then the typed word.
+            // Undo, keeping the space or punctuation.
             var length = correction.corrected.length + correction.suffix.length
-            for (var n = 0; n < length; ++n)
-                MInputMethodQuick.sendKey(Qt.Key_Backspace, 0, "\b", Maliit.KeyClick)
-            MInputMethodQuick.sendCommit(correction.typed + correction.suffix)
+            fieldWriter.replace(correction.corrected + correction.suffix, correction.typed + correction.suffix)
             _awaitingReport = false
             predictionEngine.replaceKept(correction.corrected, correction.typed)
             _recentUndos = _recentUndos.slice(-4).concat([{ "typed": correction.typed,
@@ -534,29 +555,21 @@ InputHandler {
 
         } else if (pressedKey.key === Qt.Key_Backspace && preedit === "" && emoticonReplaced !== null
                    && _currentTextBefore().slice(-emoticonReplaced.emoji.length - 1) === emoticonReplaced.emoji + " ") {
-            // Undo the emoticon's replacement: a key event per code point.
-            var points = EmojiUtil.codePoints(emoticonReplaced.emoji).split("-").length + 1
-            for (var k = 0; k < points; ++k)
-                MInputMethodQuick.sendKey(Qt.Key_Backspace, 0, "\b", Maliit.KeyClick)
-            commit(emoticonReplaced.text + " ")
+            // Undo the emoticon's replacement.
+            commit(emoticonReplaced.text + " ", emoticonReplaced.emoji + " ")
             handled = true
 
         } else if (pressedKey.key === Qt.Key_Backspace && preedit === "" && periodAdded
                    && _currentTextBefore().slice(-2) === ". ") {
             // Undo the period on double space: back to the one space.
-            var dotted = _currentTextBefore()
-            MInputMethodQuick.sendKey(Qt.Key_Backspace, 0, "\b", Maliit.KeyClick)
-            MInputMethodQuick.sendKey(Qt.Key_Backspace, 0, "\b", Maliit.KeyClick)
-            _committedContext = dotted.slice(0, -2)
-            _awaitingReport = true
-            commit(" ")
+            commit(" ", ". ")
             if (keyboard.shiftState !== ShiftState.LockedShift)
                 keyboard.shiftState = ShiftState.AutoShift
             handled = true
 
         } else if (pressedKey.key === Qt.Key_Backspace && preedit !== "") {
             preedit = preedit.substr(0, preedit.length - 1)
-            MInputMethodQuick.sendPreedit(preedit)
+            fieldWriter.show(preedit, 0)
 
             if (keyboard.shiftState !== ShiftState.LockedShift) {
                 if (preedit.length === 0) {
@@ -576,12 +589,17 @@ InputHandler {
                     resumed = before.length
                     if (resumed > 0) {
                         predictionEngine.dropKept()   // the word goes on
-                        _interrupted = ""
-                        var text = MInputMethodQuick.surroundingText
-                        var start = MInputMethodQuick.cursorPosition - resumed
-                        _afterDigit = _isDigit(text.charAt(start - 1))
-                        _contextBefore = text.substring(Math.max(0, start - 1000), start)
-                        preedit = before
+                        if (_androidField()) {
+                            // No text after the cursor there: the word is the interrupted one.
+                            _adoptInterrupted()
+                        } else {
+                            _interrupted = ""
+                            var text = MInputMethodQuick.surroundingText
+                            var start = MInputMethodQuick.cursorPosition - resumed
+                            _afterDigit = _isDigit(text.charAt(start - 1))
+                            _contextBefore = text.substring(Math.max(0, start - 1000), start)
+                            preedit = before
+                        }
                     } else {
                         _afterDigit = _committedDigit || _isDigit(_textBefore().slice(-1))
                     }
@@ -597,10 +615,7 @@ InputHandler {
                     keyboard.shiftState = ShiftState.NoShift
                 }
 
-                if (resumed > 0)
-                    MInputMethodQuick.sendPreedit(preedit, undefined, -resumed, resumed)
-                else
-                    MInputMethodQuick.sendPreedit(preedit)
+                fieldWriter.show(preedit, resumed)
                 handled = true
             } else {
                 // normal symbols etc.
@@ -615,8 +630,7 @@ InputHandler {
                     var afterSign = _autoSpacedSign
                     if (autoSpaced !== "" && (afterSign ? ".?!" : ",.;:?!").indexOf(pressedKey.text) >= 0
                             && (_endsTextBefore(autoSpaced) || _textBefore() === _autoSpacedBefore)) {
-                        // The pick's space: a Backspace key event (Jolla's
-                        // replacing commit fails in Android apps).
+                        // The pick's space: a Backspace key event.
                         var reported = _textBefore()   // as at a pick: unchanged if the app is late
                         if (afterSign || !_spaceBefore(pressedKey.text)) {
                             MInputMethodQuick.sendKey(Qt.Key_Backspace, 0, "\b", Maliit.KeyClick)
@@ -635,7 +649,7 @@ InputHandler {
                 }
                 handled = true
             }
-        } else if (pressedKey.key === Qt.Key_Backspace
+        } else if (pressedKey.key === Qt.Key_Backspace && fieldReported
                    && MInputMethodQuick.surroundingTextValid
                    && !MInputMethodQuick.hasSelection
                    && MInputMethodQuick.cursorPosition >= 2
@@ -654,7 +668,7 @@ InputHandler {
             _afterDigit = _isDigit(MInputMethodQuick.surroundingText.charAt(pos - 1))
             _contextBefore = MInputMethodQuick.surroundingText.substring(Math.max(0, pos - 1000), pos)
             MInputMethodQuick.sendKey(Qt.Key_Backspace, 0, "\b", Maliit.KeyClick)
-            MInputMethodQuick.sendPreedit(word, undefined, -wordLength, wordLength)
+            fieldWriter.reopen(word, _androidField())
             _awaitingReport = false
             predictionEngine.dropKept()   // being typed again
             preedit = word
@@ -784,7 +798,7 @@ InputHandler {
         _afterDigit = _isDigit(text.charAt(start - 1))
         _contextBefore = text.substring(Math.max(0, start - 1000), start)
         predictionEngine.log("word after a reset taken back: " + word.length + " letters")
-        MInputMethodQuick.sendPreedit(word, undefined, -word.length, word.length)
+        fieldWriter.takeBack(word, _androidField())
         preedit = word
     }
 
@@ -820,7 +834,7 @@ InputHandler {
         predictionEngine.dropKept(word)   // only if it is the last word committed
         predictionEngine.log("take back: " + word.length + " letters, field " + text.length + ", cursor " + cursor
                              + (cursor >= text.length ? ", end unknown" : ""))
-        MInputMethodQuick.sendPreedit(word, undefined, -word.length, word.length)
+        fieldWriter.reopen(word, _androidField())
         preedit = word
         _tappedBack = { "word": word, "next": text.charAt(cursor) }
     }
@@ -830,6 +844,13 @@ InputHandler {
     function _autocorrects() {
         return _tappedBack === null
                 || (preedit !== _tappedBack.word && _tappedBack.next !== "" && !isInputCharacter(_tappedBack.next))
+    }
+
+    // An Android app's field: it reports only the text before the cursor,
+    // and no selection anchor (native apps report it).
+    function _androidField() {
+        return MInputMethodQuick.anchorPosition < 0
+                && MInputMethodQuick.cursorPosition >= MInputMethodQuick.surroundingText.length
     }
 
     // Only once the field is quiet: a tap on a word being shown is reported
@@ -866,7 +887,7 @@ InputHandler {
         if (text === "")
             return
         var sent = _voicePrefix + text
-        _ownChangeTime = Date.now()
+        _ownChange()
         MInputMethodQuick.sendCommit(sent)
         _committedContext = (_voiceBefore + sent).slice(-1000)
         _awaitingReport = true
@@ -896,7 +917,14 @@ InputHandler {
         }
     }
 
+    // A plain word stays in the field as it is; another field gets none of it.
+    function _leaveField() {
+        if (fieldWriter.leave())
+            preedit = ""
+    }
+
     function reset() {
+        fieldWriter.reset()
         if (preedit !== "") {
             predictionEngine.log("reset: preedit of " + preedit.length + (_tappedBack !== null ? " taken back" : ""))
             _interrupted = preedit
@@ -908,21 +936,27 @@ InputHandler {
         _committedDigit = false
     }
 
-    function commit(text) {
+    // `text` in place of the word being typed and of `replaced`, the text
+    // right before it (optional).
+    function commit(text, replaced) {
         var hadWord = preedit !== ""
         if (!hadWord)
             _reopened = null   // the word went back into was deleted and not retyped
+        replaced = replaced || ""
         _committing = true
         // Some apps report the word being typed in their text, others don't.
         var base = preedit !== "" ? _wordContext : _currentTextBefore()
+        base = base.substring(0, base.length - replaced.length)
         _committedContext = (base + text).slice(-1000)   // as _textBefore()
         var back = _tappedBack
         if (back === null || preedit !== back.word || text.substr(0, preedit.length) !== preedit)
             predictionEngine.committed(base, text)   // learned once kept (not again if taken back unchanged)
         _awaitingReport = true
         // A word taken back before a space: a space typed after it replaces that one.
-        if (back !== null && preedit !== "" && back.next === " " && text.slice(-1) === " ")
-            MInputMethodQuick.sendCommit(text, 0, 1)
+        if (hadWord)
+            fieldWriter.commitWord(text, back !== null && back.next === " " && text.slice(-1) === " ", replaced)
+        else if (replaced !== "")
+            fieldWriter.replace(replaced, text)
         else
             MInputMethodQuick.sendCommit(text)
         _committedDigit = _isDigit(text.slice(-1))

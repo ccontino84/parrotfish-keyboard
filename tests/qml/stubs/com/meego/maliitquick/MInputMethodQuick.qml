@@ -10,6 +10,9 @@ QtObject {
     // The editor's text: tests set these; sendKey() records the keys in sentKeys.
     property string surroundingText: ""
     property int cursorPosition: 0
+    // -1: none reported, as Android apps; native apps report it (the cursor
+    // when nothing is selected).
+    property int anchorPosition: -1
     property bool surroundingTextValid: true
     property var sentKeys: []
     property var commits: []   // [replaceStart, replaceLength, cursorPos] of empty commits
@@ -21,8 +24,8 @@ QtObject {
     // Whether the editor moves its cursor for arrow keys and placing commits
     // (false: as an Android app).
     property bool movesCursor: true
-    // Whether a commit goes into surroundingText at once, as maliit's copy of
-    // the field does (no selection, no replacement), before the app reports.
+    // Whether a commit goes into surroundingText at once (with its
+    // replacement), as maliit's copy of the field does, before the app reports.
     property bool insertsCommits: false
     // Whether the field shows the preedit (the word being typed) in
     // surroundingText, as some apps do.
@@ -77,6 +80,13 @@ QtObject {
                 cursorPosition = _baseCursor
             }
             _baseCursor = -1
+        }
+        if (insertsCommits && surroundingTextValid && replaceLength > 0) {
+            var from = cursorPosition + replaceStart
+            surroundingText = surroundingText.substring(0, from) + text
+                    + surroundingText.substring(from + replaceLength)
+            cursorPosition = from + text.length
+            return
         }
         if (insertsCommits && surroundingTextValid && !replaceLength && !replaceStart) {
             surroundingText = surroundingText.substring(0, cursorPosition) + text

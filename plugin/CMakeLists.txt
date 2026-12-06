@@ -45,5 +45,5 @@ target_compile_definitions(parrotfishkeyboard PRIVATE
 target_compile_options(parrotfishkeyboard PRIVATE -Wall -Wextra)
 
 install(TARGETS parrotfishkeyboard DESTINATION ${PARROTFISH_QML_DIR}/Parrotfish/Keyboard)
-install(FILES qmldir emoji/emojiutil.js emoji/emoticons.js qml/EmojiBarButton.qml qml/BarHint.qml qml/CandidateGrid.qml qml/GridButton.qml
+install(FILES qmldir emoji/emojiutil.js emoji/emoticons.js qml/EmojiBarButton.qml qml/BarHint.qml qml/CandidateGrid.qml qml/GridButton.qml qml/FieldWriter.qml
         DESTINATION ${PARROTFISH_QML_DIR}/Parrotfish/Keyboard)

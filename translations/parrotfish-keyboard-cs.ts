@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>Čínský vstup selhal: písmena, jak byla napsána</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Tažením smažete slova</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Aktualizujte jazyky v Nastavení</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Tažením smažete slova</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Přepnout lze i dlouhým stiskem mezerníku</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Mazání slov tažením Backspace</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Tažením z klávesy Backspace doleva smažete slova, zpět doprava je vrátíte</translation>
     </message>
 </context>
 <context>

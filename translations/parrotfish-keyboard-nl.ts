@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>Chinese invoer mislukt: letters zoals getypt</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Sleep om woorden te wissen</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Werk talen bij in Instellingen</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Sleep om woorden te wissen</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Lang drukken op de spatiebalk wisselt ook</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Sleep vanaf Backspace om woorden te wissen</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Sleep vanaf Backspace naar links om woorden te wissen, terug naar rechts om ze terug te zetten</translation>
     </message>
 </context>
 <context>

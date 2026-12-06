@@ -7,28 +7,13 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Parrotfish.Keyboard 1.0
+import "../toucharea.js" as TouchArea
 
 Item {
     id: panel
 
     property Item _touchArea: null
-    Component.onCompleted: _touchArea = typeof keyboard !== "undefined" ? _findTouchArea(keyboard, 0) : null
-
-    function _findTouchArea(item, depth) {
-        var children = item ? item.children : null
-        if (!children || depth > 2)
-            return null
-        for (var i = 0; i < children.length; ++i) {
-            if (children[i].maximumTouchPoints !== undefined && children[i].mouseEnabled !== undefined)
-                return children[i]
-        }
-        for (i = 0; i < children.length; ++i) {
-            var found = _findTouchArea(children[i], depth + 1)
-            if (found)
-                return found
-        }
-        return null
-    }
+    Component.onCompleted: _touchArea = typeof keyboard !== "undefined" ? TouchArea.find(keyboard) : null
 
     // Pausing for a held button counts as paused.
     readonly property bool _canEdit: Voice.state === "listening" || Voice.state === "paused"

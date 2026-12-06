@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>Kitajski vnos ni uspel: črke, kot so vtipkane</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Povlecite za brisanje besed</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Posodobite jezike v Nastavitvah</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Povlecite za brisanje besed</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Preklopite lahko tudi z dolgim pritiskom preslednice</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Brisanje besed z vlečenjem tipke Backspace</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Povlecite levo s tipke Backspace za brisanje besed, nazaj desno za njihovo vrnitev</translation>
     </message>
 </context>
 <context>

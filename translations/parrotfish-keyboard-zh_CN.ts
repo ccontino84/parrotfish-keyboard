@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>中文输入出错：按原样输入字母</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>拖动以删除文字</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>请在设置中更新语言</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>拖动以删除文字</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>也可以长按空格键切换</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>从退格键拖动以删除文字</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>从退格键向左拖动以删除文字，再向右拖回即可恢复</translation>
     </message>
 </context>
 <context>

@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>Kiinan syöttö epäonnistui: kirjaimet sellaisinaan</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Vedä poistaaksesi sanoja</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Päivitä kielet asetuksissa</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Vedä poistaaksesi sanoja</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Myös välilyöntinäppäimen pitkä painallus vaihtaa</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Poista sanoja vetämällä askelpalauttimesta</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Vedä askelpalauttimesta vasemmalle poistaaksesi sanoja ja takaisin oikealle palauttaaksesi ne</translation>
     </message>
 </context>
 <context>

@@ -211,6 +211,13 @@ Page {
                     defaultValue: "normal"
                 }
             }
+
+            SettingSwitch {
+                key: "backspace-drag"
+                defaultValue: true
+                text: qsTr("Drag Backspace to delete words")
+                description: qsTr("Slide left from Backspace to delete words, back right to bring them back")
+            }
         }
 
         VerticalScrollDecorator {}

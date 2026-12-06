@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>Introducerea în chineză a eșuat: literele așa cum au fost tastate</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Trage pentru a șterge cuvinte</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Actualizează limbile în Setări</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Trage pentru a șterge cuvinte</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Și apăsarea lungă pe bara de spațiu schimbă tastatura</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Trage de pe Backspace pentru a șterge cuvinte</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Glisează spre stânga de pe Backspace pentru a șterge cuvinte, înapoi spre dreapta pentru a le readuce</translation>
     </message>
 </context>
 <context>

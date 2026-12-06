@@ -8,6 +8,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Parrotfish.Keyboard 1.0
+import "../toucharea.js" as TouchArea
 
 Item {
     id: menu
@@ -42,7 +43,7 @@ Item {
         }
     }
     Component.onCompleted: {
-        _touchArea = typeof keyboard !== "undefined" ? _findTouchArea(keyboard, 0) : null
+        _touchArea = typeof keyboard !== "undefined" ? TouchArea.find(keyboard) : null
         _allowJollaMenu()
     }
     Component.onDestruction: if (_took) _allowJollaMenu(true)
@@ -60,22 +61,6 @@ Item {
             keyboard.layoutChangeAllowed = Qt.binding(function() { return keyboard.mode === "common" })
             _took = false
         }
-    }
-
-    function _findTouchArea(item, depth) {
-        var children = item ? item.children : null
-        if (!children || depth > 2)
-            return null
-        for (var i = 0; i < children.length; ++i) {
-            if (children[i].maximumTouchPoints !== undefined && children[i].mouseEnabled !== undefined)
-                return children[i]
-        }
-        for (i = 0; i < children.length; ++i) {
-            var found = _findTouchArea(children[i], depth + 1)
-            if (found)
-                return found
-        }
-        return null
     }
 
     function _find(points) {

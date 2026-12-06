@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>Η εισαγωγή κινεζικών απέτυχε: τα γράμματα όπως πληκτρολογήθηκαν</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Σύρετε για διαγραφή λέξεων</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Ενημερώστε τις γλώσσες στις Ρυθμίσεις</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Σύρετε για διαγραφή λέξεων</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Αλλάζει και με παρατεταμένο πάτημα του διαστήματος</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Σύρσιμο από το Backspace για διαγραφή λέξεων</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Σύρετε αριστερά από το Backspace για διαγραφή λέξεων και πίσω δεξιά για να επανέλθουν</translation>
     </message>
 </context>
 <context>

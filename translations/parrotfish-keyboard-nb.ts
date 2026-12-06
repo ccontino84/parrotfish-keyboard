@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>Kinesisk inndata mislyktes: bokstavene som skrevet</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Dra for å slette ord</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Oppdater språk i Innstillinger</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Dra for å slette ord</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Langt trykk på mellomromstasten bytter også</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Dra fra rettetasten for å slette ord</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Dra mot venstre fra rettetasten for å slette ord, tilbake mot høyre for å hente dem tilbake</translation>
     </message>
 </context>
 <context>

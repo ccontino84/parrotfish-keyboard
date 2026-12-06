@@ -79,6 +79,7 @@ Item {
         }
 
         function init() {
+            MInputMethodQuick.insertsCommits = false
             MInputMethodQuick.contentType = 0
             MInputMethodQuick.hiddenText = false
             MInputMethodQuick.extensions = ({})
@@ -499,6 +500,55 @@ Item {
             verify(!tap("😀"), "typed by the keyboard")
             compare(keyboard.layout.used, "😀")
             keyboard.layout.emojiView = false
+        }
+
+        // Drag from Backspace: the composition is the first step, then one
+        // character at a time. The composition is hidden, shown again on the
+        // way back, gone once the drag ends past it.
+        function test_dragComposition() {
+            setField("你好", 2)
+            typeLetters("shijie")
+            tryVerify(function() { return engine.composing && lastPreedit() === "shijie" }, 3000)
+            MInputMethodQuick.sentKeys = []
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            compare(handler.deleteDrag.marked, "shijie")
+            compare(lastPreedit(), "", "hidden")
+            verify(engine.composing, "kept while dragging")
+            handler.deleteDrag.mark(0)
+            compare(lastPreedit(), "shijie", "shown again")
+            handler.deleteDrag.mark(2)
+            compare(handler.deleteDrag.marked, "好shijie")
+            compare(handler.deleteDrag.context, "你")
+            compare(handler.deleteDrag.tokens, [{ "text": "你", "marked": false }, { "text": "好", "marked": true },
+                                                { "text": "shijie", "marked": true }], "one character per line")
+            compare(MInputMethodQuick.committedText, "你", "好 replaced, 你 kept")
+            handler.deleteDrag.end()
+            verify(!engine.composing, "the composition is gone")
+            compare(lastPreedit(), "")
+            compare(MInputMethodQuick.sentKeys.length, 0)
+        }
+
+        function test_dragCharacters() {
+            MInputMethodQuick.insertsCommits = true
+            setField("我说你好", 4)
+            MInputMethodQuick.sentKeys = []
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(3)
+            compare(handler.deleteDrag.marked, "说你好")
+            compare(MInputMethodQuick.surroundingText, "我")
+            handler.deleteDrag.mark(1)
+            compare(handler.deleteDrag.marked, "好", "back: written again")
+            compare(MInputMethodQuick.surroundingText, "我说你")
+            handler.deleteDrag.end()
+            compare(MInputMethodQuick.surroundingText, "我说你")
+            compare(MInputMethodQuick.sentKeys.length, 0)
+        }
+
+        function test_dragNotInPasswords() {
+            setField("secret", 6)
+            MInputMethodQuick.hiddenText = true
+            verify(!handler.dragBegin())
         }
 
         function test_deactivateCommitsTheLetters() {

@@ -612,6 +612,8 @@ KeyboardLayout {
         id: backspaceKeyComponent
         BackspaceKey {
             Component.onCompleted: parrotfishLayout.useKeyGap(this)
+
+            BackspaceDrag {}
         }
     }
 

@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>A introdução em chinês falhou: letras tal como escritas</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Arraste para apagar palavras</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Atualize os idiomas nas Definições</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Arraste para apagar palavras</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Também pode mudar com um toque longo na barra de espaço</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Arrastar a partir da tecla Retroceder para apagar palavras</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Deslize para a esquerda a partir da tecla Retroceder para apagar palavras e de volta para a direita para as recuperar</translation>
     </message>
 </context>
 <context>

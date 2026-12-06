@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>Китайське введення не вдалося: літери як набрано</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Проведіть, щоб видалити слова</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Оновіть мови в Налаштуваннях</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Проведіть, щоб видалити слова</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Клавіатуру можна змінити й довгим натисканням пробілу</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Видалення слів рухом від Backspace</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Проведіть ліворуч від Backspace, щоб видалити слова, і назад праворуч, щоб повернути їх</translation>
     </message>
 </context>
 <context>

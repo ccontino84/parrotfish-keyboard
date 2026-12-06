@@ -39,8 +39,9 @@ What it adds to Jolla's keyboard:
   and Swedish; Norwegian isn't supported.
 - **Typing aids,** each one on or off: automatic capitals, a period on
   double space, a space before ! ? : ; (in French text), emoticons
-  replaced by their emoji, and a long press that selects your language's
-  most used accent.
+  replaced by their emoji, a long press that selects your language's
+  most used accent, and a drag left from Backspace that deletes whole
+  words (back right brings them back).
 - **Five arrangements,** with Jolla's keys: QWERTY, QWERTZ and AZERTY for
   any Latin-script language, ЙЦУКЕН for Russian and Ukrainian (with both,
   a globe key switches between their keys), and Greek.

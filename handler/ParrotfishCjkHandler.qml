@@ -147,12 +147,14 @@ InputHandler {
                 return
             engine.log("app text, length " + MInputMethodQuick.surroundingText.length
                        + ", cursor " + MInputMethodQuick.cursorPosition)
+            inputHandler.deleteDrag.fieldReported(inputHandler._textBefore())
             takeBackCheck.restart()
         }
         onCursorPositionChanged: {
             if (!inputHandler.active)
                 return
             engine.log("app cursor " + MInputMethodQuick.cursorPosition)
+            inputHandler.deleteDrag.fieldReported(inputHandler._textBefore())
             takeBackCheck.restart()
         }
     }
@@ -184,6 +186,8 @@ InputHandler {
             return "latin field"
         if (Date.now() - _ownChangeTime < 500)
             return "own change"
+        if (deleteDrag.dragging)
+            return "drag"
         if (!MInputMethodQuick.surroundingTextValid)
             return "no text"
         if (MInputMethodQuick.hasSelection)
@@ -277,6 +281,11 @@ InputHandler {
     // preedit sent again. Without the syllables' spaces: a tap elsewhere
     // makes the app commit the preedit as shown, and the letters must stay
     // one word (taken back whole).
+    function _hidePreedit() {
+        MInputMethodQuick.sendPreedit("")
+        _shownPreedit = ""
+    }
+
     function _showPreedit() {
         _updateEnter()
         var shown = engine.preedit.replace(/ /g, "")
@@ -335,6 +344,43 @@ InputHandler {
         return false
     }
 
+    // A drag from Backspace (layouts/parrotfish/BackspaceDrag.qml): the
+    // composition first, then one character at a time (words in Latin text).
+    property alias deleteDrag: deleteDrag
+    readonly property string _dragHint: qsTr("Drag to delete words")
+    // No pinyin data, or the helper failed ("" neither).
+    readonly property string _problemHint: engine.problem === "" ? ""
+            : engine.problem === "nodata" ? qsTr("Add Chinese in Settings")
+                                          : qsTr("Chinese input failed: letters as typed")
+    // The emoji panel is open: under the middle column.
+    readonly property bool _emojiOpen: !!keyboard.layout && keyboard.layout.emojiView === true
+    DeleteDrag {
+        id: deleteDrag
+        onShowPending: shown ? inputHandler._showPreedit() : inputHandler._hidePreedit()
+        onEnded: inputHandler._dragEnded(gone)
+        onNote: engine.log(message)
+    }
+
+    function _textBefore() {
+        var pos = MInputMethodQuick.cursorPosition
+        return MInputMethodQuick.surroundingText.substring(Math.max(0, pos - 1000), pos)
+    }
+
+    // repeated: Backspace has repeated (DeleteDrag.begin's settle).
+    function dragBegin(repeated) {
+        if (!active || MInputMethodQuick.hiddenText || !MInputMethodQuick.surroundingTextValid
+                || MInputMethodQuick.hasSelection)
+            return false
+        return deleteDrag.begin(_textBefore(), engine.composing ? _shownPreedit : "", repeated === true)
+    }
+
+    function _dragEnded(gone) {
+        _ownChangeTime = Date.now()
+        if (engine.composing && gone.pending === "")
+            engine.reset()   // hidden already: _showPreedit sends nothing
+        engine.forgetContext()
+    }
+
     // Not in the settings' preview field (parrotfishNoLearning).
     function _emojiUsed(emoji) {
         if (typeof keyboard.layout.emojiUsed === "function" && !MInputMethodQuick.extensions.parrotfishNoLearning)
@@ -345,6 +391,7 @@ InputHandler {
     // point: the key goes through instead.
     function handleKeyClick() {
         try {
+            deleteDrag.stop()
             return _handleKey()
         } catch (e) {
             console.warn("parrotfish: " + e)
@@ -355,6 +402,7 @@ InputHandler {
     function reset() {
         try {
             engine.log("handler reset, composing " + engine.composing)
+            deleteDrag.stop(true)
             _resetting = true
             engine.reset()
             _resetting = false
@@ -365,10 +413,14 @@ InputHandler {
         }
     }
 
-    onSelect: engine.select(index)
+    onSelect: {
+        deleteDrag.stop()
+        engine.select(index)
+    }
 
     // The bar's paste button: after the letters pending, if any.
     onPaste: {
+        deleteDrag.stop()
         _ownChangeTime = Date.now()   // no take-back of the pasted text's end
         if (engine.composing) {
             engine.commitRaw(text)
@@ -400,13 +452,22 @@ InputHandler {
                 onClicked: inputHandler.gridOpen = !inputHandler.gridOpen
             }
 
-            // No pinyin data, or the helper failed: letters are typed as they are.
+            // A drag from Backspace, or the hint, over the candidates.
+            DeleteBar {
+                id: deleteBar
+                anchors { left: parent.left; right: gridButton.left; top: parent.top; bottom: parent.bottom }
+                z: 3
+                drag: inputHandler.deleteDrag
+                hintText: inputHandler._dragHint
+            }
+
+            // Letters are typed as they are.
             BarHint {
                 anchors { left: parent.left; right: gridButton.left; top: parent.top; bottom: parent.bottom }
-                visible: engine.problem !== "" && candidateList.count === 0
+                visible: inputHandler._problemHint !== "" && candidateList.count === 0
+                         && !deleteBar.covering
                 warning: engine.problem !== "nodata"
-                text: engine.problem === "nodata" ? qsTr("Add Chinese in Settings")
-                                                  : qsTr("Chinese input failed: letters as typed")
+                text: inputHandler._problemHint
             }
 
             HorizontalPredictionListView {
@@ -414,6 +475,7 @@ InputHandler {
 
                 anchors.fill: undefined
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: gridButton.left }
+                visible: !deleteBar.covering
                 clip: true
                 handler: inputHandler
                 model: engine
@@ -461,12 +523,30 @@ InputHandler {
     // the panel is under it.
     verticalItem: Component {
         Item {
+            DeleteColumn {
+                id: deleteColumn
+                anchors.fill: parent
+                z: 3
+                visible: !inputHandler._emojiOpen
+                drag: inputHandler.deleteDrag
+                hintText: inputHandler._dragHint
+            }
+
+            BarHint {
+                anchors { left: parent.left; right: parent.right; top: parent.top; bottom: verticalGridButton.top }
+                visible: inputHandler._problemHint !== "" && verticalList.count === 0
+                         && !inputHandler._emojiOpen && !deleteColumn.covering
+                stacked: true
+                warning: engine.problem !== "nodata"
+                text: inputHandler._problemHint
+            }
+
             GridButton {
                 id: verticalGridButton
                 anchors.bottom: parent.bottom
                 width: parent.width
                 height: visible ? geometry.keyHeightLandscape : 0
-                visible: !(keyboard.layout && keyboard.layout.emojiView === true)
+                visible: !inputHandler._emojiOpen && !deleteColumn.covering
                          && engine.composing && engine.candidateCount > 1
                 onClicked: inputHandler.gridOpen = true
             }
@@ -476,7 +556,7 @@ InputHandler {
 
                 anchors.fill: undefined
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: verticalGridButton.top }
-                visible: !(keyboard.layout && keyboard.layout.emojiView === true)
+                visible: !inputHandler._emojiOpen && !deleteColumn.covering
                 handler: inputHandler
                 model: engine
 

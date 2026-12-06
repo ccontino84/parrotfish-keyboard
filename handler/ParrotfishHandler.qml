@@ -241,6 +241,7 @@ InputHandler {
     }
 
     onSelect: {
+        deleteDrag.stop()
         _ownChange()
         if (showApplicationSuggestions) {
             MInputMethodQuick.sendCommit(text, -MInputMethodQuick.cursorPosition,
@@ -252,6 +253,7 @@ InputHandler {
     }
 
     onRemove: {
+        deleteDrag.stop()
         _ownChangeTime = Date.now()
         // We're using an unused key modifier flag as a back channel.
         MInputMethodQuick.sendKey(Qt.Key_Delete, 0x80000000, text)
@@ -259,6 +261,7 @@ InputHandler {
     }
 
     onPaste: {
+        deleteDrag.stop()
         inputHandler._ownChange()
         inputHandler.commit(inputHandler.preedit)
         MInputMethodQuick.sendCommit(Clipboard.text)
@@ -396,6 +399,61 @@ InputHandler {
         return preedit !== "" ? _wordContext : _currentTextBefore()
     }
 
+    // A drag from Backspace (layouts/parrotfish/BackspaceDrag.qml).
+    property alias deleteDrag: deleteDrag
+    readonly property string _dragHint: qsTr("Drag to delete words")
+    // No dictionary, or one to update ("" neither).
+    readonly property string _dictionaryHint: predictionEngine.dictionaryProblem === "" ? ""
+            : predictionEngine.dictionaryProblem === "none" ? qsTr("Add a language in Settings")
+                                                             : qsTr("Update languages in Settings")
+    // The emoji panel is open: under the middle column.
+    readonly property bool _emojiOpen: !!keyboard.layout && keyboard.layout.emojiView === true
+    DeleteDrag {
+        id: deleteDrag
+        onShowPending: fieldWriter.show(shown ? inputHandler.preedit : "", 0)
+        onFieldChanged: inputHandler._ownChange()
+        onEnded: inputHandler._dragEnded(gone)
+        onNote: predictionEngine.log(message)
+    }
+
+    // repeated: Backspace has repeated (DeleteDrag.begin's settle).
+    function dragBegin(repeated) {
+        if (!active || voiceActive || MInputMethodQuick.hiddenText || !MInputMethodQuick.surroundingTextValid
+                || MInputMethodQuick.hasSelection)
+            return false
+        _leaveField()   // a plain word (Android apps) is text in the field
+        return deleteDrag.begin(_textBeforeWord(), preedit, repeated === true)
+    }
+
+    function _dragEnded(gone) {
+        _ownChangeTime = Date.now()
+        _correction = null
+        _emoticonReplaced = null
+        _periodAdded = false
+        _spaceTime = 0
+        _autoSpaced = ""
+        _reopened = null
+        _tappedBack = null
+        _interrupted = ""
+        _emojiDeleting = null
+        preedit = gone.pending   // the field shows it already
+        var context = gone.before
+        if (!gone.sure) {
+            predictionEngine.dropKept()
+            _awaitingReport = false   // the field's text, whatever it did
+            context = _textBefore()
+        } else if (gone.remaining !== gone.before) {
+            predictionEngine.dropKept()   // not a word typed
+            _committedContext = gone.remaining
+            _awaitingReport = true
+            context = gone.remaining
+        }
+        if (preedit === "")
+            _setContext(context, "drag")
+        if (keyboard.shiftState !== ShiftState.LockedShift)
+            keyboard.shiftState = preedit === "" ? ShiftState.AutoShift : ShiftState.NoShift
+    }
+
     FieldWriter { id: fieldWriter }
 
     // The field changed under a plain word: it is no longer being typed.
@@ -424,6 +482,7 @@ InputHandler {
     }
 
     function applyPrediction(replacement, index) {
+        deleteDrag.stop()
         var typed = preedit
         var picked = typed !== "" && replacement !== typed
         if (picked)
@@ -461,6 +520,7 @@ InputHandler {
         resetKeptCheck.restart()
         shownCheck.restart()
         _contextChanged(why)
+        deleteDrag.fieldReported(_textBefore())
         takeBackCheck.restart()
         if (_emojiDeleting !== null)
             emojiDeletingCheck.restart()
@@ -480,6 +540,7 @@ InputHandler {
             _ownChange()
         else
             _ownChangeTime = Date.now()
+        deleteDrag.stop()
         var handled = false
         var correction = _correction
         _correction = null   // Backspace can only undo straight after
@@ -805,7 +866,7 @@ InputHandler {
     // The cursor was put right after a word (its letters before the cursor):
     // the word is taken back as preedit, for the bar's corrections.
     function _takeBackAtCursor() {
-        if (!active || preedit !== "" || Voice.state !== "off" || _emojiDeleting !== null
+        if (!active || preedit !== "" || Voice.state !== "off" || _emojiDeleting !== null || deleteDrag.dragging
                 || Date.now() - _ownChangeTime < 500
                 || !MInputMethodQuick.surroundingTextValid || MInputMethodQuick.hasSelection
                 || (keyboard.layout && keyboard.layout.emojiView === true))
@@ -924,6 +985,7 @@ InputHandler {
     }
 
     function reset() {
+        deleteDrag.stop(true)
         fieldWriter.reset()
         if (preedit !== "") {
             predictionEngine.log("reset: preedit of " + preedit.length + (_tappedBack !== null ? " taken back" : ""))
@@ -1322,23 +1384,33 @@ InputHandler {
                 }
             }
 
+            // A drag from Backspace, or the hint, over the suggestions.
+            DeleteBar {
+                id: deleteBar
+                anchors { left: parent.left; right: emojiButton.left; top: parent.top; bottom: parent.bottom }
+                z: 3
+                visible: !inputHandler.voiceActive
+                drag: inputHandler.deleteDrag
+                hintText: inputHandler._dragHint
+            }
+
             // No dictionary, or one to update: in an empty field, else only in an
             // empty bar. Centred with an icon, unlike a suggestion.
             BarHint {
                 id: hintArea
                 anchors { left: parent.left; right: emojiButton.left; top: parent.top; bottom: parent.bottom }
-                visible: predictionEngine.dictionaryProblem !== "" && !inputHandler.voiceActive
+                visible: inputHandler._dictionaryHint !== "" && !inputHandler.voiceActive
                          && (inputHandler._emptyField || predictionList.count === 0)
+                         && !deleteBar.covering
                 warning: predictionEngine.dictionaryProblem !== "none"
-                text: predictionEngine.dictionaryProblem === "none" ? qsTr("Add a language in Settings")
-                                                                     : qsTr("Update languages in Settings")
+                text: inputHandler._dictionaryHint
             }
 
             HorizontalPredictionListView {
                 id: predictionList
 
-                visible: !inputHandler.voiceActive
-                         && !(predictionEngine.dictionaryProblem !== "" && inputHandler._emptyField)
+                visible: !inputHandler.voiceActive && !deleteBar.covering
+                         && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)
                 anchors.fill: undefined
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: emojiButton.left }
                 clip: true
@@ -1439,11 +1511,30 @@ InputHandler {
 
             property int inactivePadding: Theme.paddingMedium
 
-            // Empty while the emoji panel is open: the panel is under it.
+            DeleteColumn {
+                id: deleteColumn
+                anchors.fill: parent
+                z: 3
+                visible: !inputHandler._emojiOpen && !inputHandler.voiceActive
+                drag: inputHandler.deleteDrag
+                hintText: inputHandler._dragHint
+            }
+
+            BarHint {
+                anchors.fill: parent
+                visible: inputHandler._dictionaryHint !== "" && !inputHandler.voiceActive && !inputHandler._emojiOpen
+                         && (inputHandler._emptyField || verticalList.count === 0)
+                         && !deleteColumn.covering
+                stacked: true
+                warning: predictionEngine.dictionaryProblem !== "none"
+                text: inputHandler._dictionaryHint
+            }
+
             VerticalPredictionListView {
                 id: verticalList
 
-                visible: !(keyboard.layout && keyboard.layout.emojiView === true)
+                visible: !inputHandler._emojiOpen && !deleteColumn.covering
+                         && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)
                 handler: inputHandler
                 model: inputHandler.showApplicationSuggestions ? suggestionModel: predictionEngine
                 canRemove: inputHandler.showApplicationSuggestions

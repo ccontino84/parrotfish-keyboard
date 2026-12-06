@@ -13,6 +13,7 @@ import Sailfish.Silica 1.0
 import com.jolla.keyboard 1.0
 import "../../.."
 import "emojidata.js" as EmojiData
+import "../toucharea.js" as TouchArea
 import Parrotfish.Keyboard 1.0
 
 Item {
@@ -257,7 +258,7 @@ Item {
     property string _menuBase        // the emoji whose menu is open
     property bool _menuRemovable: false   // a recent emoji's menu
 
-    Component.onCompleted: _touchArea = typeof keyboard !== "undefined" ? _findTouchArea(keyboard, 0) : null
+    Component.onCompleted: _touchArea = typeof keyboard !== "undefined" ? TouchArea.find(keyboard) : null
 
     Connections {
         target: panel.visible ? panel._touchArea : null
@@ -276,22 +277,6 @@ Item {
                 keyboard.cancelTouchPoint(panel._stopPointId)
             panel._stopPointId = -1
         }
-    }
-
-    function _findTouchArea(item, depth) {
-        var children = item ? item.children : null
-        if (!children || depth > 2)
-            return null
-        for (var i = 0; i < children.length; ++i) {
-            if (children[i].maximumTouchPoints !== undefined && children[i].mouseEnabled !== undefined)
-                return children[i]
-        }
-        for (i = 0; i < children.length; ++i) {
-            var found = _findTouchArea(children[i], depth + 1)
-            if (found)
-                return found
-        }
-        return null
     }
 
     function _find(points) {

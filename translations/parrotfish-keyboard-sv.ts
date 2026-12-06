@@ -170,6 +170,10 @@
         <source>Chinese input failed: letters as typed</source>
         <translation>Kinesisk inmatning misslyckades: bokstäverna som de skrevs</translation>
     </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Dra för att radera ord</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishDiagnostics</name>
@@ -207,6 +211,10 @@
     <message>
         <source>Update languages in Settings</source>
         <translation>Uppdatera språk i Inställningar</translation>
+    </message>
+    <message>
+        <source>Drag to delete words</source>
+        <translation>Dra för att radera ord</translation>
     </message>
 </context>
 <context>
@@ -415,6 +423,14 @@
     <message>
         <source>Long-press the spacebar to switch too</source>
         <translation>Långt tryck på blanksteg byter också</translation>
+    </message>
+    <message>
+        <source>Drag Backspace to delete words</source>
+        <translation>Dra från backsteg för att radera ord</translation>
+    </message>
+    <message>
+        <source>Slide left from Backspace to delete words, back right to bring them back</source>
+        <translation>Dra åt vänster från backsteg för att radera ord, tillbaka åt höger för att återställa dem</translation>
     </message>
 </context>
 <context>

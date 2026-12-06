@@ -1231,6 +1231,314 @@ Item {
             compare(MInputMethodQuick.surroundingText, "\u{1F44D}")
             MInputMethodQuick.backspaceCodePoints = 0
         }
+        // Drag from Backspace: the steps it marks, back from the cursor.
+        function test_dragSteps_data() {
+            return [
+                { "tag": "words and signs", "text": "We said hello, world", "marks": ["world", "hello, world", "said hello, world"] },
+                { "tag": "spaces after", "text": "Hello world. ", "marks": ["world. ", "Hello world. ", "Hello world. "] },
+                { "tag": "apostrophe and hyphen", "text": "don't re-use", "marks": ["re-use", "don't re-use"] },
+                { "tag": "signs only", "text": "...  ", "marks": ["...  ", "...  "] },
+                { "tag": "lines", "text": "one\ntwo", "marks": ["two", "one\ntwo"] },
+                { "tag": "Han", "text": "你好世界", "marks": ["界", "世界", "好世界"] },
+                { "tag": "Han and Latin", "text": "我说hello", "marks": ["hello", "说hello"] },
+                { "tag": "Han punctuation", "text": "好。对", "marks": ["对", "好。对"] },
+                { "tag": "Han extension B", "text": "\u{20000}好", "marks": ["好", "\u{20000}好"] },
+                { "tag": "emoji in a word", "text": "ok \u{1F44D}\u{1F3FD}", "marks": ["\u{1F44D}\u{1F3FD}", "ok \u{1F44D}\u{1F3FD}"] },
+                { "tag": "emoticon", "text": "nice :) ", "marks": [":) ", "nice :) "] },
+                { "tag": "emoticon with letters", "text": "ok :-D", "marks": [":-D", "ok :-D"] },
+                { "tag": "signs after a space", "text": "see (this) - and", "marks": ["and", "- and", "(this) - and"] },
+            ]
+        }
+
+        function test_dragSteps(data) {
+            context(data.text)
+            verify(handler.dragBegin())
+            for (var i = 0; i < data.marks.length; ++i) {
+                handler.deleteDrag.mark(i + 1)
+                compare(handler.deleteDrag.marked, data.marks[i], "step " + (i + 1))
+            }
+            handler.deleteDrag.end()
+            compare(handler.deleteDrag.marked, "")
+        }
+
+        // The split keyboard's middle column: one step per line, the marked
+        // ones after two steps of the text before.
+        function test_dragTokens() {
+            context("We said hello, world")
+            verify(handler.dragBegin())
+            compare(handler.deleteDrag.tokens, [])
+            handler.deleteDrag.mark(1)
+            compare(handler.deleteDrag.tokens, [{ "text": "said ", "marked": false },
+                                                { "text": "hello, ", "marked": false },
+                                                { "text": "world", "marked": true }])
+            handler.deleteDrag.mark(3)
+            compare(handler.deleteDrag.tokens, [{ "text": "We ", "marked": false },
+                                                { "text": "said ", "marked": true },
+                                                { "text": "hello, ", "marked": true },
+                                                { "text": "world", "marked": true }], "the text's start")
+            handler.deleteDrag.mark(0)
+            compare(handler.deleteDrag.tokens, [])
+            handler.deleteDrag.mark(2)
+            handler.deleteDrag.end()
+            compare(handler.deleteDrag.tokens, [])
+        }
+
+        // Each step changes the field with one commit that keeps the
+        // character before; back right writes the text again. The bar shows
+        // what went, with the text before it.
+        function test_dragDeletesAsItGoes() {
+            MInputMethodQuick.insertsCommits = true
+            context("We said hello, world")
+            MInputMethodQuick.sentKeys = []
+            MInputMethodQuick.commits = []
+            verify(handler.dragBegin())
+            compare(handler.deleteDrag.mark(1), 1)
+            compare(MInputMethodQuick.surroundingText, "We said hello, ")
+            compare(MInputMethodQuick.commits[0], [-6, 6, undefined], "the space and \"world\"")
+            compare(handler.deleteDrag.mark(2), 2)
+            compare(MInputMethodQuick.surroundingText, "We said ")
+            compare(handler.deleteDrag.context, "We said ")
+            compare(handler.deleteDrag.marked, "hello, world")
+            handler.deleteDrag.mark(1)
+            compare(MInputMethodQuick.surroundingText, "We said hello, ")
+            handler.deleteDrag.mark(0)
+            compare(MInputMethodQuick.surroundingText, "We said hello, world")
+            handler.deleteDrag.mark(2)
+            compare(MInputMethodQuick.commits.length, 5, "one commit per step")
+            handler.deleteDrag.end()
+            compare(MInputMethodQuick.surroundingText, "We said ")
+            compare(MInputMethodQuick.sentKeys.length, 0, "no Backspace events")
+            compare(handler.deleteDrag.count, 0)
+        }
+
+        // Firefox's address bar: while it completes an address it ignores a
+        // deletion, removing only the completion. Nothing more is sent until
+        // the field has reported and gone quiet; then the drag goes on from
+        // what it shows.
+        function test_dragFieldIgnoresChange() {
+            context("go to example.com")
+            MInputMethodQuick.cursorPosition = 13   // ".com" completed after the cursor
+            MInputMethodQuick.committedText = ""
+            MInputMethodQuick.commits = []
+            verify(handler.dragBegin())
+            compare(handler.deleteDrag.mark(1), 1)
+            compare(MInputMethodQuick.commits.length, 1, "the deletion sent")
+            MInputMethodQuick.surroundingText = "go to example"   // only the completion went
+            compare(handler.deleteDrag.mark(2), 2, "the drag goes on")
+            compare(MInputMethodQuick.commits.length, 1, "nothing more while the field disagrees")
+            wait(450)
+            compare(MInputMethodQuick.commits, [[-8, 8, undefined], [-11, 11, undefined]],
+                    "then from what the field shows to the finger's step")
+            handler.deleteDrag.end()
+        }
+
+        // Apps that report only once the finger has lifted: the bar alone
+        // follows; the field gets the rest once it has reported.
+        function test_dragAppliedAfterLift() {
+            context("one two three")
+            MInputMethodQuick.commits = []
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            handler.deleteDrag.mark(2)
+            compare(MInputMethodQuick.commits.length, 1, "waits for the field")
+            compare(handler.deleteDrag.marked, "two three")
+            handler.deleteDrag.end()
+            field("one two ")   // text and cursor: two signals, one report
+            wait(1100)
+            compare(MInputMethodQuick.commits, [[-6, 6, undefined], [-5, 5, undefined]], "\"two \" after the lift, once")
+        }
+
+        // Dragged back before the field reported: written back only once it
+        // shows the deletion, never on a guess.
+        function test_dragNoWriteBackOnAGuess() {
+            context("one two three")
+            MInputMethodQuick.commits = []
+            MInputMethodQuick.committedText = ""
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            handler.deleteDrag.mark(0)
+            handler.deleteDrag.end()
+            compare(MInputMethodQuick.commits.length, 1, "only the deletion")
+            field("one two three")   // the app ignored it
+            wait(450)
+            compare(MInputMethodQuick.commits.length, 1, "nothing to write back")
+            context("one two three")
+            MInputMethodQuick.commits = []
+            MInputMethodQuick.committedText = ""
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            handler.deleteDrag.mark(0)
+            handler.deleteDrag.end()
+            field("one two ")   // it took the deletion
+            wait(450)
+            compare(MInputMethodQuick.committedText, " three", "written back once")
+        }
+
+        // A field that reports late: the next step waits for the report,
+        // then goes straight to where the finger is.
+        function test_dragWaitsForTheField() {
+            context("one two three")
+            MInputMethodQuick.commits = []
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            handler.deleteDrag.mark(2)
+            compare(MInputMethodQuick.commits.length, 1, "waits")
+            compare(handler.deleteDrag.marked, "two three", "the bar follows the finger")
+            field("one two ")
+            wait(0)
+            compare(MInputMethodQuick.commits, [[-6, 6, undefined], [-5, 5, undefined]], "then one commit to step 2")
+            field("one ")
+            handler.deleteDrag.mark(0)
+            compare(MInputMethodQuick.committedText.slice(-9), "two three", "written back once")
+            handler.deleteDrag.end()
+        }
+
+        // A drag after Backspace repeated: the field may still be applying
+        // the last deletions (Android apps). The drag waits until it stops
+        // reporting, then goes on from its text.
+        function test_dragAfterRepeat() {
+            context("one two three")
+            MInputMethodQuick.commits = []
+            verify(handler.dragBegin(true))
+            compare(handler.deleteDrag.mark(1), 1)
+            compare(handler.deleteDrag.marked, "three")
+            compare(MInputMethodQuick.commits.length, 0, "waits for the field")
+            field("one two th")   // late deletions arrive
+            compare(handler.deleteDrag.marked, "th", "from the field's text")
+            compare(MInputMethodQuick.commits.length, 0)
+            wait(400)
+            compare(MInputMethodQuick.commits, [[-3, 3, undefined]], "then \"th\" goes")
+            handler.deleteDrag.end()
+        }
+
+        // To the field's start: all but the first character, then a Backspace.
+        function test_dragToFieldStart() {
+            MInputMethodQuick.insertsCommits = true
+            MInputMethodQuick.backspaceCodePoints = 1
+            context("one two")
+            MInputMethodQuick.sentKeys = []
+            verify(handler.dragBegin())
+            compare(handler.deleteDrag.mark(5), 2)
+            compare(MInputMethodQuick.surroundingText, "")
+            compare(MInputMethodQuick.sentKeys, [Qt.Key_Backspace])
+            handler.deleteDrag.mark(0)
+            compare(MInputMethodQuick.surroundingText, "one two")
+            handler.deleteDrag.end()
+            MInputMethodQuick.backspaceCodePoints = 0
+        }
+
+        // The character kept is a whole code point.
+        function test_dragKeepsSurrogatePair() {
+            MInputMethodQuick.insertsCommits = true
+            context("\u{20000}好")
+            MInputMethodQuick.committedText = ""
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            compare(MInputMethodQuick.committedText, "\u{20000}")
+            compare(MInputMethodQuick.surroundingText, "\u{20000}")
+            handler.deleteDrag.end()
+        }
+
+        // Back to the start: the field as it was.
+        function test_dragBackToStart() {
+            MInputMethodQuick.insertsCommits = true
+            context("zero one two")
+            MInputMethodQuick.sentKeys = []
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(2)
+            compare(MInputMethodQuick.surroundingText, "zero ")
+            handler.deleteDrag.mark(0)
+            handler.deleteDrag.end()
+            compare(MInputMethodQuick.sentKeys.length, 0)
+            compare(MInputMethodQuick.surroundingText, "zero one two")
+        }
+
+        // The word being typed is the first step: its preedit is hidden, and
+        // shown again on the way back; gone once the drag ends past it.
+        function test_dragWithWordTyped() {
+            MInputMethodQuick.insertsCommits = true
+            context("Hi there ")
+            type("wor")
+            compare(handler.preedit, "wor")
+            MInputMethodQuick.sentKeys = []
+            MInputMethodQuick.preedits = []
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            compare(handler.deleteDrag.marked, "wor")
+            var p = MInputMethodQuick.preedits
+            compare(p[p.length - 1][0], "", "the preedit hidden")
+            handler.deleteDrag.mark(0)
+            p = MInputMethodQuick.preedits
+            compare(p[p.length - 1][0], "wor", "shown again")
+            handler.deleteDrag.mark(2)
+            compare(handler.deleteDrag.marked, "there wor")
+            compare(MInputMethodQuick.surroundingText, "Hi ")
+            handler.deleteDrag.end()
+            compare(handler.preedit, "")
+            compare(MInputMethodQuick.sentKeys.length, 0)
+        }
+
+        // An Android app's plain word is text in the field: the drag deletes
+        // it as such (nothing to hide), and it is no longer being typed.
+        function test_dragPlainWord() {
+            context("I think ")
+            type("tga")
+            handler.reset()
+            field("I think tga")
+            type("t")
+            compare(handler.preedit, "tgat")
+            field("I think tgat")
+            MInputMethodQuick.insertsCommits = true
+            MInputMethodQuick.preedits = []
+            MInputMethodQuick.commits = []
+            verify(handler.dragBegin())
+            compare(handler.preedit, "", "no longer typed")
+            handler.deleteDrag.mark(1)
+            compare(MInputMethodQuick.surroundingText, "I think ")
+            compare(MInputMethodQuick.commits, [[-5, 5, undefined]], "one commit, the space kept")
+            compare(MInputMethodQuick.preedits, [], "nothing underlined or hidden")
+            handler.deleteDrag.mark(0)
+            compare(MInputMethodQuick.surroundingText, "I think tgat")
+            handler.deleteDrag.end()
+            compare(handler.preedit, "")
+        }
+
+        // The field's reports during the drag take no word back.
+        function test_dragNoTakeBack() {
+            MInputMethodQuick.insertsCommits = true
+            context("one two")
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            wait(600)   // the finger rests
+            MInputMethodQuick.surroundingText = "one"   // a word right before the cursor
+            MInputMethodQuick.cursorPosition = 3
+            wait(600)
+            compare(handler.preedit, "")
+            handler.deleteDrag.end()
+        }
+
+        // Another key while dragging (a second finger) ends the drag as it is.
+        function test_dragEndsOnAnotherKey() {
+            MInputMethodQuick.insertsCommits = true
+            context("one two")
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            type("x")
+            verify(!handler.deleteDrag.dragging)
+            compare(handler.deleteDrag.mark(0), -1)
+            compare(MInputMethodQuick.surroundingText, "one ")
+        }
+
+        // No drag where the text is hidden (a password): it would show in the bar.
+        function test_dragNotInHiddenText() {
+            context("secret")
+            MInputMethodQuick.hiddenText = true
+            verify(!handler.dragBegin())
+            MInputMethodQuick.hiddenText = false
+            context("")
+            verify(!handler.dragBegin(), "nothing to mark")
+        }
+
         // Recent emoji: the most used first, older uses fading; a new one
         // always gets in, at the end when full.
         function test_emojiRecent() {

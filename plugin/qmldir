@@ -7,3 +7,6 @@ BarHint 1.0 BarHint.qml
 CandidateGrid 1.0 CandidateGrid.qml
 GridButton 1.0 GridButton.qml
 FieldWriter 1.0 FieldWriter.qml
+DeleteDrag 1.0 DeleteDrag.qml
+DeleteBar 1.0 DeleteBar.qml
+DeleteColumn 1.0 DeleteColumn.qml

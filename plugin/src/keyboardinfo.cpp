@@ -83,6 +83,7 @@ QStringList KeyboardInfo::settingKeys()
             QStringLiteral("learning"), QStringLiteral("number-row"), QStringLiteral("number-row-height"),
             QStringLiteral("numpad"),
             QStringLiteral("sticky"), QStringLiteral("sticky-side"), QStringLiteral("swipe"),
+            QStringLiteral("backspace-drag"),
             QStringLiteral("language-keys"), QStringLiteral("language-keys-side"),
             QStringLiteral("key-height"), QStringLiteral("key-height-landscape"), QStringLiteral("key-gap"),
             QStringLiteral("key-fill"), QStringLiteral("key-border"), QStringLiteral("accent-tint"),

@@ -37,6 +37,8 @@ public:
 
     bool isReady() const { return m_ready; }
     bool hasFailed() const { return m_failed; }
+    // A request came while it was quitting: it starts again (emits started).
+    bool restartPending() const { return m_restartTimer.isActive(); }
     quint32 session() const { return m_session; }
 
     // The request's sequence number, or 0 if it wasn't sent.

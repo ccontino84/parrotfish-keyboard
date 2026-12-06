@@ -15,13 +15,26 @@ Item {
     width: 540
     height: 960
 
-    // The pages push others through pageStack; record what they push.
+    // The pages push others through pageStack; record what they push. A
+    // pushed Component is created, and destroyed on pop as Silica does.
     QtObject {
         id: pageStack
         property var pushed: []
+        property var created: []
         function animatorPush(url, props) { pushed = pushed.concat([String(url)]) }
-        function push(url, props) { animatorPush(url, props) }
-        function pop() {}
+        function push(page, props) {
+            if (page.createObject === undefined)
+                return animatorPush(page, props)
+            var o = page.createObject(root, props || {})
+            created = created.concat([o])
+            return o
+        }
+        function pop() {
+            var o = created[created.length - 1]
+            created = created.slice(0, -1)
+            if (o)
+                o.destroy()
+        }
     }
 
     TestCase {
@@ -371,15 +384,38 @@ Item {
             stamp.destroy()
         }
 
-        // Chinese has its own files (run.sh seeds a count): listed, cleared.
+        // Chinese has its own files (run.sh seeds a count): listed, and
+        // cleared through Clear one language, whose page is gone by the time
+        // the remorse runs; the keyboard is told.
         function test_learnedChinese() {
             var learned = Qt.createQmlObject("import Parrotfish.Keyboard 1.0; LearnedWords {}", root)
             function codes() {
                 return learned.languages().map(function(l) { return l.code + ":" + l.name })
             }
             verify(codes().indexOf("zh-Hans:中文") >= 0, codes())
-            learned.clearLanguage("zh-Hans")
+            var p = load("ParrotfishLearned.qml", {"learned": learned})
+            var stamp = Qt.createQmlObject("import Nemo.Configuration 1.0; ConfigurationValue {"
+                + " key: '/apps/parrotfish-keyboard/learning-changed'; defaultValue: '' }", root)
+            var before = String(stamp.value)
+            byLabel(p, "Clear one language…").clicked()
+            var chooser = pageStack.created[pageStack.created.length - 1]
+            verify(chooser !== undefined, "the language page")
+            var item = null
+            tryVerify(function() {
+                item = find(chooser, function(i) { return i.text === "中文" })
+                return item !== null
+            })
+            Remorse.last = null
+            item.parent.clicked(null)
+            wait(0)
+            verify(Remorse.last !== null, "remorse first")
+            compare(Remorse.last.text, "Clearing 中文")
+            Remorse.last.fn()
             verify(codes().indexOf("zh-Hans:中文") < 0, codes())
+            verify(String(stamp.value) !== before, "the keyboard is told")
+            stamp.value = undefined
+            stamp.destroy()
+            p.destroy()
             learned.destroy()
         }
 

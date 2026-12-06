@@ -70,8 +70,8 @@ bool HelperProcess::ensureReady()
         const bool starting = m_process && m_process->state() != QProcess::NotRunning;
         if (!starting && !m_restartTimer.isActive())
             start();
-        else if (starting && m_byeSeen)
-            m_startAfterExit = true;   // it's quitting when idle: start it again then
+        else if (starting && (m_byeSeen || m_stopping))
+            m_startAfterExit = true;   // it's quitting: start it again then
         return false;
     }
     return true;
@@ -98,10 +98,18 @@ bool HelperProcess::waitReady(int timeoutMs)
 {
     if (ensureReady())
         return true;
-    if (!m_process || m_process->state() == QProcess::NotRunning)
-        return false;
     QElapsedTimer waited;
     waited.start();
+    // Quitting (idle, or stop()): its exit, then the start finished() queued, now.
+    if (m_startAfterExit && m_process->state() != QProcess::NotRunning
+            && !m_process->waitForFinished(timeoutMs))
+        return false;
+    if (m_restartTimer.isActive() && m_restartTimer.interval() == 0) {
+        m_restartTimer.stop();
+        start();
+    }
+    if (!m_process || m_process->state() == QProcess::NotRunning)
+        return false;
     if (m_process->state() == QProcess::Starting && !m_process->waitForStarted(timeoutMs))
         return false;
     return waitFor(m_ready, timeoutMs - waited.elapsed());
@@ -153,6 +161,7 @@ void HelperProcess::stop()
     if (!m_process || m_process->state() == QProcess::NotRunning)
         return;
     m_stopping = true;
+    m_ready = false;   // requests from now on would be lost
     m_process->closeWriteChannel();
 }
 
@@ -249,11 +258,11 @@ void HelperProcess::finished(int exitCode, QProcess::ExitStatus status)
     m_watchdog.stop();
     const bool startAgain = m_startAfterExit;
     m_startAfterExit = false;
-    if (m_stopping || m_failed) {
+    if (m_failed) {
         // nothing more
-    } else if (status == QProcess::NormalExit && m_byeSeen) {
+    } else if (m_stopping || (status == QProcess::NormalExit && m_byeSeen)) {
         if (startAgain)
-            m_restartTimer.start(0);   // idle: the next request starts it again
+            m_restartTimer.start(0);   // asked for while it was quitting
     } else if (status == QProcess::NormalExit && exitCode == CannotRun) {
         giveUp(QStringLiteral("cannot run"));
     } else {

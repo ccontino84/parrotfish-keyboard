@@ -160,7 +160,9 @@ void CompositionEngine::setLearning(bool learning)
     if (learning == m_learning)
         return;
     m_learning = learning;
-    send({QStringLiteral("config"), QStringLiteral("learning=%1").arg(m_learning ? 1 : 0)});
+    // Not running: sendState() passes it on at the start.
+    if (m_helper->isReady())
+        send({QStringLiteral("config"), QStringLiteral("learning=%1").arg(m_learning ? 1 : 0)});
     emit learningChanged();
 }
 

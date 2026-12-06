@@ -142,6 +142,18 @@ with tempfile.TemporaryDirectory() as user:
     check(h.ask("frobnicate") == [["error", "unknown request frobnicate"]], "unknown request answered")
     h.close()
 
+    # Damaged learning files (a write cut short): the helper still starts
+    # and converts; the next pick replaces them.
+    for name, junk in (("user.history", b"\x00\x01junk"), ("user.dict", b"junk")):
+        with open(os.path.join(user, name), "wb") as f:
+            f.write(junk)
+    h = Helper(user)
+    s = h.state("key", "nihao")
+    check("你好" in s["candidates"][:3], "converts with damaged learning files", s["candidates"])
+    h.ask("first")
+    check(os.path.getsize(history) > 10, "damaged history replaced", os.path.getsize(history))
+    h.close()
+
     # Every run the same candidates (separate processes, so different
     # memory layouts).
     # Single syllables have many candidates of equal score: without a fixed

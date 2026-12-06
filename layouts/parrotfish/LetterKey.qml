@@ -7,12 +7,13 @@
 // a key of the number row; group: a language key; popupAlways: its
 // long press works in the symbol view too (as Jolla's PeriodKey); pad: a
 // numpad digit, with a language key's look.
-import QtQuick 2.0
+import QtQuick 2.6
 import Sailfish.Silica 1.0
 import com.jolla.keyboard 1.0
 import "../.."
 
 AccentedCharacterKey {
+    id: letterKey
     property bool sticky: false
     property string moreAccents
     property string moreAccentsShifted
@@ -30,7 +31,20 @@ AccentedCharacterKey {
     // No separators on a background.
     separator: keyBackground.shown ? SeparatorState.HiddenSeparator : SeparatorState.AutomaticSeparator
     showHighlight: !keyBackground.shown
-    pixelSize: _small ? Math.round(Theme.fontSizeLarge * 0.8) : Theme.fontSizeLarge
+    readonly property int _basePixelSize: _small ? Math.round(Theme.fontSizeLarge * 0.8) : Theme.fontSizeLarge
+    // HorizontalFit alone fits the key's whole cell, wider than its background by the gap.
+    pixelSize: {
+        var room = keyBackground.width - Theme.paddingSmall
+        if (fontSizeMode !== Text.HorizontalFit || room <= 0 || _metrics.width <= room)
+            return _basePixelSize
+        return Math.max(1, Math.floor(_basePixelSize * room / _metrics.width))
+    }
+    TextMetrics {
+        id: _metrics
+        font.family: Theme.fontFamily
+        font.pixelSize: letterKey._basePixelSize
+        text: letterKey.fontSizeMode === Text.HorizontalFit ? letterKey.keyText : ""
+    }
 
     KeyBackground {
         id: keyBackground

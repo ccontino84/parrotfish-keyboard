@@ -3,8 +3,8 @@
 //
 // A helper for helperprocess-test: echo ARGS, sleep MS (then "slept"),
 // notice ARGS (a message of its own), crash, cannot-run (exit 2), exit
-// (exit 1 without "bye").
-//   fake-helper IDLE_SECONDS [cannot-run]
+// (exit 1 without "bye"); slow-exit: 300 ms between "bye" and the exit.
+//   fake-helper IDLE_SECONDS [cannot-run|slow-exit]
 
 #include "protocol.h"
 
@@ -18,7 +18,8 @@ int main(int argc, char **argv)
     if (argc > 2 && std::string(argv[2]) == "cannot-run")
         return 2;
     const int idle = argc > 1 ? std::atoi(argv[1]) : 0;
-    return helper::serve([](const helper::Fields &request, const helper::Replier &reply) {
+    const bool slowExit = argc > 2 && std::string(argv[2]) == "slow-exit";
+    const int code = helper::serve([](const helper::Fields &request, const helper::Replier &reply) {
         const std::string &command = request[0];
         if (command == "echo") {
             helper::Fields out = {"echo"};
@@ -38,4 +39,7 @@ int main(int argc, char **argv)
         }
         return true;
     }, idle);
+    if (slowExit)
+        usleep(300 * 1000);
+    return code;
 }

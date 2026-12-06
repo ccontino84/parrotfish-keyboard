@@ -143,6 +143,43 @@ int main(int argc, char **argv)
         check(c.starts == 2 && c.failure.isEmpty(), "no failure", c.failure);
     }
     {
+        // A request between "bye" and the exit: not sent, and the helper
+        // starts again once it has exited.
+        HelperProcess p(fake, {QStringLiteral("1"), QStringLiteral("slow-exit")}, QStringLiteral("fake.log"));
+        p.setTimings(500, {0, 0, 0});
+        Client c(&p);
+        bool restartOnExit = false;
+        QObject::connect(&p, &HelperProcess::exited, [&] { restartOnExit = p.restartPending(); });
+        c.send({QStringLiteral("echo")});
+        check(waitFor([&] { return !p.isReady(); }, 3000), "said bye");
+        check(p.request({QStringLiteral("echo")}) == 0, "not sent while quitting");
+        check(waitFor([&] { return c.starts == 2; }), "started again after the exit");
+        check(restartOnExit, "restart pending when exited is emitted");
+    }
+    {
+        // stop(): not ready at once; a request meanwhile starts it again.
+        HelperProcess p(fake, {}, QStringLiteral("fake.log"));
+        p.setTimings(500, {0, 0, 0});
+        Client c(&p);
+        c.send({QStringLiteral("echo")});
+        p.stop();
+        check(!p.isReady(), "not ready once stopping");
+        check(p.request({QStringLiteral("echo")}) == 0, "not sent while stopping");
+        check(waitFor([&] { return c.starts == 2; }), "started again after the stop");
+        check(c.failure.isEmpty(), "no failure after the stop", c.failure);
+    }
+    {
+        // waitReady across a stop: the exit, then a new start within the call.
+        HelperProcess p(fake, {}, QStringLiteral("fake.log"));
+        p.setTimings(500, {0, 0, 0});
+        Client c(&p);
+        c.send({QStringLiteral("echo")});
+        p.stop();
+        p.request({QStringLiteral("echo")});
+        check(p.waitReady(3000), "ready again within waitReady");
+        check(c.starts == 2, "started once more", QString::number(c.starts));
+    }
+    {
         // waitReady: started and ready within the call, so the next call is answered.
         HelperProcess p(fake, {}, QStringLiteral("fake.log"));
         Client c(&p);

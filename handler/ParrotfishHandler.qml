@@ -533,7 +533,18 @@ InputHandler {
         _reported = false
     }
 
+    // A script error here would leave Jolla's keyboard with a stuck touch
+    // point: the key goes through instead.
     function handleKeyClick() {
+        try {
+            return _keyClick()
+        } catch (e) {
+            console.warn("parrotfish: " + e)
+            return false
+        }
+    }
+
+    function _keyClick() {
         var fieldReported = _reported
         // Shift, ?123 and the like leave the field as it is: no report follows.
         if (pressedKey.text !== "" || pressedKey.key === Qt.Key_Backspace

@@ -1602,6 +1602,13 @@ Item {
             compare(map["\u{1F9D1}"], "\u{1F469}")
             compare(Object.keys(EmojiUtil.pickedMap("")).length, 0)
         }
+        // A script error in the key's handling: the key goes through
+        // (false) instead of leaving Jolla's keyboard with a stuck touch point.
+        function test_keyErrorGoesThrough() {
+            handler.pressedKey = null
+            compare(handler.handleKeyClick(), false)
+        }
+
         // Free text with prediction off (autocomplete="off" in the Sailfish
         // Browser) gets the plain handler: keys straight to the field, an
         // autofill pick replaces the field, the emoji panel closes with it.

@@ -41,6 +41,8 @@ VoiceInput::VoiceInput(QObject *parent)
     connect(m_helper, &HelperProcess::exited, this, [this] {
         setReady(false);
         m_recording = 0;
+        if (!m_startWanted.isEmpty() && m_helper->restartPending())
+            return;   // the start goes out once it runs again
         abort(QStringLiteral("stopped"));
     });
     connect(m_helper, &HelperProcess::failed, this, [this](const QString &) {

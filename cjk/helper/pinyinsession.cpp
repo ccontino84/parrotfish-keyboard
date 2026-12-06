@@ -251,17 +251,20 @@ void PinyinSession::save() const
 {
     const std::string history = m_userDir + "/" + LearningFiles::History;
     const std::string dict = m_userDir + "/" + LearningFiles::Dict;
-    {
-        std::ofstream out(history + ".part", std::ios::binary | std::ios::trunc);
-        m_ime->model()->save(out);
-        if (!out)
+    // A failed write (a full disk) or a libime error keeps the files as they were.
+    try {
+        std::ofstream historyOut(history + ".part", std::ios::binary | std::ios::trunc);
+        m_ime->model()->save(historyOut);
+        historyOut.close();   // the check must see the flush
+        if (!historyOut)
             return;
-    }
-    {
-        std::ofstream out(dict + ".part", std::ios::binary | std::ios::trunc);
-        m_ime->dict()->save(libime::PinyinDictionary::UserDict, out, libime::PinyinDictFormat::Binary);
-        if (!out)
+        std::ofstream dictOut(dict + ".part", std::ios::binary | std::ios::trunc);
+        m_ime->dict()->save(libime::PinyinDictionary::UserDict, dictOut, libime::PinyinDictFormat::Binary);
+        dictOut.close();
+        if (!dictOut)
             return;
+    } catch (const std::exception &) {
+        return;
     }
     std::rename((history + ".part").c_str(), history.c_str());
     std::rename((dict + ".part").c_str(), dict.c_str());
@@ -270,12 +273,18 @@ void PinyinSession::save() const
 
 void PinyinSession::loadLearning()
 {
-    std::ifstream history(m_userDir + "/" + LearningFiles::History, std::ios::binary);
-    if (history)
-        m_ime->model()->load(history);
-    std::ifstream userDict(m_userDir + "/" + LearningFiles::Dict, std::ios::binary);
-    if (userDict)
-        m_ime->dict()->load(libime::PinyinDictionary::UserDict, userDict, libime::PinyinDictFormat::Binary);
+    // Damaged files: nothing learned rather than no Chinese; the next save replaces them.
+    try {
+        std::ifstream history(m_userDir + "/" + LearningFiles::History, std::ios::binary);
+        if (history)
+            m_ime->model()->load(history);
+        std::ifstream userDict(m_userDir + "/" + LearningFiles::Dict, std::ios::binary);
+        if (userDict)
+            m_ime->dict()->load(libime::PinyinDictionary::UserDict, userDict, libime::PinyinDictFormat::Binary);
+    } catch (const std::exception &) {
+        m_ime->model()->history().clear();
+        m_ime->dict()->clear(libime::PinyinDictionary::UserDict);
+    }
 }
 
 // For the settings, which can't ask the helper: the sentences remembered.

@@ -16,6 +16,14 @@ Page {
         changedConfig.value = String(Date.now())
     }
 
+    // Here, not in the language page: that page is gone when the remorse runs.
+    function clearLanguage(code, name) {
+        clearRemorse.execute(qsTr("Clearing %1").arg(name), function() {
+            learned.clearLanguage(code)
+            tellKeyboard()
+        })
+    }
+
     ConfigurationValue {
         id: changedConfig
         key: "/apps/parrotfish-keyboard/learning-changed"
@@ -62,11 +70,9 @@ Page {
 
                     onClicked: {
                         var code = modelData.code
+                        var name = modelData.name
                         pageStack.pop()
-                        clearRemorse.execute(qsTr("Clearing %1").arg(modelData.name), function() {
-                            page.learned.clearLanguage(code)
-                            page.tellKeyboard()
-                        })
+                        page.clearLanguage(code, name)
                     }
                 }
 

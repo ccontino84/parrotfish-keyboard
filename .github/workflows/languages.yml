@@ -45,7 +45,7 @@ jobs:
         if: startsWith(inputs.tag, 'languages-')
         run: |
           ! grep -q "\"$TAG\"" data/dictionaries.json || { echo "$TAG is already pinned"; exit 1; }
-          sudo apt-get install -y --no-install-recommends ninja-build > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ninja-build > /dev/null
           cmake -S . -B build -G Ninja -DPARROTFISH_PLUGIN=OFF -DPARROTFISH_TESTS=OFF
           ninja -C build dictionaries
           python3 -I tools/data/languages-release.py prepare build/data data/dictionaries.json "$TAG" out
@@ -53,7 +53,7 @@ jobs:
       - name: Build the pinyin data
         if: startsWith(inputs.tag, 'chinese-')
         run: |
-          sudo apt-get install -y --no-install-recommends ninja-build extra-cmake-modules gettext \
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ninja-build extra-cmake-modules gettext \
             libboost-iostreams-dev libzstd-dev zlib1g-dev zstd > /dev/null
           cjk/fetch-deps.sh
           cjk/build-deps.sh build/cjk-deps

@@ -104,14 +104,14 @@ jobs:
       # attached.
       - name: Check the packages
         run: |
-          sudo apt-get install -y --no-install-recommends rpm > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends rpm > /dev/null
           ls -l rpms
           rpm -K --nosignature rpms/*.rpm
       # The exact sources of the Chinese input libraries in the aarch64
       # package, with our patch: the LGPL wants them from the same place.
       - name: Chinese input's sources
         run: |
-          sudo apt-get install -y --no-install-recommends zstd > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends zstd > /dev/null
           cjk/fetch-deps.sh
           mkdir sources
           cp cjk/deps/downloads/*.tar.zst cjk/patches/*.patch sources/

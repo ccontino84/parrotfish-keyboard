@@ -15,16 +15,14 @@
 #include <QJsonObject>
 
 ChineseData::ChineseData(QObject *parent)
-    : QObject(parent)
+    : DataDownload(parent)
 {
-    connect(&m_job, &DownloadJob::changed, this, &ChineseData::changed);
+    connect(this, &DataDownload::changed, this, &ChineseData::filesChanged);
     connect(&m_job, &DownloadJob::finished, this, [this](bool ok) {
         if (ok)
             tellKeyboardDictionariesChanged();
     });
 }
-
-ChineseData::~ChineseData() = default;
 
 bool ChineseData::installed() const
 {
@@ -84,22 +82,14 @@ QString ChineseData::withChinese(const QString &names, const QVariant &layouts, 
     return names.isEmpty() ? name() : names + separator + name();
 }
 
-void ChineseData::download()
+QStringList ChineseData::downloaderArguments() const
 {
-    if (installed())
-        m_job.start({QStringLiteral("chinese"), CjkPaths::downloadDir()});
+    return {QStringLiteral("chinese"), CjkPaths::downloadDir()};
 }
 
-void ChineseData::cancel()
+void ChineseData::removeFiles()
 {
-    m_job.cancel();
-}
-
-void ChineseData::remove()
-{
-    m_job.cancel();
     QFile::remove(CjkPaths::downloadDir() + QStringLiteral("/version"));   // first: incomplete from now on
     QDir(CjkPaths::downloadDir()).removeRecursively();
     tellKeyboardDictionariesChanged();
-    emit changed();
 }

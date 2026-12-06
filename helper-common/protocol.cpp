@@ -4,10 +4,13 @@
 #include "protocol.h"
 
 #include <poll.h>
+#include <time.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <chrono>
+#include <mutex>
 
 namespace helper {
 
@@ -105,6 +108,9 @@ LineReader::Result LineReader::read(std::string &line, int timeoutMs)
 
 bool writeLine(int fd, const Fields &fields)
 {
+    // Helpers may write from several threads: whole lines, one at a time.
+    static std::mutex mutex;
+    std::lock_guard<std::mutex> lock(mutex);
     const std::string line = join(fields) + '\n';
     size_t done = 0;
     while (done < line.size()) {
@@ -130,15 +136,32 @@ void announce(const Fields &fields)
     Replier(STDOUT_FILENO, "0", "0").send(fields);
 }
 
+namespace {
+
+// Seconds that also count while the phone sleeps: poll's own timeouts don't.
+double sinceBoot()
+{
+    timespec t;
+    clock_gettime(CLOCK_BOOTTIME, &t);
+    return double(t.tv_sec) + double(t.tv_nsec) / 1e9;
+}
+
+} // namespace
+
 int serve(const Handler &handler, int idleSeconds, const std::function<bool()> &mayIdle)
 {
     LineReader in(STDIN_FILENO);
     announce({"ready"});
     std::string line;
+    double lastRequest = sinceBoot();
     while (true) {
-        switch (in.read(line, idleSeconds > 0 ? idleSeconds * 1000 : -1)) {
+        // A few seconds at a time, so that it quits soon after the phone wakes.
+        const double left = idleSeconds - (sinceBoot() - lastRequest);
+        // Past it but not idle yet (mayIdle): asks again every second.
+        const int wait = idleSeconds <= 0 ? -1 : int((left > 0 ? std::min(left, 5.0) : 1.0) * 1000);
+        switch (in.read(line, wait)) {
         case LineReader::Timeout:
-            if (mayIdle && !mayIdle())
+            if (sinceBoot() - lastRequest < idleSeconds || (mayIdle && !mayIdle()))
                 continue;
             announce({"bye", "idle"});
             return 0;
@@ -147,6 +170,7 @@ int serve(const Handler &handler, int idleSeconds, const std::function<bool()> &
         case LineReader::Line:
             break;
         }
+        lastRequest = sinceBoot();
         Fields fields = split(line);
         if (fields.size() < 3)
             continue;

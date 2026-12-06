@@ -39,6 +39,8 @@ HelperProcess::HelperProcess(const QString &program, const QStringList &argument
 
 HelperProcess::~HelperProcess()
 {
+    // Its signals would reach a parent whose members are gone.
+    QObject::disconnect(this, nullptr, nullptr, nullptr);
     if (m_process && m_process->state() != QProcess::NotRunning) {
         m_stopping = true;
         m_process->closeWriteChannel();
@@ -68,6 +70,8 @@ bool HelperProcess::ensureReady()
         const bool starting = m_process && m_process->state() != QProcess::NotRunning;
         if (!starting && !m_restartTimer.isActive())
             start();
+        else if (starting && m_byeSeen)
+            m_startAfterExit = true;   // it's quitting when idle: start it again then
         return false;
     }
     return true;
@@ -201,6 +205,9 @@ void HelperProcess::readLines()
                 emit started();
             } else if (fields[2] == "bye") {
                 m_byeSeen = true;
+                m_ready = false;   // requests from now on would be lost
+            } else {
+                emit notice(toQt(helper::Fields(fields.begin() + 2, fields.end())));
             }
             continue;
         }
@@ -240,17 +247,21 @@ void HelperProcess::finished(int exitCode, QProcess::ExitStatus status)
     m_ready = false;
     m_pending.clear();
     m_watchdog.stop();
-    if (m_stopping || m_failed)
-        return;
-    if (status == QProcess::NormalExit && m_byeSeen)
-        return;   // idle: the next request starts it again
-    if (status == QProcess::NormalExit && exitCode == CannotRun) {
+    const bool startAgain = m_startAfterExit;
+    m_startAfterExit = false;
+    if (m_stopping || m_failed) {
+        // nothing more
+    } else if (status == QProcess::NormalExit && m_byeSeen) {
+        if (startAgain)
+            m_restartTimer.start(0);   // idle: the next request starts it again
+    } else if (status == QProcess::NormalExit && exitCode == CannotRun) {
         giveUp(QStringLiteral("cannot run"));
-        return;
+    } else {
+        crashed(!m_killReason.isEmpty() ? m_killReason
+                : status == QProcess::CrashExit ? QStringLiteral("crashed")
+                : QStringLiteral("exit %1").arg(exitCode));
     }
-    crashed(!m_killReason.isEmpty() ? m_killReason
-            : status == QProcess::CrashExit ? QStringLiteral("crashed")
-            : QStringLiteral("exit %1").arg(exitCode));
+    emit exited();   // last: a handler may start it again
 }
 
 void HelperProcess::crashed(const QString &reason)
@@ -263,6 +274,8 @@ void HelperProcess::crashed(const QString &reason)
         giveUp(reason);
         return;
     }
+    if (!m_restartAfterCrash)
+        return;
     const int delay = m_restartDelays.isEmpty() ? 0
                       : m_restartDelays.value(m_crashes.size() - 1, m_restartDelays.last());
     m_restartTimer.start(delay);

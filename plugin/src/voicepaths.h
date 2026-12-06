@@ -12,7 +12,8 @@ namespace VoicePaths {
 
 inline QString helper()
 {
-    return QStringLiteral(PARROTFISH_VOICE_LIBEXEC_DIR "/parrotfish-voice");
+    const QString test = QString::fromLocal8Bit(qgetenv("PARROTFISH_VOICE_HELPER"));
+    return !test.isEmpty() ? test : QStringLiteral(PARROTFISH_VOICE_LIBEXEC_DIR "/parrotfish-voice");
 }
 
 inline QString modelDir()

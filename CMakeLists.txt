@@ -65,10 +65,14 @@ endif()
 # Voice input: aarch64 only, with prebuilt libraries that
 # voice/fetch-deps.sh downloads into voice/deps (the spec decides).
 option(PARROTFISH_VOICE "Build voice input (aarch64, needs voice/deps)" OFF)
-if(PARROTFISH_PLUGIN AND PARROTFISH_VOICE)
-    if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/voice/deps/sherpa-onnx/lib/libsherpa-onnx-c-api.so)
-        message(FATAL_ERROR "voice/deps is missing: run voice/fetch-deps.sh")
-    endif()
+# PARROTFISH_VOICE_UI without it: a stand-in helper (no sherpa-onnx), for
+# the emulator.
+option(PARROTFISH_VOICE_UI "Install a stand-in voice helper" OFF)
+if(PARROTFISH_PLUGIN AND PARROTFISH_VOICE
+        AND NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/voice/deps/sherpa-onnx/lib/libsherpa-onnx-c-api.so)
+    message(FATAL_ERROR "voice/deps is missing: run voice/fetch-deps.sh")
+endif()
+if(PARROTFISH_PLUGIN AND (PARROTFISH_VOICE OR PARROTFISH_VOICE_UI OR PARROTFISH_TESTS))
     add_subdirectory(voice)
 endif()
 

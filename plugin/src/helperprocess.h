@@ -12,9 +12,9 @@
 // A helper process (helper-common/protocol.h) on the keyboard's side. It
 // starts the helper when a request needs it, sends requests in the current
 // session, passes on the replies of that session only, and restarts the
-// helper when it crashes or stops answering: after 1, 5 and 30 s, giving
-// up after three crashes within a minute (another try 30 s later). The
-// helper exits by itself when idle.
+// helper when it crashes or stops answering: after 1, 5 and 30 s (or at the
+// next request, setRestartAfterCrash), giving up after three crashes within
+// a minute (another try 30 s later). The helper exits by itself when idle.
 //
 // The client keeps its own state: after started() (the first start and
 // every restart), it sends all of it again. Requests that got no reply
@@ -31,6 +31,9 @@ public:
 
     // For the tests: how long a reply may take, the waits between restarts.
     void setTimings(int replyTimeoutMs, const QList<int> &restartDelaysMs);
+    // Off: after a crash the next request starts it (a helper that is
+    // costly to keep running); crashes still count towards giving up.
+    void setRestartAfterCrash(bool restart) { m_restartAfterCrash = restart; }
 
     bool isReady() const { return m_ready; }
     bool hasFailed() const { return m_failed; }
@@ -42,6 +45,8 @@ public:
     // not signalled. Empty, with *ok false, if the helper isn't ready or
     // didn't answer in time (then it's restarted).
     QList<QStringList> call(const QStringList &fields, int timeoutMs, bool *ok);
+    // Starts the helper if it isn't running, without waiting.
+    void prepare() { ensureReady(); }
     // Starts the helper if it isn't running (idle exit) and waits until it's
     // ready. False on a timeout, or while a restart waits or it's given up.
     bool waitReady(int timeoutMs);
@@ -61,6 +66,10 @@ signals:
     // Gave up: crashed again and again, or it can't run here (missing
     // program or data). Requests return 0 until the next try.
     void failed(const QString &reason);
+    // The helper's own messages (session 0) but ready and bye.
+    void notice(const QStringList &fields);
+    // It ended, for any reason (idle, quit, crash).
+    void exited();
 
 private:
     bool ensureReady();
@@ -94,6 +103,8 @@ private:
     QTimer m_restartTimer;
     int m_replyTimeout = 2000;
     QList<int> m_restartDelays = {1000, 5000, 30000};
+    bool m_restartAfterCrash = true;
+    bool m_startAfterExit = false;   // a request came after its idle bye
     QList<qint64> m_crashes;   // when, within the last minute
     qint64 m_failedAt = 0;
 };

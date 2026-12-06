@@ -155,6 +155,31 @@ int main(int argc, char **argv)
         check(p.waitReady(3000), "already ready");
     }
 
+    {
+        // A costly helper: its own messages passed on; after a crash, exited
+        // and not started again until the next request.
+        HelperProcess p(fake, {}, QStringLiteral("fake.log"));
+        p.setTimings(500, {0, 0, 0});
+        p.setRestartAfterCrash(false);
+        Client c(&p);
+        QList<QStringList> notices;
+        int exits = 0;
+        QObject::connect(&p, &HelperProcess::notice, [&](const QStringList &f) { notices << f; });
+        QObject::connect(&p, &HelperProcess::exited, [&] { ++exits; });
+        p.prepare();
+        check(waitFor([&] { return p.isReady(); }), "prepare starts it");
+        c.send({QStringLiteral("notice"), QStringLiteral("model"), QStringLiteral("ready")});
+        check(waitFor([&] { return !notices.isEmpty(); }), "notice");
+        check(notices.value(0) == QStringList({QStringLiteral("note"), QStringLiteral("model"), QStringLiteral("ready")}),
+              "notice's fields", notices.value(0).join(QLatin1Char(' ')));
+        check(c.replies.isEmpty(), "not a reply");
+        c.send({QStringLiteral("crash")});
+        check(waitFor([&] { return exits == 1; }), "exited after the crash");
+        waitFor([] { return false; }, 300);
+        check(c.starts == 1 && !p.isReady(), "not restarted", QString::number(c.starts));
+        check(c.send({QStringLiteral("echo")}) > 0 && c.starts == 2, "started by the next request");
+    }
+
     if (failures)
         return 1;
     std::printf("helper process: all checks passed\n");

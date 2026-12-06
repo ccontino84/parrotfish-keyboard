@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //
 // A helper for helperprocess-test: echo ARGS, sleep MS (then "slept"),
-// crash, cannot-run (exit 2), exit (exit 1 without "bye").
+// notice ARGS (a message of its own), crash, cannot-run (exit 2), exit
+// (exit 1 without "bye").
 //   fake-helper IDLE_SECONDS [cannot-run]
 
 #include "protocol.h"
@@ -26,6 +27,10 @@ int main(int argc, char **argv)
         } else if (command == "sleep") {
             usleep(std::atoi(request.at(1).c_str()) * 1000);
             reply.send({"slept"});
+        } else if (command == "notice") {
+            helper::Fields out = {"note"};
+            out.insert(out.end(), request.begin() + 1, request.end());
+            helper::announce(out);
         } else if (command == "crash") {
             std::abort();
         } else if (command == "exit") {

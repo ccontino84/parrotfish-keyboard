@@ -11,6 +11,7 @@ struct SherpaOnnxOfflineRecognizer;
 namespace voice {
 
 // Parakeet through sherpa-onnx's C API: audio in, tokens with times out.
+// The stand-in (standin.cpp) hears each tone's pitch as a word.
 class Recognizer
 {
 public:

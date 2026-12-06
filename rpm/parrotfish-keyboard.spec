@@ -41,11 +41,14 @@ Source0:    %{name}-%{version}.tar.bz2
 %global cjklicense AND BSL-1.0%{!?voicelicense: AND MIT}
 %endif
 # The emulator (i486, never released; not Chum's i486 builds): the layout
-# with a stand-in helper that speaks the protocol (cjk/helper/fakesession.cpp).
+# with a stand-in helper that speaks the protocol (cjk/helper/fakesession.cpp),
+# and voice input's stand-in (voice/helper/standin.cpp).
 %global cjkui %{cjk}
+%global voiceui %{voice}
 %ifarch %{ix86}
 %if 0%{!?_chum:1}
 %global cjkui 1
+%global voiceui 1
 %endif
 %endif
 # After voicelicense: tags are read where they stand.
@@ -273,6 +276,7 @@ cmake -S . -B build-rpm \
     -DPARROTFISH_QML_DIR=%{_libdir}/qt5/qml \
     -DPARROTFISH_DEVTOOLS=%{devtools} \
     -DPARROTFISH_VOICE=%{voice} \
+    -DPARROTFISH_VOICE_UI=%{voiceui} \
     -DPARROTFISH_CJK=%{cjk} \
     -DPARROTFISH_CJK_UI=%{cjkui} \
     -DPARROTFISH_CJK_PACKAGE_DATA=%{cjk} \
@@ -352,9 +356,11 @@ fi
 %{_datadir}/%{name}
 # parrotfish-download; with devtools also pf-query and the benchmarks.
 %{_libexecdir}/%{name}
+%if %{voiceui}
+%{_libexecdir}/%{name}-voice
+%endif
 %if %{voice}
 %license voice/licenses/*
-%{_libexecdir}/%{name}-voice
 %{_libdir}/%{name}-voice
 %{_datadir}/%{name}-voice
 %endif

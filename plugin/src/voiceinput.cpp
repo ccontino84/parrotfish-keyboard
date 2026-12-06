@@ -3,25 +3,54 @@
 
 #include "voiceinput.h"
 
+#include "helperprocess.h"
 #include "voicepaths.h"
 
-#include <QDir>
-#include <QStandardPaths>
+#include <QFileInfo>
+
+namespace {
+
+int idleSeconds()
+{
+    const int test = qEnvironmentVariableIntValue("PARROTFISH_VOICE_IDLE");
+    return test > 0 ? test : 60;   // the model is large; loading it again takes seconds
+}
+
+} // namespace
 
 VoiceInput::VoiceInput(QObject *parent)
-    : QObject(parent)
+    : QObject(parent),
+      m_helper(new HelperProcess(VoicePaths::helper(), {VoicePaths::modelDir(), QString::number(idleSeconds())},
+                                 QStringLiteral("voice.log"), this))
 {
+    m_helper->setRestartAfterCrash(false);   // the model is large: loaded again when needed
+    connect(m_helper, &HelperProcess::started, this, [this] {
+        if (!m_startWanted.isEmpty()) {
+            m_recording = m_helper->request({m_startWanted});
+            m_startWanted.clear();
+        }
+    });
+    connect(m_helper, &HelperProcess::reply, this, [this](quint32 seq, const QStringList &fields) {
+        if (seq == m_recording && !fields.isEmpty())
+            handle(fields);
+    });
+    connect(m_helper, &HelperProcess::notice, this, [this](const QStringList &fields) {
+        if (fields.value(0) == QStringLiteral("model"))
+            model(fields.value(1));
+    });
+    connect(m_helper, &HelperProcess::exited, this, [this] {
+        setReady(false);
+        m_recording = 0;
+        abort(QStringLiteral("stopped"));
+    });
+    connect(m_helper, &HelperProcess::failed, this, [this](const QString &) {
+        m_recording = 0;
+        abort(QStringLiteral("stopped"));
+    });
     refresh();
 }
 
-VoiceInput::~VoiceInput()
-{
-    if (m_process) {
-        m_process->disconnect(this);
-        m_process->closeWriteChannel();   // the helper quits at the end of its input
-        m_process->waitForFinished(500);
-    }
-}
+VoiceInput::~VoiceInput() = default;
 
 void VoiceInput::refresh()
 {
@@ -33,50 +62,30 @@ void VoiceInput::refresh()
     emit availableChanged();
 }
 
-bool VoiceInput::ensureRunning()
+// Starts a recording now, or once the helper is ready.
+bool VoiceInput::begin(const QString &command)
 {
     if (!m_available)
         return false;
-    if (m_process && m_process->state() != QProcess::NotRunning)
-        return true;
-    if (!m_process) {
-        m_process = new QProcess(this);
-        const QString cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)
-                              + QStringLiteral("/parrotfish-keyboard");
-        QDir().mkpath(cache);
-        m_process->setStandardErrorFile(cache + QStringLiteral("/voice.log"), QIODevice::Truncate);
-        connect(m_process, &QProcess::readyReadStandardOutput, this, &VoiceInput::readLines);
-        connect(m_process, static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
-                this, [this](int, QProcess::ExitStatus) {
-                    setReady(false);
-                    if (m_state == QStringLiteral("paused"))
-                        return;
-                    if (m_pausing) {
-                        endFinishing();
-                        return;
-                    }
-                    const bool busy = m_state != QStringLiteral("off");
-                    setState(QStringLiteral("off"));
-                    if (busy)
-                        emit failed(QStringLiteral("stopped"));
-                });
+    m_recording = m_helper->request({command});
+    if (m_recording == 0) {
+        if (m_helper->hasFailed())
+            return false;
+        m_startWanted = command;
     }
-    m_buffer.clear();
-    m_process->start(VoicePaths::helper(), QStringList() << VoicePaths::modelDir());
-    return m_process->waitForStarted(2000);
+    return true;
 }
 
-void VoiceInput::send(const char *command)
+void VoiceInput::send(const QString &command)
 {
-    if (m_process && m_process->state() == QProcess::Running) {
-        m_process->write(command);
-        m_process->write("\n");
-    }
+    if (m_helper->isReady())
+        m_helper->request({command});
 }
 
 void VoiceInput::prepare()
 {
-    ensureRunning();
+    if (m_available)
+        m_helper->prepare();
 }
 
 void VoiceInput::start()
@@ -86,17 +95,21 @@ void VoiceInput::start()
         return;
     }
     const bool resume = m_state == QStringLiteral("paused");
-    if ((m_state != QStringLiteral("off") && !resume) || !ensureRunning())
+    if (m_state != QStringLiteral("off") && !resume)
         return;
     if (m_modelFailed) {
         emit failed(QStringLiteral("model"));
+        return;
+    }
+    if (!begin(resume ? QStringLiteral("continue") : QStringLiteral("start"))) {
+        if (m_available)
+            emit failed(QStringLiteral("stopped"));
         return;
     }
     if (!resume)
         m_text.clear();
     m_text.startRecording();
     emit textChanged();
-    send(resume ? "continue" : "start");
     setState(QStringLiteral("listening"));
 }
 
@@ -113,21 +126,42 @@ void VoiceInput::stop()
         m_pausing = false;   // finishes instead
         return;
     }
-    if (m_state != QStringLiteral("listening"))
-        return;
-    send("stop");
-    setState(QStringLiteral("finishing"));
+    if (m_state == QStringLiteral("listening"))
+        finishRecording();
 }
 
 void VoiceInput::pause()
 {
     m_resumeWanted = false;
     if (m_state == QStringLiteral("listening")) {
-        send("stop");
-        setState(QStringLiteral("finishing"));
-    }
-    if (m_state == QStringLiteral("finishing"))
         m_pausing = true;
+        finishRecording();
+    } else if (m_state == QStringLiteral("finishing")) {
+        m_pausing = true;
+    }
+}
+
+void VoiceInput::finishRecording()
+{
+    setState(QStringLiteral("finishing"));
+    if (!m_startWanted.isEmpty()) {   // the helper never started recording
+        m_startWanted.clear();
+        endFinishing();
+        return;
+    }
+    send(QStringLiteral("stop"));
+}
+
+// The recording ends early: an error, the model, the helper gone.
+void VoiceInput::abort(const QString &reason)
+{
+    m_startWanted.clear();
+    if (m_pausing) {
+        endFinishing();
+    } else if (m_state != QStringLiteral("off") && m_state != QStringLiteral("paused")) {
+        setState(QStringLiteral("off"));
+        emit failed(reason);
+    }
 }
 
 // The helper has sent the last phrase.
@@ -161,7 +195,9 @@ void VoiceInput::cancel()
     if (m_state == QStringLiteral("off"))
         return;
     if (m_state != QStringLiteral("paused"))
-        send("cancel");
+        send(QStringLiteral("cancel"));
+    m_startWanted.clear();
+    m_recording = 0;   // its late events are dropped
     setState(QStringLiteral("off"));
     m_text.clear();
     emit textChanged();
@@ -197,52 +233,42 @@ void VoiceInput::deleteSelection()
         emit textChanged();
 }
 
-void VoiceInput::readLines()
+void VoiceInput::handle(const QStringList &fields)
 {
-    m_buffer += m_process->readAllStandardOutput();
-    int end;
-    while ((end = m_buffer.indexOf('\n')) >= 0) {
-        handle(QString::fromUtf8(m_buffer.left(end)));
-        m_buffer.remove(0, end + 1);
-    }
-}
-
-void VoiceInput::handle(const QString &line)
-{
-    const int space = line.indexOf(QLatin1Char(' '));
-    const QString word = space < 0 ? line : line.left(space);
-    const QString rest = space < 0 ? QString() : line.mid(space + 1);
-    if (word == QStringLiteral("ready")) {
-        setReady(true);
-    } else if (word == QStringLiteral("level")) {
-        m_level = rest.toDouble();
+    const QString &word = fields.at(0);
+    if (word == QStringLiteral("level")) {
+        m_level = fields.value(1).toDouble();
         emit levelChanged();
     } else if (word == QStringLiteral("fixed") || word == QStringLiteral("open")) {
-        // "fixed|open <phrase> <text>"
         if (m_state == QStringLiteral("off") || m_state == QStringLiteral("paused"))
             return;
-        const int space2 = rest.indexOf(QLatin1Char(' '));
-        const int phrase = rest.left(space2 < 0 ? rest.size() : space2).toInt();
-        const QString text = space2 < 0 ? QString() : rest.mid(space2 + 1);
+        const int phrase = fields.value(1).toInt();
         if (word == QStringLiteral("fixed"))
-            m_text.fixed(phrase, text);
+            m_text.fixed(phrase, fields.value(2));
         else
-            m_text.open(phrase, text);
+            m_text.open(phrase, fields.value(2));
         emit textChanged();
     } else if (word == QStringLiteral("final") || word == QStringLiteral("idle")) {
         // final repeats this recording's text; the edits are only here.
         if (m_state == QStringLiteral("finishing"))
             endFinishing();
     } else if (word == QStringLiteral("error")) {
-        if (rest == QStringLiteral("model"))
-            m_modelFailed = true;
-        if (m_pausing) {
-            endFinishing();
-        } else if (m_state != QStringLiteral("off") && m_state != QStringLiteral("paused")) {
-            setState(QStringLiteral("off"));
-            emit failed(rest);
-        }
+        abort(fields.mid(1).join(QLatin1Char(' ')));
     }
+}
+
+// The helper's model: loading, ready or failed.
+void VoiceInput::model(const QString &state)
+{
+    setReady(state == QStringLiteral("ready"));
+    if (state != QStringLiteral("failed"))
+        return;
+    m_modelFailed = true;
+    if (m_recording) {
+        send(QStringLiteral("cancel"));   // it would record with nothing to decode
+        m_recording = 0;
+    }
+    abort(QStringLiteral("model"));
 }
 
 void VoiceInput::setState(const QString &state)

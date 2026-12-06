@@ -9,12 +9,10 @@
 #include <QDirIterator>
 
 VoiceModel::VoiceModel(QObject *parent)
-    : QObject(parent)
+    : DataDownload(parent)
 {
-    connect(&m_job, &DownloadJob::changed, this, &VoiceModel::changed);
+    connect(this, &DataDownload::changed, this, &VoiceModel::filesChanged);
 }
-
-VoiceModel::~VoiceModel() = default;
 
 bool VoiceModel::installed() const
 {
@@ -37,20 +35,12 @@ qint64 VoiceModel::diskUsage() const
     return sum;
 }
 
-void VoiceModel::download()
+QStringList VoiceModel::downloaderArguments() const
 {
-    if (installed())
-        m_job.start({QStringLiteral("voice"), VoicePaths::modelDir()});
+    return {QStringLiteral("voice"), VoicePaths::modelDir()};
 }
 
-void VoiceModel::cancel()
+void VoiceModel::removeFiles()
 {
-    m_job.cancel();
-}
-
-void VoiceModel::remove()
-{
-    m_job.cancel();
     QDir(VoicePaths::modelDir()).removeRecursively();
-    emit changed();
 }

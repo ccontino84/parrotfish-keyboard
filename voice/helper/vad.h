@@ -4,19 +4,19 @@
 
 #include "common.h"
 
+#include <memory>
 #include <string>
 #include <vector>
-
-struct SherpaOnnxVoiceActivityDetector;
 
 namespace voice {
 
 // Silero VAD through sherpa-onnx: the recording's audio in, the phrases
 // (speech between pauses of 0.5 s) out. It hears a levelled copy, so that
-// quiet speakers aren't missed.
+// quiet speakers aren't missed. The stand-in (standin.cpp) hears levels.
 class Vad
 {
 public:
+    Vad();
     ~Vad();
 
     bool open(const std::string &model);
@@ -26,11 +26,8 @@ public:
     std::vector<Segment> finish();
 
 private:
-    std::vector<Segment> take();
-
-    const SherpaOnnxVoiceActivityDetector *m_vad = nullptr;
-    float m_peak = 0.0f;
-    std::vector<float> m_scaled = std::vector<float>(Window);
+    struct Backend;
+    std::unique_ptr<Backend> m;
 };
 
 } // namespace voice

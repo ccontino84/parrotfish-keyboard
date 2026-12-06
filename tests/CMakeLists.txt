@@ -97,6 +97,21 @@ if(PARROTFISH_PLUGIN)
     target_link_libraries(helperprocess-test PRIVATE parrotfish-helper-common Qt5::Core)
     add_test(NAME helperprocess COMMAND helperprocess-test $<TARGET_FILE:fake-helper>)
 endif()
+# The voice helper's protocol and recording logic, with its stand-in.
+if(TARGET parrotfish-voice-standin)
+    add_test(NAME voice-helper COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/voice/test-helper.py
+                                       $<TARGET_FILE:parrotfish-voice-standin>)
+    # VoiceInput on HelperProcess, with the stand-in.
+    add_executable(voiceinput-test unit/voiceinput-test.cpp
+                   ${PROJECT_SOURCE_DIR}/plugin/src/voiceinput.cpp ${PROJECT_SOURCE_DIR}/plugin/src/voiceinput.h
+                   ${PROJECT_SOURCE_DIR}/plugin/src/voicetext.cpp
+                   ${PROJECT_SOURCE_DIR}/plugin/src/helperprocess.cpp ${PROJECT_SOURCE_DIR}/plugin/src/helperprocess.h)
+    set_target_properties(voiceinput-test PROPERTIES AUTOMOC ON)
+    target_include_directories(voiceinput-test PRIVATE ${PROJECT_SOURCE_DIR}/plugin/src)
+    target_compile_definitions(voiceinput-test PRIVATE QT_NO_CAST_FROM_ASCII PARROTFISH_VOICE_LIBEXEC_DIR="/nonexistent")
+    target_link_libraries(voiceinput-test PRIVATE parrotfish-helper-common Qt5::Core)
+    add_test(NAME voiceinput COMMAND voiceinput-test $<TARGET_FILE:parrotfish-voice-standin>)
+endif()
 # The Chinese helper with the real pinyin data, when a PC build has both
 # (cjk/build-deps.sh, tools/data/build-chinese.sh).
 set(PARROTFISH_CJK_TEST_DATA "" CACHE PATH "Chinese data for the cjk-helper test")

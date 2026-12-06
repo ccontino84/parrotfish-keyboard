@@ -5,12 +5,15 @@
 #include "voicetext.h"
 
 #include <QObject>
-#include <QProcess>
 #include <QString>
 #include <QStringList>
 
-// Voice input through the helper process (parrotfish-voice): QML singleton
-// Voice. The helper quits by itself when idle; the text is in VoiceText.
+class HelperProcess;
+
+// Voice input through the helper process (parrotfish-voice, on
+// HelperProcess): QML singleton Voice. The helper quits by itself when
+// idle; after a crash it starts again with the next recording. The text is
+// in VoiceText.
 class VoiceInput : public QObject
 {
     Q_OBJECT
@@ -84,16 +87,19 @@ signals:
     void failed(const QString &message);
 
 private:
-    bool ensureRunning();
-    void send(const char *command);
-    void readLines();
-    void handle(const QString &line);
+    bool begin(const QString &command);
+    void send(const QString &command);
+    void handle(const QStringList &fields);
+    void model(const QString &state);
+    void finishRecording();
+    void abort(const QString &reason);
     void setState(const QString &state);
     void setReady(bool ready);
     void endFinishing();
 
-    QProcess *m_process = nullptr;
-    QByteArray m_buffer;
+    HelperProcess *m_helper;
+    quint32 m_recording = 0;   // the request that started the recording: its events
+    QString m_startWanted;     // start or continue, sent once the helper is ready
     VoiceText m_text;
     bool m_available = false;
     QString m_state = QStringLiteral("off");

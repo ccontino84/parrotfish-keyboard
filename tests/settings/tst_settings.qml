@@ -318,6 +318,13 @@ Item {
             var p = load("ParrotfishVoice.qml")
             verify(byLabel(p, "Voice input") !== null)
             p.destroy()
+            // The shared download face (DataDownload): nothing there, nothing running.
+            compare(VoiceModel.state, "")
+            compare(VoiceModel.error, "")
+            verify(!VoiceModel.ready && VoiceModel.received === 0 && VoiceModel.diskUsage === 0)
+            VoiceModel.cancel()
+            VoiceModel.remove()
+            verify(!VoiceModel.ready)
         }
 
         function test_learned() {

@@ -41,7 +41,7 @@ private:
 };
 
 // Writes one line (the whole of it, or nothing more once the reader is
-// gone); false if it couldn't.
+// gone); false if it couldn't. Safe from several threads.
 bool writeLine(int fd, const Fields &fields);
 
 // The replies to one request: each line gets the request's session and
@@ -62,8 +62,8 @@ private:
 // A helper's main loop on stdin/stdout: "ready" first, then each request
 // is passed to the handler (fields after session and sequence; empty
 // requests and "quit" are taken care of). Ends on "quit", when stdin
-// closes (the keyboard is gone), or after idleSeconds without a request,
-// saying "bye" first, unless mayIdle says no (it waits again); returns the
+// closes (the keyboard is gone), or after idleSeconds without a request
+// (sleep included), saying "bye" first, once mayIdle says yes; returns the
 // exit code. The handler returns false to end the loop.
 using Handler = std::function<bool(const Fields &request, const Replier &reply)>;
 int serve(const Handler &handler, int idleSeconds, const std::function<bool()> &mayIdle = {});

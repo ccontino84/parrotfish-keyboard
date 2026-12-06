@@ -8,7 +8,6 @@
 #include <condition_variable>
 #include <deque>
 #include <functional>
-#include <iostream>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -69,6 +68,13 @@ public:
         return session <= m_dropped;
     }
 
+    // Nothing to decode, nothing decoding.
+    bool idle()
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return m_jobs.empty() && !m_running;
+    }
+
 private:
     struct Job {
         int session;
@@ -88,8 +94,11 @@ private:
                 m_jobs.pop_front();
                 if (job.session <= m_dropped)
                     continue;
+                m_running = true;
             }
             job.run(m_recognizer);
+            std::lock_guard<std::mutex> lock(m_mutex);
+            m_running = false;
         }
     }
 
@@ -99,59 +108,8 @@ private:
     std::deque<Job> m_jobs;
     bool m_ready = false;
     bool m_quit = false;
+    bool m_running = false;
     int m_dropped = 0;
-    std::thread m_thread;
-};
-
-// Commands from stdin, read on their own thread.
-class Commands
-{
-public:
-    Commands()
-        : m_thread([this] { run(); })
-    {
-        m_thread.detach();
-    }
-
-    // The next command, or "" after `timeout` seconds; "quit" at end of input.
-    std::string next(double timeout)
-    {
-        std::unique_lock<std::mutex> lock(m_mutex);
-        m_cond.wait_for(lock, std::chrono::duration<double>(timeout), [this] { return !m_lines.empty(); });
-        if (m_lines.empty())
-            return std::string();
-        std::string line = m_lines.front();
-        m_lines.pop_front();
-        return line;
-    }
-
-    bool pending()
-    {
-        std::lock_guard<std::mutex> lock(m_mutex);
-        return !m_lines.empty();
-    }
-
-private:
-    void run()
-    {
-        std::string line;
-        while (std::getline(std::cin, line))
-            push(line);
-        push("quit");
-    }
-
-    void push(const std::string &line)
-    {
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_lines.push_back(line);
-        }
-        m_cond.notify_all();
-    }
-
-    std::mutex m_mutex;
-    std::condition_variable m_cond;
-    std::deque<std::string> m_lines;
     std::thread m_thread;
 };
 

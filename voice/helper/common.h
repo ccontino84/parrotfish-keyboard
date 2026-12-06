@@ -6,7 +6,6 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
-#include <mutex>
 #include <string>
 
 namespace voice {
@@ -25,18 +24,6 @@ inline double now()
 {
     using namespace std::chrono;
     return duration<double>(steady_clock::now().time_since_epoch()).count();
-}
-
-// One line to the plugin (stdout).
-inline void emit(const std::string &line)
-{
-    static std::mutex mutex;
-    std::lock_guard<std::mutex> lock(mutex);
-    std::string clean = line;
-    std::replace(clean.begin(), clean.end(), '\n', ' ');
-    std::fputs(clean.c_str(), stdout);
-    std::fputc('\n', stdout);
-    std::fflush(stdout);
 }
 
 // One line to the log (stderr, ~/.cache/parrotfish-keyboard/voice.log).

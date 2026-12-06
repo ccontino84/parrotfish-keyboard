@@ -14,6 +14,7 @@ set(CMAKE_AUTOMOC ON)
 
 add_library(parrotfishkeyboard MODULE
     src/compositionengine.cpp
+    src/datadownload.cpp
     src/downloadjob.cpp
     src/emojiimageprovider.cpp
     src/helperprocess.cpp

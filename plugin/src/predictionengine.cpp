@@ -742,7 +742,11 @@ void PredictionEngine::setSlipsConfig(const QString &config)
 bool PredictionEngine::isLetter(const QString &character) const
 {
     const QVector<uint> ucs4 = character.toUcs4();
-    return !ucs4.isEmpty() && QChar::isLetter(ucs4.first());
+    if (ucs4.isEmpty() || !QChar::isLetter(ucs4.first()))
+        return false;
+    // The engine's scripts only: Han, kana or hangul is no word to take back.
+    const QChar::Script script = QChar::script(ucs4.first());
+    return script == QChar::Script_Latin || script == QChar::Script_Greek || script == QChar::Script_Cyrillic;
 }
 
 void PredictionEngine::log(const QString &message) const

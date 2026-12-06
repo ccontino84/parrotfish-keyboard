@@ -33,6 +33,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 add_subdirectory(engine)
 add_subdirectory(data)
+add_subdirectory(helper-common)
 if(PARROTFISH_PLUGIN)
     add_subdirectory(plugin)
     add_subdirectory(cli)
@@ -53,6 +54,7 @@ if(PARROTFISH_PLUGIN)
                   settings/ParrotfishLearned.qml settings/SettingCombo.qml settings/SettingSwitch.qml
                   settings/SettingSlider.qml settings/KeyboardPreview.qml
                   settings/ParrotfishVoice.qml settings/ParrotfishMobileData.qml settings/LanguageGetItem.qml
+                  settings/ChineseDataItem.qml settings/ChineseGetItem.qml
             DESTINATION ${PARROTFISH_DATA_DIR}/settings)
 endif()
 
@@ -68,6 +70,51 @@ if(PARROTFISH_PLUGIN AND PARROTFISH_VOICE)
         message(FATAL_ERROR "voice/deps is missing: run voice/fetch-deps.sh")
     endif()
     add_subdirectory(voice)
+endif()
+
+# Chinese input: libime and fcitx5-utils, built from source by
+# cjk/build-deps.sh (after cjk/fetch-deps.sh) into PARROTFISH_CJK_PREFIX.
+option(PARROTFISH_CJK "Build Chinese input (needs cjk/build-deps.sh)" OFF)
+set(PARROTFISH_CJK_PREFIX "" CACHE PATH "The prefix cjk/build-deps.sh built")
+# PARROTFISH_CJK_UI without it: the layout with a stand-in helper (no
+# libime), for the emulator.
+option(PARROTFISH_CJK_UI "Install the Chinese layout with a stand-in helper" OFF)
+# The pinyin data for the offline package, from cjk/data
+# (tools/data/chinese-release.py fetch).
+option(PARROTFISH_CJK_PACKAGE_DATA "Install the pinyin data (cjk/data)" OFF)
+if(PARROTFISH_PLUGIN AND PARROTFISH_CJK)
+    if(NOT EXISTS "${PARROTFISH_CJK_PREFIX}/lib/cmake/LibIMEPinyin")
+        message(FATAL_ERROR "PARROTFISH_CJK_PREFIX has no libime: run cjk/fetch-deps.sh and cjk/build-deps.sh")
+    endif()
+endif()
+if(PARROTFISH_PLUGIN AND (PARROTFISH_CJK OR PARROTFISH_CJK_UI))
+    add_subdirectory(cjk)
+    install(FILES handler/ParrotfishCjkHandler.qml DESTINATION ${PARROTFISH_HANDLER_DIR})
+    install(FILES handler/ParrotfishCjkHandler.qml DESTINATION ${PARROTFISH_OLD_HANDLER_DIR})
+    install(FILES layouts/parrotfish_pinyin.qml layouts/layouts_parrotfish_cjk.conf
+            DESTINATION ${PARROTFISH_LAYOUT_DIR})
+    install(FILES data/chinese.json DESTINATION ${PARROTFISH_DATA_DIR})   # the downloads' pins
+endif()
+if(PARROTFISH_CJK_PACKAGE_DATA)
+    # The pinned files (fetched into cjk/data, checked against the pins),
+    # and the pins' tag as their version.
+    file(READ ${PROJECT_SOURCE_DIR}/data/chinese.json cjk_pins)
+    string(REGEX MATCHALL "\"name\": *\"[^\"]+\"" cjk_names "${cjk_pins}")
+    set(cjk_data)
+    foreach(n ${cjk_names})
+        string(REGEX REPLACE "^\"name\": *\"([^\"]+)\"$" "${PROJECT_SOURCE_DIR}/cjk/data/\\1" f "${n}")
+        if(NOT EXISTS ${f})
+            message(FATAL_ERROR "${f} missing: tools/data/chinese-release.py fetch data/chinese.json cjk/data")
+        endif()
+        list(APPEND cjk_data ${f})
+    endforeach()
+    string(REGEX MATCH "\"tag\": *\"([^\"]+)\"" cjk_tag "${cjk_pins}")
+    if(NOT cjk_data OR NOT CMAKE_MATCH_1)
+        message(FATAL_ERROR "data/chinese.json has no files or no tag")
+    endif()
+    file(WRITE ${CMAKE_BINARY_DIR}/cjk-version "${CMAKE_MATCH_1}\n")
+    install(FILES ${cjk_data} DESTINATION ${PARROTFISH_DATA_DIR}/zh-Hans)
+    install(FILES ${CMAKE_BINARY_DIR}/cjk-version DESTINATION ${PARROTFISH_DATA_DIR}/zh-Hans RENAME version)
 endif()
 
 if(PARROTFISH_TESTS)

@@ -134,6 +134,7 @@ Item {
             compare(Languages.typingAll("en", ["en.qml", "parrotfish_azerty.qml"]).join(" "), "en", "no Cyrillic layout")
             compare(Languages.typingAll("en", ["en.qml"]).join(" "), "en ru", "no Parrotfish layout: all")
             compare(Languages.scriptsOn(["parrotfish_greek.qml", "parrotfish.qml", "parrotfish_qwertz.qml"]), ["Grek", "Latn"])
+            compare(Languages.scriptsOn(["parrotfish_pinyin.qml", "en.qml"]), ["Hans"], "pinyin alone: no Latin layout on")
             compare(Languages.menuLetters(["de", "it"]), "äöüßàèéìòù")
             compare(Languages.punctuation(["es"]).period, "¡!.?¿")
             compare(Languages.punctuation(["en"]).comma, ":,;—")
@@ -324,6 +325,55 @@ Item {
                 "import Parrotfish.Keyboard 1.0; LearnedWords {}", root)})
             verify(byLabel(p, "Learned words") !== null)
             p.destroy()
+        }
+
+        // The pinyin data (run.sh: Chinese input installed, nothing downloaded).
+        function test_chineseData() {
+            verify(ChineseData.installed && !ChineseData.ready)
+            verify(ChineseData.downloadSize > 30000000, ChineseData.downloadSize)
+            var p = load("ParrotfishLanguages.qml")
+            var item = find(p, function(i) { return i.code === "zh-Hans" && i.languagesPage !== undefined })
+            verify(item !== null, "the row under Download")
+            var labels = findAll(item, function(i) { return i.text !== undefined && String(i.text).indexOf("拼音") >= 0 })
+            verify(labels.length === 1 && labels[0].text.indexOf("MB") > 0, labels.length ? labels[0].text : "none")
+            verify(headers(p).indexOf("Download") >= 0, headers(p))
+            p.destroy()
+        }
+
+        // An older download than the pins' tag: an update, with the Latin ones;
+        // the installed row stays. Deleted at the end.
+        function test_chineseUpdate() {
+            var version = new XMLHttpRequest()
+            version.open("PUT", Qt.resolvedUrl("../home/.local/share/parrotfish-keyboard/dictionaries/zh-Hans/version"),
+                         false)
+            version.send("chinese-0\n")
+            verify(ChineseData.ready && ChineseData.downloaded && ChineseData.update)
+            var p = load("ParrotfishLanguages.qml")
+            verify(headers(p).indexOf("Updates") >= 0, headers(p))
+            verify(find(p, function(i) { return i.code === "zh-Hans" && i.get !== undefined }) !== null,
+                   "the update row")
+            verify(find(p, function(i) { return i.code === "zh-Hans" && i.removeData !== undefined
+                                                && i.get === undefined }) !== null, "the installed row")
+            verify(p.updateBytes >= ChineseData.downloadSize, p.updateBytes)
+            p.destroy()
+            var stamp = Qt.createQmlObject("import Nemo.Configuration 1.0; ConfigurationValue {"
+                + " key: '/apps/parrotfish-keyboard/dictionaries-changed'; defaultValue: '' }", root)
+            ChineseData.remove()
+            verify(!ChineseData.ready, "deleted")
+            stamp.value = undefined
+            stamp.destroy()
+        }
+
+        // Chinese has its own files (run.sh seeds a count): listed, cleared.
+        function test_learnedChinese() {
+            var learned = Qt.createQmlObject("import Parrotfish.Keyboard 1.0; LearnedWords {}", root)
+            function codes() {
+                return learned.languages().map(function(l) { return l.code + ":" + l.name })
+            }
+            verify(codes().indexOf("zh-Hans:中文") >= 0, codes())
+            learned.clearLanguage("zh-Hans")
+            verify(codes().indexOf("zh-Hans:中文") < 0, codes())
+            learned.destroy()
         }
 
         // KeyboardInfo reads the real dconf (run.sh seeds autocorrect,

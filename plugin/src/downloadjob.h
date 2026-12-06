@@ -19,7 +19,8 @@ public:
     static QString program();
 
     void start(const QStringList &arguments);
-    // Stops it; what was received is kept for the next run.
+    // Stops it, or forgets a failed one; what was received is kept for the
+    // next run.
     void cancel();
     bool running() const { return m_process != nullptr; }
 

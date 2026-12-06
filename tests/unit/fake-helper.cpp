@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 ccontino84
+// SPDX-License-Identifier: LGPL-2.1-or-later
+//
+// A helper for helperprocess-test: echo ARGS, sleep MS (then "slept"),
+// crash, cannot-run (exit 2), exit (exit 1 without "bye").
+//   fake-helper IDLE_SECONDS [cannot-run]
+
+#include "protocol.h"
+
+#include <unistd.h>
+
+#include <cstdlib>
+#include <string>
+
+int main(int argc, char **argv)
+{
+    if (argc > 2 && std::string(argv[2]) == "cannot-run")
+        return 2;
+    const int idle = argc > 1 ? std::atoi(argv[1]) : 0;
+    return helper::serve([](const helper::Fields &request, const helper::Replier &reply) {
+        const std::string &command = request[0];
+        if (command == "echo") {
+            helper::Fields out = {"echo"};
+            out.insert(out.end(), request.begin() + 1, request.end());
+            reply.send(out);
+        } else if (command == "sleep") {
+            usleep(std::atoi(request.at(1).c_str()) * 1000);
+            reply.send({"slept"});
+        } else if (command == "crash") {
+            std::abort();
+        } else if (command == "exit") {
+            std::exit(1);
+        }
+        return true;
+    }, idle);
+}

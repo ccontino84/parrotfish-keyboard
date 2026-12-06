@@ -8,9 +8,11 @@
 // signs on long press (the comma's too); the layout's gap; the widths set
 // by the layout; the mic glyph; the numpad's 0 and a sign after the
 // spacebar; ЙЦУКЕН's - or ' after the symbol key, as on Jolla's ru.qml and
-// uk.qml, with more signs on long press.
+// uk.qml, with more signs on long press; full-width ， and 。 on the
+// pinyin layout.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import com.meego.maliitquick 1.0
 import com.jolla.keyboard 1.0
 import Parrotfish.Keyboard 1.0
 import "../.."
@@ -38,6 +40,8 @@ KeyboardRow {
     }
 
     readonly property var _punctuation: parent && parent.punctuation !== undefined ? parent.punctuation : null
+    // Chinese full-width signs (the pinyin layout), not in e-mail and URL fields.
+    readonly property bool _chinese: parent && parent.script === "Hans"
     readonly property bool _numpad: !!parent && parent.numpadShown === true
     readonly property string _numpadBottom: Arrangements.numpad.bottom
     readonly property var _numpadMore: parent && parent.arrangementKey !== undefined
@@ -113,7 +117,11 @@ KeyboardRow {
     ContextAwareCommaKey {
         id: comma
         property bool popupAlways: true   // as PeriodKey: also in the symbol view
-        accents: caption !== "," ? "" : bottomRow._punctuation ? bottomRow._punctuation.comma : ":,;"
+        caption: MInputMethodQuick.contentType === Maliit.UrlContentType ? "/"
+                 : MInputMethodQuick.contentType === Maliit.EmailContentType ? "@"
+                 : bottomRow._chinese ? "，" : ","
+        accents: caption === "，" ? "，、；：" : caption !== "," ? ""
+                 : bottomRow._punctuation ? bottomRow._punctuation.comma : ":,;"
         accentsShifted: accents
         showHighlight: !commaBackground.styled
         KeyBackground { id: commaBackground }
@@ -121,6 +129,9 @@ KeyboardRow {
     }
     SpacebarKey {
         id: space
+        // Jolla's label is the layout's language code; the Latin handler
+        // sets the language, the Chinese one doesn't.
+        Component.onCompleted: if (bottomRow._chinese) languageLabel = "拼音"
         Icon {
             visible: bottomRow._voice
             anchors { right: parent.right; rightMargin: Theme.paddingLarge; verticalCenter: parent.verticalCenter }
@@ -158,7 +169,9 @@ KeyboardRow {
     }
     PeriodKey {
         id: period
-        accents: bottomRow._punctuation ? bottomRow._punctuation.period : "!.?"
+        caption: bottomRow._chinese && MInputMethodQuick.contentType === Maliit.FreeTextContentType ? "。" : "."
+        captionShifted: caption
+        accents: caption === "。" ? "！。？…" : bottomRow._punctuation ? bottomRow._punctuation.period : "!.?"
         accentsShifted: accents
         showHighlight: !periodBackground.styled
         KeyBackground { id: periodBackground }

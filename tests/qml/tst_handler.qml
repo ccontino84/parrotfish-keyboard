@@ -824,6 +824,13 @@ Item {
             handler.applyPrediction("the", 0)
             compare(MInputMethodQuick.committedText, "the ")
             compare(MInputMethodQuick.commits[0], [undefined, undefined, undefined], "nothing known after it")
+            // Letters of other scripts are no word to take back.
+            putCursor("I think 你好", 10)
+            compare(handler.preedit, "")
+            field("I think 你好世界")
+            backspace()
+            compare(handler.preedit, "")
+            handler.reset()
             // Only the letters before the cursor.
             putCursor("I think hello", 11)
             compare(handler.preedit, "hel")

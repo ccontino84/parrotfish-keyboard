@@ -4,6 +4,68 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="ro">
 <context>
+    <name>ChineseDataItem</name>
+    <message>
+        <source>The keyboard needs one language</source>
+        <translation>Tastatura are nevoie de o limbă</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Pachet</translation>
+    </message>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Instalată cu un pachet de limbi</translation>
+    </message>
+    <message>
+        <source>Deleted %1</source>
+        <translation>%1 ștearsă</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Șterge</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Descărcată</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Pentru tastatura 拼音</translation>
+    </message>
+    <message>
+        <source>Back to the package's copy</source>
+        <translation>Înapoi la copia din pachet</translation>
+    </message>
+</context>
+<context>
+    <name>ChineseGetItem</name>
+    <message>
+        <source>Deleted %1</source>
+        <translation>%1 ștearsă</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Șterge</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Atinge pentru a încerca din nou</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Date mobile: atinge din nou pentru a descărca (%1 MB)</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Pentru tastatura 拼音</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -96,6 +158,17 @@
     <message>
         <source>A dot on keys with more characters</source>
         <translation>Un punct pe tastele cu mai multe caractere</translation>
+    </message>
+</context>
+<context>
+    <name>ParrotfishCjkHandler</name>
+    <message>
+        <source>Add Chinese in Settings</source>
+        <translation>Adaugă chineza în Setări</translation>
+    </message>
+    <message>
+        <source>Chinese input failed: letters as typed</source>
+        <translation>Introducerea în chineză a eșuat: literele așa cum au fost tastate</translation>
     </message>
 </context>
 <context>
@@ -390,6 +463,11 @@
 <context>
     <name>ParrotfishSettings</name>
     <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
+    <message>
         <source>Version %1</source>
         <translation>Versiunea %1</translation>
     </message>
@@ -491,6 +569,11 @@
 </context>
 <context>
     <name>ParrotfishTyping</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
     <message>
         <source>Typing</source>
         <translation>Tastare</translation>

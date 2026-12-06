@@ -908,6 +908,14 @@ def cmd_rpm(args, cfg):
         for name in os.listdir(data):
             if name.endswith(".pfd") or name == "inputs.sha256":
                 shutil.copy(os.path.join(data, name), prebuilt)
+    # The pinyin data's offline package (aarch64): the pinned files, from the
+    # PC's build of them (tools/data/build-chinese.sh).
+    if "aarch64" in target:
+        local = os.path.join(REPO, args.build, "cjk-data")
+        fetch = [sys.executable, "-I", os.path.join(REPO, "tools/data/chinese-release.py"), "fetch",
+                 os.path.join(REPO, "data/chinese.json"), os.path.join(REPO, "cjk/data")]
+        if run(fetch + ([local] if os.path.isdir(local) else [])).returncode != 0:
+            sys.exit("pf rpm: no pinyin data for the offline package (tools/data/build-chinese.sh)")
     # sfdk forgets the target between commands: set it in the same shell.
     # no-fix-version: the spec's Version, not one made from the latest git tag.
     try:

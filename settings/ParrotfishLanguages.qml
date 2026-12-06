@@ -3,7 +3,8 @@
 //
 // The typing languages: the ones on the phone (from a language package or
 // downloaded) switched on or off, their updates, and the ones to download
-// (LanguageDownloads, rows in LanguageGetItem.qml).
+// (LanguageDownloads, rows in LanguageGetItem.qml); the pinyin data
+// (ChineseData: ChineseDataItem.qml installed, ChineseGetItem.qml to get).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Parrotfish.Keyboard 1.0
@@ -70,9 +71,17 @@ Page {
         return n
     }
     readonly property bool anyPackaged: _count("packaged", true) > 0
-    readonly property int updateCount: _count("update", true)
+    // The pinyin data (Chinese input installed), not part of Languages.
+    readonly property bool chineseToGet: ChineseData.installed && !ChineseData.ready
+    readonly property bool pinyinOn: scriptsOn.indexOf("Hans") >= 0 || !layoutsKnown
+    // The last language on, tapped: why it stays on (also the 中文 row).
+    function keepOn(code) {
+        keptOn = code
+        keptOnTimer.restart()
+    }
+    readonly property int updateCount: _count("update", true) + (ChineseData.update ? 1 : 0)
     readonly property real updateBytes: {
-        var n = 0
+        var n = ChineseData.update ? ChineseData.downloadSize : 0
         for (var i = 0; i < Languages.all.length; ++i)
             n += Languages.all[i].update ? Languages.all[i].size : 0
         return n
@@ -117,9 +126,9 @@ Page {
         return qsTr("The download stopped")
     }
 
-    // A download's state as a description, or "" if none.
-    function jobText(code) {
-        var job = LanguageDownloads.jobs[code]
+    // A download's state (LanguageDownloads.jobs[code], or as ChineseData's)
+    // as a description, or "" if none.
+    function jobText(job) {
         if (!job)
             return ""
         if (job.state === "queued")
@@ -144,13 +153,19 @@ Page {
         return text
     }
 
-    function getLanguage(code) {
+    // On mobile data the first tap only asks: true when the download may start.
+    function confirmDownload(code) {
         if (mobileData && armed !== code) {
             armed = code
-            return
+            return false
         }
         armed = ""
-        LanguageDownloads.download(code)
+        return true
+    }
+
+    function getLanguage(code) {
+        if (confirmDownload(code))
+            LanguageDownloads.download(code)
     }
 
     ConfigurationValue {
@@ -188,7 +203,11 @@ Page {
                 // On mobile data the item says so: choosing it is the confirmation.
                 text: page.mobileData ? qsTr("Update all on mobile data (%1 MB)").arg(page.megabytes(page.updateBytes))
                                       : qsTr("Update all (%1 MB)").arg(page.megabytes(page.updateBytes))
-                onClicked: LanguageDownloads.updateAll()
+                onClicked: {
+                    LanguageDownloads.updateAll()
+                    if (ChineseData.update)
+                        ChineseData.download()
+                }
             }
         }
 
@@ -267,8 +286,7 @@ Page {
                                 if (canSwitch) {
                                     languagesConfig.value = Languages.toggled(page.typed.concat(page.keptOff()), language.code)
                                 } else {
-                                    page.keptOn = language.code
-                                    keptOnTimer.restart()
+                                    page.keepOn(language.code)
                                 }
                             }
 
@@ -334,6 +352,26 @@ Page {
             }
 
             SectionHeader {
+                visible: ChineseData.installed && ChineseData.ready
+                text: "中文"
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: ChineseData.installed && ChineseData.ready && !page.pinyinOn
+                wrapMode: Text.Wrap
+                color: Theme.secondaryHighlightColor
+                font.pixelSize: Theme.fontSizeSmall
+                text: qsTr("Turn on %1 in Keyboards to type these.").arg("Auto (拼音)")
+            }
+
+            ChineseDataItem {
+                languagesPage: page
+                visible: ChineseData.installed && ChineseData.ready
+            }
+
+            SectionHeader {
                 visible: page.updateCount > 0
                 text: qsTr("Updates")
             }
@@ -348,8 +386,13 @@ Page {
                 }
             }
 
+            ChineseGetItem {
+                languagesPage: page
+                visible: ChineseData.update
+            }
+
             SectionHeader {
-                visible: page.downloadableCount > 0
+                visible: page.downloadableCount > 0 || page.chineseToGet
                 text: qsTr("Download")
             }
 
@@ -390,6 +433,25 @@ Page {
                             visible: language.script === downloadGroup.script && page.downloadable(language)
                         }
                     }
+                }
+            }
+
+            Column {
+                width: parent.width
+                visible: page.chineseToGet
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * x
+                    height: implicitHeight + Theme.paddingMedium
+                    verticalAlignment: Text.AlignBottom
+                    color: Theme.highlightColor
+                    font.pixelSize: Theme.fontSizeSmall
+                    text: "中文"
+                }
+
+                ChineseGetItem {
+                    languagesPage: page
                 }
             }
 

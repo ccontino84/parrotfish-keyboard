@@ -23,6 +23,7 @@ cp -r "$HERE/stubs/." "$TMP/imports/"
 cp "$SRC/plugin/qmldir" "$BUILD/plugin/libparrotfishkeyboard.so" "$TMP/imports/Parrotfish/Keyboard/"
 ln -s "$SRC/handler/ParrotfishHandler.qml" "$TMP/handlers/ParrotfishHandler.qml"
 cp "$SRC/plugin/emoji/emojiutil.js" "$SRC/plugin/emoji/emoticons.js" "$TMP/imports/Parrotfish/Keyboard/"
+cp "$SRC"/plugin/qml/*.qml "$TMP/imports/Parrotfish/Keyboard/"
 touch "$TMP/home/.local/share/parrotfish-keyboard/debug"
 # A downloaded en the engine refuses (not a dictionary): every test then
 # needs the keyboard to fall back to the package's.

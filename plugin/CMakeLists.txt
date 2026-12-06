@@ -13,8 +13,10 @@ pkg_check_modules(EMOJI REQUIRED IMPORTED_TARGET cairo freetype2 harfbuzz fontco
 set(CMAKE_AUTOMOC ON)
 
 add_library(parrotfishkeyboard MODULE
+    src/compositionengine.cpp
     src/downloadjob.cpp
     src/emojiimageprovider.cpp
+    src/helperprocess.cpp
     src/keyboardinfo.cpp
     src/languagedownloads.cpp
     src/languages.cpp
@@ -25,10 +27,13 @@ add_library(parrotfishkeyboard MODULE
     src/storewriter.cpp
     src/voiceinput.cpp
     src/voicemodel.cpp
+    src/chinesedata.cpp
     src/voicetext.cpp
     src/voicewave.cpp
 )
-target_link_libraries(parrotfishkeyboard PRIVATE parrotfish-engine Qt5::Core Qt5::Gui Qt5::Qml Qt5::Quick PkgConfig::SQLITE3 PkgConfig::DCONF PkgConfig::EMOJI Threads::Threads)
+# The Chinese helper's learning file names (cjk/helper/learningfiles.h).
+target_include_directories(parrotfishkeyboard PRIVATE ${PROJECT_SOURCE_DIR}/cjk)
+target_link_libraries(parrotfishkeyboard PRIVATE parrotfish-engine parrotfish-helper-common Qt5::Core Qt5::Gui Qt5::Qml Qt5::Quick PkgConfig::SQLITE3 PkgConfig::DCONF PkgConfig::EMOJI Threads::Threads)
 target_compile_definitions(parrotfishkeyboard PRIVATE
     PARROTFISH_DATA_DIR="${PARROTFISH_DATA_DIR}"
     PARROTFISH_VERSION="${PARROTFISH_VERSION}"
@@ -39,4 +44,5 @@ target_compile_definitions(parrotfishkeyboard PRIVATE
 target_compile_options(parrotfishkeyboard PRIVATE -Wall -Wextra)
 
 install(TARGETS parrotfishkeyboard DESTINATION ${PARROTFISH_QML_DIR}/Parrotfish/Keyboard)
-install(FILES qmldir emoji/emojiutil.js emoji/emoticons.js DESTINATION ${PARROTFISH_QML_DIR}/Parrotfish/Keyboard)
+install(FILES qmldir emoji/emojiutil.js emoji/emoticons.js qml/EmojiBarButton.qml qml/BarHint.qml qml/CandidateGrid.qml qml/GridButton.qml
+        DESTINATION ${PARROTFISH_QML_DIR}/Parrotfish/Keyboard)

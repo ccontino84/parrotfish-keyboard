@@ -12,6 +12,11 @@
 //     and the unpacked dictionary are each checked by SHA-256, then
 //     CODE.pfd replaces the old one and its record CODE.pfd.sha256 is
 //     written last (Languages, in the plugin, reads both).
+//   parrotfish-download chinese DATA_DIR
+//     The pinyin data, as the installed chinese.json lists it: each
+//     FILE.gz and FILE are checked by SHA-256, then the files replace the
+//     old ones and DATA_DIR/version is written last: the data is complete
+//     when it exists.
 // A stopped download continues where it stopped (FILE.part). Writes one
 // line each to stdout:
 //   progress <bytes> <total> | verifying | done | error space <bytes needed>
@@ -24,6 +29,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
@@ -322,6 +328,18 @@ QByteArray gunzip(const QString &from, const QString &to)
     return status == Z_STREAM_END && out.flush() ? hash.result().toHex() : QByteArray();
 }
 
+// Unpacks gz into part and removes gz. An error line ("" when part holds
+// the expected content); part is removed on an error.
+QString unpackChecked(const QString &gz, const QString &part, const QByteArray &sha256, const QString &name)
+{
+    const QByteArray got = gunzip(gz, part);
+    QFile::remove(gz);
+    if (got == sha256)
+        return QString();
+    QFile::remove(part);
+    return got.isEmpty() ? QStringLiteral("error write ") + part : QStringLiteral("error checksum ") + name;
+}
+
 Download *language(const QString &code)
 {
     QFile catalog(dataDir() + QStringLiteral("/languages.json"));
@@ -344,13 +362,9 @@ Download *language(const QString &code)
                         [gz, pfd, pfdSha256] {
         // The old dictionary stays in use until the new one is checked.
         const QString part = pfd + QStringLiteral(".part");
-        const QByteArray got = gunzip(gz, part);
-        QFile::remove(gz);
-        if (got != pfdSha256) {
-            QFile::remove(part);
-            return got.isEmpty() ? QStringLiteral("error write ") + part
-                                 : QStringLiteral("error checksum ") + QFileInfo(pfd).fileName();
-        }
+        const QString error = unpackChecked(gz, part, pfdSha256, QFileInfo(pfd).fileName());
+        if (!error.isEmpty())
+            return error;
         // No record while the file is replaced: never a record of another file.
         QFile::remove(pfd + QStringLiteral(".sha256"));
         QFile::remove(pfd);
@@ -361,18 +375,77 @@ Download *language(const QString &code)
     });
 }
 
+// The Chinese pinyin data.
+
+Download *chinese(const QString &dir)
+{
+    QFile catalog(dataDir() + QStringLiteral("/chinese.json"));
+    if (!catalog.open(QIODevice::ReadOnly))
+        return nullptr;
+    const QJsonObject pins = QJsonDocument::fromJson(catalog.readAll()).object();
+    const QString tag = pins.value(QStringLiteral("tag")).toString();
+    if (tag.isEmpty())
+        return nullptr;
+    const QString base = pins.value(QStringLiteral("base")).toString() + QLatin1Char('/') + tag + QLatin1Char('/');
+    QList<Item> items;
+    QList<QPair<QString, QByteArray>> unpacked;   // name, SHA-256
+    qint64 unpackedSize = 0;
+    for (const QJsonValue &v : pins.value(QStringLiteral("files")).toArray()) {
+        const QJsonObject f = v.toObject();
+        const QString name = f.value(QStringLiteral("name")).toString();
+        const QByteArray sha256 = f.value(QStringLiteral("sha256")).toString().toLatin1();
+        const QByteArray gzSha256 = f.value(QStringLiteral("gzSha256")).toString().toLatin1();
+        const qint64 gzSize = static_cast<qint64>(f.value(QStringLiteral("gzSize")).toDouble());
+        if (name.isEmpty() || name.contains(QLatin1Char('/')) || gzSize <= 0
+                || sha256.size() != 64 || gzSha256.size() != 64)
+            return nullptr;
+        items << Item{name + QStringLiteral(".gz"), QUrl(base + name + QStringLiteral(".gz")), gzSize, gzSha256};
+        unpacked << qMakePair(name, sha256);
+        unpackedSize += static_cast<qint64>(f.value(QStringLiteral("size")).toDouble());
+    }
+    if (items.isEmpty())
+        return nullptr;
+    return new Download(dir, items, unpackedSize + 5 * 1024 * 1024, [dir, unpacked, tag] {
+        // All unpacked and checked before any replaces the old data.
+        for (const auto &f : unpacked) {
+            const QString path = dir + QLatin1Char('/') + f.first;
+            const QString error = unpackChecked(path + QStringLiteral(".gz"), path + QStringLiteral(".part"), f.second,
+                                                f.first);
+            if (!error.isEmpty()) {
+                for (const auto &other : unpacked)
+                    QFile::remove(dir + QLatin1Char('/') + other.first + QStringLiteral(".part"));
+                return error;
+            }
+        }
+        QFile version(dir + QStringLiteral("/version"));
+        version.remove();   // incomplete from here until written again
+        for (const auto &f : unpacked) {
+            const QString path = dir + QLatin1Char('/') + f.first;
+            QFile::remove(path);
+            if (!QFile::rename(path + QStringLiteral(".part"), path))
+                return QStringLiteral("error write ") + path;
+        }
+        if (!version.open(QIODevice::WriteOnly) || version.write(tag.toUtf8() + '\n') < 0)
+            return QStringLiteral("error write ") + version.fileName();
+        return QString();
+    });
+}
+
 } // namespace
 
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
     const QString mode = QString::fromLocal8Bit(argc > 1 ? argv[1] : "");
-    if (argc != 3 || (mode != QLatin1String("voice") && mode != QLatin1String("language"))) {
-        std::fprintf(stderr, "usage: %s voice MODEL_DIR | language CODE\n", argv[0]);
+    if (argc != 3 || (mode != QLatin1String("voice") && mode != QLatin1String("language")
+                      && mode != QLatin1String("chinese"))) {
+        std::fprintf(stderr, "usage: %s voice MODEL_DIR | language CODE | chinese DATA_DIR\n", argv[0]);
         return 2;
     }
     const QString arg = QString::fromLocal8Bit(argv[2]);
-    QScopedPointer<Download> download(mode == QLatin1String("voice") ? voice(arg) : language(arg));
+    QScopedPointer<Download> download(mode == QLatin1String("voice")      ? voice(arg)
+                                      : mode == QLatin1String("language") ? language(arg)
+                                                                          : chinese(arg));
     if (!download) {
         say(QStringLiteral("error unavailable"));
         return 1;

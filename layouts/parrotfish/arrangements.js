@@ -325,6 +325,28 @@ var arrangements = {
     ] }
 }
 
+// Pinyin (Chinese): QWERTY's letters, without the sticky key and accents;
+// the CJK handler converts them (layouts_parrotfish_cjk.conf). Chinese signs
+// on the second symbol page, in place of [ ] { } « » „ ¡ ¿ (“ ” ¥ are there).
+arrangements["pinyin"] = (function() {
+    var q = withoutSticky(arrangements["qwerty"])
+    var chinese = {"o": "【", "p": "】", "h": "（", "j": "）", "z": "《", "x": "》",
+                   "k": "‘", "l": "’", "n": "——"}
+    var rows = []
+    for (var r = 0; r < q.rows.length; ++r) {
+        var keys = []
+        for (var i = 0; i < q.rows[r].keys.length; ++i) {
+            var k = q.rows[r].keys[i]
+            var key = {"c": k.c, "s": k.s, "y": k.y, "y2": chinese[k.c] || k.y2}
+            if (key.y2.length > 1)
+                key.fit = true
+            keys.push(key)
+        }
+        rows.push({"split": q.rows[r].split, "keys": keys})
+    }
+    return {"name": "拼音", "script": "Hans", "symbolCaption": "拼音", "rows": rows}
+})()
+
 // What the sticky key can type, in its long-press menu's order.
 var stickySigns = "'\"-_@#/"
 

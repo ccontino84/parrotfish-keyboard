@@ -42,9 +42,9 @@ ListItem {
                 var l = item.language
                 var job = LanguageDownloads.jobs[l.code]
                 if (job && job.state === "failed")
-                    return item.languagesPage.jobText(l.code) + ". " + qsTr("Tap to try again")
+                    return item.languagesPage.jobText(job) + ". " + qsTr("Tap to try again")
                 if (job)
-                    return item.languagesPage.jobText(l.code)
+                    return item.languagesPage.jobText(job)
                 if (item.languagesPage.armed === l.code)
                     return qsTr("Mobile data: tap again to download (%1 MB)").arg(item.languagesPage.megabytes(l.size))
                 var size = qsTr("%1 MB").arg(item.languagesPage.megabytes(l.size))

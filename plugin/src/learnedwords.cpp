@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 #include "learnedwords.h"
+#include "cjkpaths.h"
+#include "helper/learningfiles.h"
 
 #include "languages.h"
 
+#include <QDir>
+#include <QFile>
 #include <QVariantMap>
 
 #include <algorithm>
@@ -23,6 +27,21 @@ QString languageName(const QString &code)
 bool lessByName(const QString &a, const QString &b)
 {
     return QString::localeAwareCompare(a.toLower(), b.toLower()) < 0;
+}
+
+// The Chinese helper keeps its own files (no words to list): a count of the
+// sentences it remembers.
+bool chineseLearned()
+{
+    QFile count(CjkPaths::learningDir() + QLatin1Char('/') + QLatin1String(LearningFiles::Count));
+    return count.open(QIODevice::ReadOnly) && count.readAll().trimmed().toInt() > 0;
+}
+
+void clearChinese()
+{
+    QDir dir(CjkPaths::learningDir());
+    for (const char *name : LearningFiles::All)
+        dir.remove(QLatin1String(name));
 }
 
 } // namespace
@@ -91,6 +110,8 @@ QVariantList LearnedWords::languages() const
     QList<QPair<QString, QString>> found;   // (name, code)
     for (const QString &code : m_store->languagesWithData())
         found.append(qMakePair(languageName(code), code));
+    if (chineseLearned())
+        found.append(qMakePair(QStringLiteral("中文"), CjkPaths::code()));
     std::sort(found.begin(), found.end(), [](const QPair<QString, QString> &a, const QPair<QString, QString> &b) {
         return lessByName(a.first, b.first);
     });
@@ -102,6 +123,10 @@ QVariantList LearnedWords::languages() const
 
 void LearnedWords::clearLanguage(const QString &language)
 {
+    if (language == CjkPaths::code()) {
+        clearChinese();
+        return;
+    }
     m_store->clearLanguage(language);
     reload();
 }
@@ -109,6 +134,7 @@ void LearnedWords::clearLanguage(const QString &language)
 void LearnedWords::clearAll()
 {
     m_store->clearAll();
+    clearChinese();
     beginResetModel();
     m_rows.clear();
     endResetModel();

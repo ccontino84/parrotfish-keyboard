@@ -100,9 +100,9 @@ Column {
         value: {
             var revision = Languages.revision
             var codes = Languages.typingAll(languagesConfig.value, enabledLayoutsConfig.value)
-            if (codes.length === 0)
-                return qsTr("No languages")
-            return Languages.names(codes)
+            var separator = qsTr(", ", "list separator")
+            var names = ChineseData.withChinese(Languages.names(codes, separator), enabledLayoutsConfig.value, separator)
+            return names !== "" ? names : qsTr("No languages")
         }
         onClicked: pageStack.animatorPush(Qt.resolvedUrl("ParrotfishTyping.qml"))
     }
@@ -120,7 +120,7 @@ Column {
                 on.push(qsTr("language keys", "in a list"))
             if (stickyConfig.value !== false && stickyConfig.value !== "false")
                 on.push(qsTr("sticky key", "in a list"))
-            var text = on.join(", ") || qsTr("Off", "layout")
+            var text = on.join(qsTr(", ", "list separator")) || qsTr("Off", "layout")
             return text.charAt(0).toUpperCase() + text.slice(1)
         }
         onClicked: pageStack.animatorPush(Qt.resolvedUrl("ParrotfishLayout.qml"))
@@ -130,7 +130,8 @@ Column {
         readonly property var fills: ({ "none": qsTr("No fill"), "flat": qsTr("Flat"), "shaded": qsTr("Shaded") })
         readonly property var borders: ({ "none": qsTr("no border"), "line": qsTr("line"), "raised": qsTr("raised") })
         label: qsTr("Appearance")
-        value: (fills[fillConfig.value] || fills["none"]) + ", " + (borders[borderConfig.value] || borders["none"])
+        value: (fills[fillConfig.value] || fills["none"]) + qsTr(", ", "list separator")
+               + (borders[borderConfig.value] || borders["none"])
         onClicked: pageStack.animatorPush(Qt.resolvedUrl("ParrotfishAppearance.qml"))
     }
 

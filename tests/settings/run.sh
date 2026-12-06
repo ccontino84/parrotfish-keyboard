@@ -31,6 +31,7 @@ for f in "$HERE"/stubs/Sailfish/Silica/*.qml; do
 done
 cp -r "$HERE/stubs/." "$TMP/imports/"
 cp "$SRC/plugin/qmldir" "$BUILD/plugin/libparrotfishkeyboard.so" "$TMP/imports/Parrotfish/Keyboard/"
+cp "$SRC"/plugin/qml/*.qml "$TMP/imports/Parrotfish/Keyboard/"
 cp "$SRC"/plugin/emoji/*.js "$TMP/imports/Parrotfish/Keyboard/"
 # The build's dictionaries but fr, uk and el (to download), and a
 # downloaded de that is not this release's (an update).
@@ -41,13 +42,21 @@ done
 echo "not this release's" > "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/de.pfd"
 sha256sum "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/de.pfd" | cut -c1-64 \
     > "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/de.pfd.sha256"
+# Chinese input installed: its download's pins, a helper that runs; the
+# download's folder, for a test to write an old download's version file.
+cp "$SRC/data/chinese.json" "$TMP/data/"
+mkdir -p "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/zh-Hans"
+export PARROTFISH_CJK_HELPER=/bin/true
+# What the Chinese helper would have learned: its count.
+mkdir -p "$TMP/home/.local/share/parrotfish-keyboard/learning-zh-Hans"
+echo 3 > "$TMP/home/.local/share/parrotfish-keyboard/learning-zh-Hans/count"
 cp -r "$SRC/settings" "$TMP/settings"
 cp "$HERE/tst_settings.qml" "$TMP/settings/"
 cd "$TMP/settings"
 export HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/home/.config" XDG_RUNTIME_DIR="$TMP/run"
 mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
 export PARROTFISH_DATA_DIR="$TMP/data" QML2_IMPORT_PATH="$TMP/imports" RUNNER TMP
-export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1
+export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1 QML_XHR_ALLOW_FILE_WRITE=1
 dbus-run-session -- bash -c '
     set -eo pipefail
     dconf write /apps/parrotfish-keyboard/autocorrect "'"'"'normal'"'"'"

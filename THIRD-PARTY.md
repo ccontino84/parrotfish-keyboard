@@ -54,5 +54,20 @@ the "or later" permits (`voice/licenses/LGPL-3.0.txt` and `GPL-3.0.txt`,
 beside ONNX Runtime's and Silero VAD's notices). The downloader
 `parrotfish-download` uses only Qt and the system's zlib.
 
+## Chinese input (aarch64 builds)
+
+| What | Licence | Our changes |
+|---|---|---|
+| fcitx5 5.1.23, only its utility library `libFcitx5Utils` (github.com/fcitx/fcitx5), fcitx5 contributors | LGPL-2.1-or-later | `cjk/patches/`: a build-only change (the library's RPATH); built from source as a shared library |
+| libime 1.1.17 (github.com/fcitx/libime), CSSlayer and contributors | LGPL-2.1-or-later | none; built from source as shared libraries `libIMECore`, `libIMEPinyin` |
+| kenlm (commit 4cb443e, inside libime; github.com/kpu/kenlm), Kenneth Heafield and contributors | LGPL-2.1-or-later, with BSD-3-Clause and MIT parts (their notices shipped as `kenlm-LICENSE` and `kenlm-double-conversion-LICENSE`) | none |
+| Boost 1.81 headers (iostreams), compiled into libime | BSL-1.0 | none |
+| fcitx's pinyin data: `dict-20260907` and `lm_sc.arpa-20260629` (download.fcitx-im.org, as libime uses them), fcitx contributors | LGPL-2.1-or-later | converted with libime's tools (`tools/data/build-chinese.sh`); downloaded from the settings or installed with `parrotfish-keyboard-languages-chinese` |
+
+These libraries are installed in a folder of their own and used only by
+Parrotfish. Their exact sources are pinned in `cjk/fetch-deps.sh` and
+attached, with `cjk/patches/`, to each release; the pinyin data's sources
+are attached to each `chinese-N` release.
+
 The licence texts are in `LICENSES/`. Where each source was taken from
 (commits, dates): DEVELOPMENT.md, "Dictionary data".

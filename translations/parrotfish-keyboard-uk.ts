@@ -4,6 +4,68 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="uk">
 <context>
+    <name>ChineseDataItem</name>
+    <message>
+        <source>The keyboard needs one language</source>
+        <translation>Клавіатурі потрібна одна мова</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Пакет</translation>
+    </message>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Встановлена з мовним пакетом</translation>
+    </message>
+    <message>
+        <source>Deleted %1</source>
+        <translation>%1: видалено</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Завантажена</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Для клавіатури 拼音</translation>
+    </message>
+    <message>
+        <source>Back to the package's copy</source>
+        <translation>Повернутися до копії з пакета</translation>
+    </message>
+</context>
+<context>
+    <name>ChineseGetItem</name>
+    <message>
+        <source>Deleted %1</source>
+        <translation>%1: видалено</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Торкніться, щоб повторити</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Мобільні дані: торкніться ще раз, щоб завантажити (%1 МБ)</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Для клавіатури 拼音</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 МБ</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -96,6 +158,17 @@
     <message>
         <source>A dot on keys with more characters</source>
         <translation>Крапка на клавішах із додатковими символами</translation>
+    </message>
+</context>
+<context>
+    <name>ParrotfishCjkHandler</name>
+    <message>
+        <source>Add Chinese in Settings</source>
+        <translation>Додайте китайську в Налаштуваннях</translation>
+    </message>
+    <message>
+        <source>Chinese input failed: letters as typed</source>
+        <translation>Китайське введення не вдалося: літери як набрано</translation>
     </message>
 </context>
 <context>
@@ -390,6 +463,11 @@
 <context>
     <name>ParrotfishSettings</name>
     <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
+    <message>
         <source>Version %1</source>
         <translation>Версія %1</translation>
     </message>
@@ -491,6 +569,11 @@
 </context>
 <context>
     <name>ParrotfishTyping</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
     <message>
         <source>Typing</source>
         <translation>Введення</translation>

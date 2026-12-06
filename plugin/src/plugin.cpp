@@ -6,9 +6,11 @@
 #include "languagedownloads.h"
 #include "languages.h"
 #include "learnedwords.h"
+#include "compositionengine.h"
 #include "predictionengine.h"
 #include "voiceinput.h"
 #include "voicemodel.h"
+#include "chinesedata.h"
 #include "voicewave.h"
 
 #include <QCoreApplication>
@@ -28,6 +30,7 @@ public:
     {
         Q_ASSERT(QLatin1String(uri) == QLatin1String("Parrotfish.Keyboard"));
         qmlRegisterType<PredictionEngine>(uri, 1, 0, "PredictionEngine");
+        qmlRegisterType<CompositionEngine>(uri, 1, 0, "CompositionEngine");
         qmlRegisterType<LearnedWords>(uri, 1, 0, "LearnedWords");
         qmlRegisterType<KeyboardInfo>(uri, 1, 0, "KeyboardInfo");
         qmlRegisterType<VoiceWave>(uri, 1, 0, "VoiceWave");
@@ -43,6 +46,9 @@ public:
         qmlRegisterSingletonType<LanguageDownloads>(uri, 1, 0, "LanguageDownloads",
                                                      [](QQmlEngine *, QJSEngine *) -> QObject * {
             return new LanguageDownloads;
+        });
+        qmlRegisterSingletonType<ChineseData>(uri, 1, 0, "ChineseData", [](QQmlEngine *, QJSEngine *) -> QObject * {
+            return new ChineseData;
         });
         qmlRegisterSingletonType<VoiceModel>(uri, 1, 0, "VoiceModel", [](QQmlEngine *, QJSEngine *) -> QObject * {
             return new VoiceModel;

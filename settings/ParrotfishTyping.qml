@@ -75,9 +75,9 @@ Page {
                 value: {
                     var revision = Languages.revision
                     var codes = Languages.typingAll(languagesConfig.value, enabledLayoutsConfig.value)
-                    if (codes.length === 0)
-                        return qsTr("None", "typing languages")
-                    return Languages.names(codes)
+                    var separator = qsTr(", ", "list separator")
+                    var names = ChineseData.withChinese(Languages.names(codes, separator), enabledLayoutsConfig.value, separator)
+                    return names !== "" ? names : qsTr("None", "typing languages")
                 }
                 onClicked: pageStack.animatorPush(Qt.resolvedUrl("ParrotfishLanguages.qml"))
             }

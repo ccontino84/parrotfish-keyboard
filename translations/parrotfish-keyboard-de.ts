@@ -4,6 +4,68 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="de">
 <context>
+    <name>ChineseDataItem</name>
+    <message>
+        <source>The keyboard needs one language</source>
+        <translation>Die Tastatur braucht eine Sprache</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Paket</translation>
+    </message>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Mit einem Sprachpaket installiert</translation>
+    </message>
+    <message>
+        <source>Deleted %1</source>
+        <translation>%1 gelöscht</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Heruntergeladen</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Für die 拼音-Tastatur</translation>
+    </message>
+    <message>
+        <source>Back to the package's copy</source>
+        <translation>Zurück zur Kopie aus dem Paket</translation>
+    </message>
+</context>
+<context>
+    <name>ChineseGetItem</name>
+    <message>
+        <source>Deleted %1</source>
+        <translation>%1 gelöscht</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Tippen, um es erneut zu versuchen</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Mobile Daten: zum Herunterladen erneut tippen (%1 MB)</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Für die 拼音-Tastatur</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -96,6 +158,17 @@
     <message>
         <source>A dot on keys with more characters</source>
         <translation>Ein Punkt auf Tasten mit weiteren Zeichen</translation>
+    </message>
+</context>
+<context>
+    <name>ParrotfishCjkHandler</name>
+    <message>
+        <source>Add Chinese in Settings</source>
+        <translation>Chinesisch in den Einstellungen hinzufügen</translation>
+    </message>
+    <message>
+        <source>Chinese input failed: letters as typed</source>
+        <translation>Chinesische Eingabe fehlgeschlagen: Buchstaben wie getippt</translation>
     </message>
 </context>
 <context>
@@ -390,6 +463,11 @@
 <context>
     <name>ParrotfishSettings</name>
     <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
+    <message>
         <source>Version %1</source>
         <translation>Version %1</translation>
     </message>
@@ -491,6 +569,11 @@
 </context>
 <context>
     <name>ParrotfishTyping</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
     <message>
         <source>Typing</source>
         <translation>Eingabe</translation>

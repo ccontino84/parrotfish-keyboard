@@ -20,16 +20,16 @@
 #endif
 
 #if defined(__aarch64__)
-#define VOICE_AUDIT_ARCH AUDIT_ARCH_AARCH64
+#define HELPER_AUDIT_ARCH AUDIT_ARCH_AARCH64
 #elif defined(__x86_64__)
-#define VOICE_AUDIT_ARCH AUDIT_ARCH_X86_64   // the PC test
+#define HELPER_AUDIT_ARCH AUDIT_ARCH_X86_64   // the PC test
 #endif
 
-namespace voice {
+namespace helper {
 
 bool denyNetwork(std::string &error)
 {
-#ifndef VOICE_AUDIT_ARCH
+#ifndef HELPER_AUDIT_ARCH
     error = "unsupported architecture";
     return false;
 #else
@@ -37,7 +37,7 @@ bool denyNetwork(std::string &error)
     // little-endian architectures.
     sock_filter filter[] = {
         /* 0 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(seccomp_data, arch)),
-        /* 1 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, VOICE_AUDIT_ARCH, 1, 0),
+        /* 1 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, HELPER_AUDIT_ARCH, 1, 0),
         /* 2 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM),
         /* 3 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(seccomp_data, nr)),
         /* 4 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_io_uring_setup, 4, 0),
@@ -62,4 +62,4 @@ bool denyNetwork(std::string &error)
 #endif
 }
 
-} // namespace voice
+} // namespace helper

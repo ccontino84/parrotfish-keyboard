@@ -50,7 +50,7 @@ SPDX-License-Identifier = "LGPL-2.1-or-later"
 
 # No comments in these files (qmldir: Qt 5.6 on the phone; issue forms: GitHub; JSON).
 [[annotations]]
-path = ["plugin/qmldir", ".github/ISSUE_TEMPLATE/*.yml", "data/dictionaries.json"]
+path = ["plugin/qmldir", ".github/ISSUE_TEMPLATE/*.yml", "data/dictionaries.json", "data/chinese.json"]
 SPDX-FileCopyrightText = "2026 ccontino84"
 SPDX-License-Identifier = "LGPL-2.1-or-later"
 
@@ -69,3 +69,14 @@ SPDX-License-Identifier = "MIT"
 path = ["voice/licenses/LGPL-3.0.txt", "voice/licenses/GPL-3.0.txt"]
 SPDX-FileCopyrightText = "2007 Free Software Foundation, Inc."
 SPDX-License-Identifier = "LicenseRef-FSF-verbatim"
+
+# The licence of the Boost headers compiled into libime (THIRD-PARTY.md), not of any source file.
+[[annotations]]
+path = "cjk/licenses/boost-LICENSE_1_0.txt"
+SPDX-FileCopyrightText = "Boost contributors"
+SPDX-License-Identifier = "BSL-1.0"
+
+[[annotations]]
+path = "cjk/patches/*.patch"
+SPDX-FileCopyrightText = "fcitx5 contributors; 2026 ccontino84"
+SPDX-License-Identifier = "LGPL-2.1-or-later"

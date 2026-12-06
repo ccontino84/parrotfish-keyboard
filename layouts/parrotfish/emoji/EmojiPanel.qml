@@ -70,36 +70,38 @@ Item {
     readonly property real cellWidth: _grid.width / _grid.columns
     readonly property real cellHeight: _grid.height / _grid.rows
 
-    // Each group's first column and its number of columns.
-    readonly property var groupStart: {
-        var out = []
+    // In one binding: separate ones reading each other loop in Qt 5.6. Each
+    // group's first column and x (the end's too); the recent emoji fill the first screen.
+    readonly property var _columns: {
+        var rows = _grid.rows
+        var cell = _grid.width / _grid.columns
+        var gap = Math.round(cell / 2)
+        var offset = recent.length > 0 ? Math.max(0, _grid.columns - Math.ceil(recent.length / rows)) : 0
+        var start = []
         var col = 0
         for (var g = 0; g < groups.length; ++g) {
-            out.push(col)
-            // The recent emoji fill the first screen (_recentOffset).
-            col += Math.ceil(groups[g].emojis.length / rows) + (g === 0 ? _recentOffset : 0)
+            start.push(col)
+            col += Math.ceil(groups[g].emojis.length / rows) + (g === 0 ? offset : 0)
         }
-        out.push(col)   // the end
-        return out
-    }
-    readonly property int _recentOffset: recent.length > 0
-                                         ? Math.max(0, columns - Math.ceil(recent.length / rows)) : 0
-    readonly property int totalColumns: groupStart[groups.length]
-
-    // The space between groups, and each group's x (the end's too).
-    readonly property real groupGap: Math.round(cellWidth / 2)
-    function separated(g) {
-        return g > 0 && g < groups.length && groupStart[g] > 0 && groupStart[g] < groupStart[g + 1]
-    }
-    readonly property var groupX: {
-        var out = []
+        start.push(col)
+        var x = []
+        var separated = []
         var gaps = 0
-        for (var g = 0; g <= groups.length; ++g) {
-            if (separated(g))
+        for (g = 0; g <= groups.length; ++g) {
+            separated.push(g > 0 && g < groups.length && start[g] > 0 && start[g] < start[g + 1])
+            if (separated[g])
                 gaps++
-            out.push(groupStart[g] * cellWidth + gaps * groupGap)
+            x.push(start[g] * cell + gaps * gap)
         }
-        return out
+        return { "start": start, "x": x, "separated": separated, "recentOffset": offset, "gap": gap }
+    }
+    readonly property var groupStart: _columns.start
+    readonly property int _recentOffset: _columns.recentOffset
+    readonly property int totalColumns: groupStart[groups.length]
+    readonly property real groupGap: _columns.gap
+    readonly property var groupX: _columns.x
+    function separated(g) {
+        return _columns.separated[g] === true
     }
     function columnX(col) {
         var g = groupAt(col)

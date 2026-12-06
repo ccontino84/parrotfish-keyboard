@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //
 // Languages: the dictionaries from packages and downloads, which file is
-// tried first, updates, the default language.
+// tried first, updates, the default language; the pinyin data's folder.
 
+#include "cjkpaths.h"
 #include "languages.h"
 
 #include <QCryptographicHash>
@@ -162,6 +163,30 @@ int main()
           "typing: installed ones", l.typing(QStringLiteral("fi en")).join(QLatin1Char(' ')));
     check(l.dictionaryFiles(QStringLiteral("en")) == QStringList{data + QStringLiteral("/en.pfd")},
           "deleted download", l.dictionaryFiles(QStringLiteral("en")).join(QLatin1Char(' ')));
+
+    // The pinyin data: this release's (the pins' tag) first, the download
+    // before the package's; a package of unknown version counts as this
+    // release's.
+    write(data + QStringLiteral("/chinese.json"), "{\"tag\": \"chinese-2\", \"files\": []}");
+    const QString chinese = downloads + QStringLiteral("/zh-Hans");
+    const QString packaged = data + QStringLiteral("/zh-Hans");
+    check(CjkPaths::dataDir() == chinese && !CjkPaths::packaged(), "Chinese: neither, the download folder",
+          CjkPaths::dataDir());
+    QDir().mkpath(packaged);
+    write(packaged + QStringLiteral("/zh_CN.lm"), "lm");
+    check(CjkPaths::dataDir() == packaged && CjkPaths::packageCurrent(), "Chinese: the package", CjkPaths::dataDir());
+    QDir().mkpath(chinese);
+    write(chinese + QStringLiteral("/zh_CN.lm"), "lm");
+    check(CjkPaths::dataDir() == packaged, "Chinese: an incomplete download isn't used", CjkPaths::dataDir());
+    write(chinese + QStringLiteral("/version"), "chinese-1\n");
+    check(CjkPaths::dataDir() == packaged && !CjkPaths::downloadCurrent(), "Chinese: an old download after the package",
+          CjkPaths::dataDir());
+    write(packaged + QStringLiteral("/version"), "chinese-1\n");
+    check(CjkPaths::dataDir() == chinese && !CjkPaths::packageCurrent(), "Chinese: both old, the download",
+          CjkPaths::dataDir());
+    write(chinese + QStringLiteral("/version"), "chinese-2\n");
+    check(CjkPaths::dataDir() == chinese && CjkPaths::downloadCurrent(), "Chinese: this release's download",
+          CjkPaths::dataDir());
 
     std::printf(failures ? "%d failures\n" : "all passed\n", failures);
     return failures ? 1 : 0;

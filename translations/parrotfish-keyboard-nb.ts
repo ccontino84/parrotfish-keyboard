@@ -4,6 +4,68 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="nb">
 <context>
+    <name>ChineseDataItem</name>
+    <message>
+        <source>The keyboard needs one language</source>
+        <translation>Tastaturet trenger ett språk</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Pakke</translation>
+    </message>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Installert med en språkpakke</translation>
+    </message>
+    <message>
+        <source>Deleted %1</source>
+        <translation>%1 slettet</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Slett</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Lastet ned</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>For 拼音-tastaturet</translation>
+    </message>
+    <message>
+        <source>Back to the package's copy</source>
+        <translation>Tilbake til pakkens kopi</translation>
+    </message>
+</context>
+<context>
+    <name>ChineseGetItem</name>
+    <message>
+        <source>Deleted %1</source>
+        <translation>%1 slettet</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Slett</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Trykk for å prøve igjen</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Mobildata: trykk igjen for å laste ned (%1 MB)</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>For 拼音-tastaturet</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -96,6 +158,17 @@
     <message>
         <source>A dot on keys with more characters</source>
         <translation>En prikk på taster med flere tegn</translation>
+    </message>
+</context>
+<context>
+    <name>ParrotfishCjkHandler</name>
+    <message>
+        <source>Add Chinese in Settings</source>
+        <translation>Legg til kinesisk i Innstillinger</translation>
+    </message>
+    <message>
+        <source>Chinese input failed: letters as typed</source>
+        <translation>Kinesisk inndata mislyktes: bokstavene som skrevet</translation>
     </message>
 </context>
 <context>
@@ -390,6 +463,11 @@
 <context>
     <name>ParrotfishSettings</name>
     <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
+    <message>
         <source>Version %1</source>
         <translation>Versjon %1</translation>
     </message>
@@ -491,6 +569,11 @@
 </context>
 <context>
     <name>ParrotfishTyping</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
     <message>
         <source>Typing</source>
         <translation>Skriving</translation>

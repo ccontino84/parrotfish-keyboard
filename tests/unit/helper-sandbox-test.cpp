@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 ccontino84
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //
-// voice::denyNetwork(): no internet sockets afterwards, in any thread;
+// helper::denyNetwork(): no internet sockets afterwards, in any thread;
 // AF_UNIX (PulseAudio) still works.
 
 #include "sandbox.h"
@@ -39,7 +39,7 @@ int main()
 {
     check(opens(AF_INET, SOCK_STREAM), "AF_INET before");
     std::string error;
-    check(voice::denyNetwork(error), error.c_str());
+    check(helper::denyNetwork(error), error.c_str());
     check(!opens(AF_INET, SOCK_STREAM) && errno == EACCES, "AF_INET refused");
     check(!opens(AF_INET6, SOCK_DGRAM), "AF_INET6 refused");
     check(!opens(AF_NETLINK, SOCK_RAW), "AF_NETLINK refused");

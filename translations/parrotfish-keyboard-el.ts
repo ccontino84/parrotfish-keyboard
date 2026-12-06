@@ -4,6 +4,68 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="el">
 <context>
+    <name>ChineseDataItem</name>
+    <message>
+        <source>The keyboard needs one language</source>
+        <translation>Το πληκτρολόγιο χρειάζεται μία γλώσσα</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Πακέτο</translation>
+    </message>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Εγκαταστάθηκε με πακέτο γλωσσών</translation>
+    </message>
+    <message>
+        <source>Deleted %1</source>
+        <translation>Διαγράφηκε: %1</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Διαγραφή</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Ληφθείσα</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Για το πληκτρολόγιο 拼音</translation>
+    </message>
+    <message>
+        <source>Back to the package's copy</source>
+        <translation>Επιστροφή στο αντίγραφο του πακέτου</translation>
+    </message>
+</context>
+<context>
+    <name>ChineseGetItem</name>
+    <message>
+        <source>Deleted %1</source>
+        <translation>Διαγράφηκε: %1</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Διαγραφή</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Πατήστε για να δοκιμάσετε ξανά</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Δεδομένα κινητής: πατήστε ξανά για λήψη (%1 MB)</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Για το πληκτρολόγιο 拼音</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -96,6 +158,17 @@
     <message>
         <source>A dot on keys with more characters</source>
         <translation>Μια τελεία στα πλήκτρα με περισσότερους χαρακτήρες</translation>
+    </message>
+</context>
+<context>
+    <name>ParrotfishCjkHandler</name>
+    <message>
+        <source>Add Chinese in Settings</source>
+        <translation>Προσθέστε κινέζικα στις Ρυθμίσεις</translation>
+    </message>
+    <message>
+        <source>Chinese input failed: letters as typed</source>
+        <translation>Η εισαγωγή κινεζικών απέτυχε: τα γράμματα όπως πληκτρολογήθηκαν</translation>
     </message>
 </context>
 <context>
@@ -390,6 +463,11 @@
 <context>
     <name>ParrotfishSettings</name>
     <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
+    <message>
         <source>Version %1</source>
         <translation>Έκδοση %1</translation>
     </message>
@@ -491,6 +569,11 @@
 </context>
 <context>
     <name>ParrotfishTyping</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
+    </message>
     <message>
         <source>Typing</source>
         <translation>Πληκτρολόγηση</translation>

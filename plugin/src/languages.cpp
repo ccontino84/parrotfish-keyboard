@@ -13,12 +13,6 @@
 
 namespace {
 
-QString dataDir()
-{
-    return qEnvironmentVariableIsSet("PARROTFISH_DATA_DIR") ? QString::fromLocal8Bit(qgetenv("PARROTFISH_DATA_DIR"))
-                                                             : QStringLiteral(PARROTFISH_DATA_DIR);
-}
-
 // The hash in `path`.sha256 if `path` exists, else "" (none: `exists` false).
 QString record(const QString &path, bool *exists)
 {
@@ -71,6 +65,12 @@ Languages &Languages::instance()
 {
     static Languages languages;
     return languages;
+}
+
+QString Languages::dataDir()
+{
+    return qEnvironmentVariableIsSet("PARROTFISH_DATA_DIR") ? QString::fromLocal8Bit(qgetenv("PARROTFISH_DATA_DIR"))
+                                                             : QStringLiteral(PARROTFISH_DATA_DIR);
 }
 
 QString Languages::downloadDir()
@@ -162,7 +162,8 @@ QStringList Languages::scriptsOn(const QVariant &layouts) const
         {QStringLiteral("parrotfish_qwertz.qml"), QStringLiteral("Latn")},
         {QStringLiteral("parrotfish_azerty.qml"), QStringLiteral("Latn")},
         {QStringLiteral("parrotfish_jcuken.qml"), QStringLiteral("Cyrl")},
-        {QStringLiteral("parrotfish_greek.qml"), QStringLiteral("Grek")}};
+        {QStringLiteral("parrotfish_greek.qml"), QStringLiteral("Grek")},
+        {QStringLiteral("parrotfish_pinyin.qml"), QStringLiteral("Hans")}};   // Chinese: not a Languages script
     QStringList scripts;
     for (const QString &layout : layouts.toStringList()) {
         const QString script = scriptOf.value(layout);
@@ -295,13 +296,13 @@ QString Languages::script(const QString &code) const
     return l ? l->script : QStringLiteral("Latn");
 }
 
-QString Languages::names(const QStringList &codes) const
+QString Languages::names(const QStringList &codes, const QString &separator) const
 {
     QStringList out;
     for (const Language &l : m_languages)
         if (codes.contains(l.code))
             out << l.name;
-    return out.join(QStringLiteral(", "));
+    return out.join(separator);
 }
 
 QString Languages::toggled(const QStringList &codes, const QString &code) const

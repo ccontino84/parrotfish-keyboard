@@ -16,9 +16,11 @@ release=${2:-5.1.0.11}
 image=coderus/sailfishos-platform-sdk-$arch:$release
 
 cd "$(dirname "$0")/.."
-# The voice package's prebuilt libraries (aarch64 only)
+# Voice's prebuilt libraries and Chinese input's sources (aarch64 only)
 if [ "$arch" = aarch64 ]; then
     voice/fetch-deps.sh
+    cjk/fetch-deps.sh
+    python3 -I tools/data/chinese-release.py fetch data/chinese.json cjk/data   # the offline package
 fi
 mkdir -p out
 chmod 777 out

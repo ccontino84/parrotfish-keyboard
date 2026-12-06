@@ -14,13 +14,15 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 | `engine/TUNING.md` | why the engine's settings have their values |
 | `docs/prior-art.md` | the published method behind each engine feature |
 | `docs/adding-a-language.md` | a contributor's guide to adding a typing language |
-| `plugin/` | QML module `Parrotfish.Keyboard` (Qt 5.6): the engine as the list model Jolla's `PreeditHandler` expects; the colour emoji images (`image://parrotfish-emoji`); in `emoji/`, the emoji code in plain JavaScript, `EmojiUtil` (code points, recent emoji, variant picks) and `Emoticons` (`:-)` → 🙂) |
-| `handler/` | `ParrotfishHandler.qml` and its `.conf` (registered only for our layout's code, PARROTFISH; Jolla's layouts keep XT9 or Hunspell) |
+| `plugin/` | QML module `Parrotfish.Keyboard` (Qt 5.6): the engine as the list model Jolla's `PreeditHandler` expects; the colour emoji images (`image://parrotfish-emoji`); in `emoji/`, the emoji code in plain JavaScript, `EmojiUtil` (code points, recent emoji, variant picks) and `Emoticons` (`:-)` → 🙂); in `qml/`, bar components both handlers use (`EmojiBarButton`, `BarHint`, `CandidateGrid`, `GridButton`) |
+| `handler/` | `ParrotfishHandler.qml` and its `.conf` (registered only for our layout's code, PARROTFISH; Jolla's layouts keep XT9 or Hunspell); `ParrotfishCjkHandler.qml` for the pinyin layout, on `CompositionEngine` (`plugin/src/compositionengine.*`) |
 | `layouts/` | the "Auto" layouts, one file per arrangement (`parrotfish.qml` for QWERTY, `parrotfish_qwertz.qml`, `parrotfish_azerty.qml`, `parrotfish_jcuken.qml`, `parrotfish_greek.qml`: `parrotfish/ParrotfishKeyboard.qml` with its `arrangementKey`), using our handler through `handler=` in `layouts_parrotfish.conf` (the name sorts them to the top of Jolla's keyboard list); their letter rows are built from `parrotfish/arrangements.js` (QWERTY: Jolla's en keys plus a full-width apostrophe ending the middle row; QWERTZ: Jolla's de keys; AZERTY: Jolla's fr keys with the apostrophe in place of ç, which moves to C's long press); the numpad (`numpad` there) replaces the ?123 page's rows when `/apps/parrotfish-keyboard/numpad` is on, not in split landscape; the language last typed is remembered per layout (`last-language`, `last-language-azerty`, ...); the language keys (the typing language's `extra-keys`) placed by `placeLanguageKeys` there; optional key backgrounds in `parrotfish/`; the emoji panel in `parrotfish/emoji/` (`EmojiPanel.qml`, with the emoji list `emojidata.js` from `tools/data/emoji-list.py`; it gets its state through properties and reports through signals, so any layout can host it); other scripts (`parrotfish_jcuken.qml`, `parrotfish_greek.qml`): Jolla's ru.qml/uk.qml and el.qml rows as they are (`jcuken`, `greek` in `arrangements.js`, `script` Cyrl/Grek: `PredictionEngine.script`: the plugin loads one language of that script, the keys' (the switch key's choice), from its typing languages or, if none is chosen, every installed one), ЙЦУКЕН's rows by language (`languages`) with a globe key cycling through them when both Russian and Ukrainian are typing languages or installed (`SwitchKey.qml`, dconf `keys-jcuken`; no automatic switching), Greek's tonos dead key (`DeadLetterKey.qml`); the sticky key is for the Latin layouts only |
-| `voice/` | voice input (aarch64 builds): `helper/` (`parrotfish-voice`, recognition in its own process: microphone, Silero VAD, Parakeet through sherpa-onnx's C API, phrase by phrase; a line protocol on stdin/stdout, described in `main.cpp`; no network, through a seccomp filter), `licenses/`; `fetch-deps.sh` downloads the prebuilt aarch64 libraries into `deps/` (not in the repository) |
-| `downloader/` | `parrotfish-download`, the only program that uses the network, started by the settings: the speech model (pinned revision) and the dictionaries (as `languages.json` lists them); SHA-256 checked, resumable; a line protocol on stdout, described in `main.cpp`; test `downloader` (a local HTTP server); test `no-network` checks that the plugin and the keyboard's QML don't use the network |
+| `voice/` | voice input (aarch64 builds): `helper/` (`parrotfish-voice`, recognition in its own process: microphone, Silero VAD, Parakeet through sherpa-onnx's C API, phrase by phrase; a line protocol on stdin/stdout, described in `main.cpp`; no network, through `helper-common`'s seccomp filter), `licenses/`; `fetch-deps.sh` downloads the prebuilt aarch64 libraries into `deps/` (not in the repository) |
+| `cjk/` | Chinese input (aarch64 builds): `helper/` (`parrotfish-cjk`, pinyin conversion with libime in its own process; its requests are described in `main.cpp`; tested by `tests/cjk/test-helper.py` when `PARROTFISH_CJK_TEST_DATA` names the data; `fakesession.cpp` is a stand-in with a few words for the emulator, which has no libime: `PARROTFISH_CJK_UI`, the spec's `cjkui` on non-Chum i486 builds); `fetch-deps.sh` downloads the pinned sources of fcitx5 (only its utility library is built) and libime (with kenlm) into `deps/` (not in the repository), `patches/` are applied to them, `build-deps.sh` builds them into a prefix for `-DPARROTFISH_CJK=ON -DPARROTFISH_CJK_PREFIX=…`; the libraries are installed in a private folder. On the PC, build them into `build/cjk-deps` (the RPM's build uses `build-cjk` in the source tree); `tools/data/build-chinese.sh build/cjk-deps OUT` builds the pinyin data with libime's tools |
+| `helper-common/` | what the helper processes share: the line protocol (`protocol.h`: tab-separated escaped fields, session and sequence numbers, the request loop with idle exit) and the seccomp network block (`sandbox.cpp`); `plugin/src/helperprocess.*` is the keyboard's side (start on demand, replies of the current session only, restart after a crash or a hang) |
+| `downloader/` | `parrotfish-download`, the only program that uses the network, started by the settings: the speech model (pinned revision), the dictionaries (as `languages.json` lists them) and the pinyin data (`data/chinese.json`); SHA-256 checked, resumable; a line protocol on stdout, described in `main.cpp`; test `downloader` (a local HTTP server); test `no-network` checks that the plugin and the keyboard's QML don't use the network |
 | `plugin/src/voice*` | voice on the keyboard's side: `VoiceInput` (the helper process, QML singleton `Voice`), `VoiceText` (the text, its edits and undo; unit test `voicetext`), `VoiceModel` (the download through `DownloadJob`, singleton `VoiceModel`); the panel and the space key's menu in `layouts/parrotfish/voice/` |
-| `settings/` | our section in Settings → Text input: `settings=` in both `.conf` files points to it, as XT9's does; the typing languages have their own page (`ParrotfishLanguages.qml`: the list and each dictionary's state from the plugin's `Languages`, the downloads through `LanguageDownloads`) |
+| `settings/` | our section in Settings → Text input: `settings=` in both `.conf` files points to it, as XT9's does; the typing languages have their own page (`ParrotfishLanguages.qml`: the list and each dictionary's state from the plugin's `Languages`, the downloads through `LanguageDownloads`; the pinyin data's row is `ChineseDataItem.qml`, through the plugin's `ChineseData`) |
 | `cli/` | `parrotfish`, a command that shows what the keyboard is learning (reads `learning.db`) |
 | `translations/` | the settings' and the voice panel's translations, `parrotfish-keyboard-<lang>.ts` (qsTr; the context is the QML file's name, a second argument tells gendered words apart: `qsTr("Off", "learning")`); new texts: `lupdate -no-obsolete -locations none settings handler layouts -ts translations/*.ts`, then translate them (Qt Linguist or by hand) and put back the SPDX header lupdate drops. Built with the SDK's Qt 5 `lrelease` (none on the PC: skipped), installed in `/usr/share/translations`, loaded by the plugin |
 | `rpm/` | RPM spec (also used by SailfishOS:Chum, below) |
@@ -54,6 +56,16 @@ header, briefly. Examples are in English.
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 ninja -C build            # engine, dictionaries (build/data/*.pfd), tests
 (cd build && ctest --output-on-failure)
+```
+
+With Chinese input (libime built from source, the data built with its
+tools; needs Boost, extra-cmake-modules and zstd):
+
+```sh
+cjk/fetch-deps.sh && cjk/build-deps.sh build/cjk-deps
+tools/data/build-chinese.sh build/cjk-deps build/cjk-data
+cmake -S . -B build -DPARROTFISH_CJK=ON -DPARROTFISH_CJK_PREFIX=$PWD/build/cjk-deps/prefix \
+      -DPARROTFISH_CJK_TEST_DATA=$PWD/build/cjk-data
 ```
 
 The front door, `tools/pf` (Python, standard library only; `tools/pf -h`):
@@ -253,6 +265,7 @@ Sanitizers: configure a second tree with
 
 ```sh
 voice/fetch-deps.sh        # once: voice input's prebuilt libraries (aarch64)
+cjk/fetch-deps.sh          # once: Chinese input's sources (aarch64; built in the RPM)
 sfdk config target=SailfishOS-5.1.0.11-aarch64
 sfdk build                 # RPM in RPMS/
 ```
@@ -263,13 +276,16 @@ with a `~` also gets `PARROTFISH_DEVTOOLS=ON` (the spec decides): `pf-query`
 and the benchmarks in `/usr/libexec/parrotfish-keyboard/`, with their test
 sentences. Release builds leave them out.
 
-Five packages: `parrotfish-keyboard` (no dictionaries), and four noarch
-language packages named by script, `parrotfish-keyboard-languages-latin`,
+Six packages: `parrotfish-keyboard` (no dictionaries), and five noarch
+language packages, four named by script, `parrotfish-keyboard-languages-latin`,
 `parrotfish-keyboard-languages-latin-experimental` (the Latin languages
 marked experimental in `data/rules/*.language`), `-languages-cyrillic` and
 `-languages-greek` (named after the keyboard, so that
 installers taking a release's packages together, such as Harpoon, accept
-them; `parrotfish-languages-*` until 1.2, which they obsolete); the spec's file lists come from
+them; `parrotfish-languages-*` until 1.2, which they obsolete), and on
+aarch64 `-languages-chinese` (the pinyin data, `-DPARROTFISH_CJK_PACKAGE_DATA`
+from `cjk/data/`, which `tools/pf rpm` and CI fetch from the published
+release); the spec's file lists come from
 `languages.json` (`tools/split-languages.py`, which also writes each
 dictionary's record, `CODE.pfd.sha256`). On aarch64 the keyboard package
 also holds voice input: the helper, sherpa-onnx and onnxruntime (private
@@ -310,6 +326,18 @@ commit it. Unchanged dictionaries keep their release, so a keyboard
 update downloads nothing for them. The same by hand:
 `tools/data/languages-release.py prepare build/data data/dictionaries.json
 languages-N out/`, then `gh release create languages-N out/* --latest=false`.
+The licence texts go as `THIRD-PARTY.md` and one `licenses.zip`.
+
+The pinyin data is pinned the same way in `data/chinese.json` (release
+`chinese-N`, the four files' SHA-256, compressed and unpacked; test
+`chinese-pinned`). When the data changes (`tools/data/build-chinese.sh`):
+`tools/data/chinese-release.py prepare DATA_DIR data/chinese.json chinese-N
+out/` updates the pins locally; commit them, then run the Languages
+workflow with the tag `chinese-N`: it builds the data with libime's tools,
+checks it against the pins and publishes it with the licence texts; commit
+its artifact `pinned` if it differs (the compressed files' hashes).
+`chinese-release.py fetch` gets the data back into `cjk/data/` for the
+offline package.
 
 ## Continuous integration and releases
 
@@ -333,7 +361,7 @@ Making a release:
    the RPMs for aarch64 and armv7hl against the Sailfish OS 5.1.0.11 SDK
    targets with the checks' dictionaries in `prebuilt/`. Finally it creates
    the release `v<Version>` for that commit, with the two
-   `parrotfish-keyboard` RPMs and the four noarch
+   `parrotfish-keyboard` RPMs and the five noarch
    language packages attached
    (the aarch64 build's copies; every package is checked with `rpm -K`
    before it is attached). The
@@ -353,7 +381,7 @@ through `ci/build-rpm.sh`, which also runs locally with Docker:
 ci/build-rpm.sh aarch64      # or armv7hl; RPM in out/ (the image is about 3 GB)
 ```
 
-For aarch64 it runs `voice/fetch-deps.sh` first.
+For aarch64 it runs `voice/fetch-deps.sh` and `cjk/fetch-deps.sh` first.
 
 With dictionaries in `prebuilt/` (copy `build/data/*.pfd` and
 `build/data/inputs.sha256` there), the RPM's build copies them instead of
@@ -380,8 +408,9 @@ repository, pinned to a release tag (`v<Version>`) or its commit:
   builds' developer tools stay out, as the version has no `~`.
 - The dictionaries are built from `data/` during the build (no `prebuilt/`),
   so it takes longer than the RPMs from GitHub; nothing is downloaded.
-- No voice input: its prebuilt libraries can't be downloaded during the
-  build (the spec's `voice` is 0 with `_chum`).
+- No voice input and no Chinese input: their libraries or sources can't be
+  downloaded during the build (the spec's `voice` and `cjk` are 0 with
+  `_chum`).
 - One spec, three packages. Each `%description` ends with Chum's metadata,
   so the keyboard and both language packages show up in the Chum app;
   a language package installs the keyboard, which needs no language
@@ -404,6 +433,7 @@ Sources (THIRD-PARTY.md has their licences):
 | NKJP n-grams (Polish word counts and pairs, CC BY; `tools/data/nkjp-ngrams.py`) | `zil.ipipan.waw.pl/NKJPNGrams`: `1grams.gz`, `2grams.gz` | 2014-12-29, fetched 2026-12-02 |
 | Common Voice sentences | `github.com/common-voice/common-voice`, `server/data/<lang>/` | en, it, de: commit `a28a4cbf9188dafac0cb266f90bc9938f8418564` (2026-10-08); es, fr, pt, nl, sv-SE, da, nb-NO, ro, fi: commit `4c9c6a9c9b0561e029f1d65448edaf62947e12ec` (2026-10-26, fi 2026-10-28); pl, cs, sl, hr: commit `b24381ce7136f2524a1128cb605b49111f79dbea` (2026-11-09); ru, uk, el: the same commit (2026-11-22) |
 | Tatoeba sentences | `downloads.tatoeba.org/exports/per_language/<lang>/` | eng, ita, deu: 2026-10-08; spa, fra, por, nld, swe, dan, nob, ron: 2026-10-26; fin: 2026-10-28; pol, ces, slv, hrv: 2026-11-09; rus, ukr, ell: 2026-11-22 |
+| fcitx pinyin data (Chinese input; `tools/data/build-chinese.sh`) | `download.fcitx-im.org/data/`: `dict-20260907.tar.zst`, `lm_sc.arpa-20260629.tar.zst` (pinned by SHA-256 in the script) | dict 2026-09-07, lm_sc 2026-06-29 |
 | Jolla keyboard | Sailfish OS 5.2.0.17 RPMs `jolla-keyboard` (`PreeditHandler.qml`) and `jolla-keyboard-layout-western` (uk.qml, el.qml too); ru.qml from Sailfish OS 5.1.0.11 | 0.10.4 |
 
 The counts come from `tools/data/count-words.py` and `count-pairs.py`; the

@@ -32,8 +32,8 @@ public:
     // Forgets `word` in `language` (empty: in every language): its count,
     // pairs and undos.
     Q_INVOKABLE void forget(const QString &word, const QString &language = QString());
-    // The languages something is learned in, also without listed words:
-    // [{code, name}], sorted by name.
+    // The languages something is learned in, also without listed words
+    // (Chinese: its helper's own files): [{code, name}], sorted by name.
     Q_INVOKABLE QVariantList languages() const;
     // Forgets everything learned in one language.
     Q_INVOKABLE void clearLanguage(const QString &language);

@@ -2,3 +2,7 @@ module Parrotfish.Keyboard
 plugin parrotfishkeyboard
 EmojiUtil 1.0 emojiutil.js
 Emoticons 1.0 emoticons.js
+EmojiBarButton 1.0 EmojiBarButton.qml
+BarHint 1.0 BarHint.qml
+CandidateGrid 1.0 CandidateGrid.qml
+GridButton 1.0 GridButton.qml

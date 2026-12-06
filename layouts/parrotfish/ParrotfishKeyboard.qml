@@ -34,7 +34,8 @@ KeyboardLayout {
     readonly property bool stickyOn: stickyOnConfig.value !== false && stickyOnConfig.value !== "false"
     // The keys: set by each entry's file.
     property string arrangementKey: "qwerty"
-    // Its script (Latn, Cyrl, Grek): the typing languages of this layout.
+    // Its script (Latn, Cyrl, Grek; Hans: Chinese, converted by the CJK
+    // handler): the typing languages of this layout.
     readonly property string script: Arrangements.scriptOf(arrangementKey)
     // The typing language whose own rows are shown (uk.qml's on ЙЦУКЕН), or "".
     readonly property string _variant: script !== "Latn" ? Arrangements.variantOf(arrangementKey, groupLanguage) : ""
@@ -161,7 +162,9 @@ KeyboardLayout {
     // Voice input's panel (voice/VoicePanel.qml) instead of the rows.
     property bool voiceView: false
     // The voice package and its model are installed, and voice isn't off.
+    // Not on the Chinese layout: the speech model has no Chinese.
     readonly property bool voiceEnabled: Voice.available && voiceConfig.value !== false && voiceConfig.value !== "false"
+                                         && script !== "Hans"
     ConfigurationValue {
         id: voiceConfig
         key: "/apps/parrotfish-keyboard/voice"
@@ -170,6 +173,7 @@ KeyboardLayout {
     // Jolla's keyboard has no switch for automatic capitals: off, its
     // autocaps is set back to false while this layout is in use.
     readonly property bool automaticCapitals: autocapsConfig.value !== false && autocapsConfig.value !== "false"
+                                              && script !== "Hans"
     readonly property bool layoutInUse: typeof keyboard !== "undefined" && keyboard.layout === parrotfishLayout
     onAutomaticCapitalsChanged: _updateAutocaps()
     onLayoutInUseChanged: _updateAutocaps()

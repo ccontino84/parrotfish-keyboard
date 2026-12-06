@@ -19,3 +19,7 @@ __pycache__/
 
 # Voice package: prebuilt sherpa-onnx and the models, never committed
 /voice/deps/
+
+# Chinese input: the engine's sources and the pinyin data, never committed
+/cjk/deps/
+/cjk/data/

@@ -47,7 +47,8 @@ Item {
     }
     Component.onDestruction: if (_took) _allowJollaMenu(true)
 
-    // Jolla's menu was closed by us (another Parrotfish layout keeps it closed).
+    // Jolla's menu was closed by us (another layout with this menu keeps it
+    // closed).
     property bool _took: false
     function _allowJollaMenu(force) {
         if (typeof keyboard === "undefined" || !keyboard || keyboard.layoutChangeAllowed === undefined)
@@ -55,7 +56,7 @@ Item {
         if (enabledHere && !force) {
             keyboard.layoutChangeAllowed = false
             _took = true
-        } else if (_took && (force || !(keyboard.layout && keyboard.layout.arrangementName !== undefined))) {
+        } else if (_took && (force || !(keyboard.layout && keyboard.layout.voiceEnabled === true))) {
             keyboard.layoutChangeAllowed = Qt.binding(function() { return keyboard.mode === "common" })
             _took = false
         }

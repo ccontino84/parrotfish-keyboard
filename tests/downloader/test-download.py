@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 ccontino84
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""parrotfish-download language CODE against a local HTTP server: the
-download, its checks, resuming, and that a failed download leaves the
-installed dictionary as it was.
+"""parrotfish-download language CODE and chinese DIR against a local HTTP
+server: the download, its checks, resuming, and that a failed download
+leaves the installed data as it was.
 
 usage: test-download.py PARROTFISH_DOWNLOAD
 """
@@ -154,6 +154,50 @@ code, out = run("sh")
 check(code == 1 and out[-1] == "error network incomplete sh.pfd.gz", "too short", " | ".join(out))
 code, out = run("qq")
 check(code == 1 and out == ["error unavailable"], "not in languages.json", " | ".join(out))
+
+# The Chinese data: several files, all checked before any replaces the
+# old ones; DIR/version last.
+cdir = os.path.join(dicts, "zh-Hans")
+
+
+def publish_chinese(tag, files, bad=None):
+    pins = []
+    for name, content in files.items():
+        gz = gzip.compress(content, mtime=0)
+        Server.files[f"/{tag}/{name}.gz"] = gz
+        pins.append({"name": name, "size": len(content), "gzSize": len(gz), "gzSha256": sha(gz),
+                     "sha256": "2" * 64 if name == bad else sha(content)})
+    json.dump({"base": base, "tag": tag, "files": pins}, open(os.path.join(data, "chinese.json"), "w"))
+
+
+def run_chinese():
+    p = subprocess.run([PROGRAM, "chinese", cdir], env=env, capture_output=True, text=True, timeout=60)
+    return p.returncode, p.stdout.strip().splitlines()
+
+
+def chinese():
+    if not os.path.exists(os.path.join(cdir, "version")):
+        return None
+    return {n: open(os.path.join(cdir, n), "rb").read() for n in sorted(os.listdir(cdir)) if n != "version"}
+
+
+one = {"a.dict": b"first a " * 4000, "b.lm": b"first b " * 9000}
+two = {"a.dict": b"second a " * 4000, "b.lm": b"second b " * 9000}
+publish_chinese("chinese-1", one)
+code, out = run_chinese()
+check(code == 0 and out[-1] == "done", "Chinese download", " | ".join(out))
+check(chinese() == one, "Chinese files", str(os.listdir(cdir)))
+check(open(os.path.join(cdir, "version")).read().strip() == "chinese-1", "version written")
+publish_chinese("chinese-2", two, bad="b.lm")
+code, out = run_chinese()
+check(code == 1 and out[-1] == "error checksum b.lm", "a wrong file", " | ".join(out))
+check(chinese() == one, "the old data kept whole", str(os.listdir(cdir)))
+publish_chinese("chinese-2", two)
+code, out = run_chinese()
+check(code == 0 and chinese() == two, "Chinese update", " | ".join(out))
+os.remove(os.path.join(data, "chinese.json"))
+code, out = run_chinese()
+check(code == 1 and out == ["error unavailable"], "no chinese.json", " | ".join(out))
 
 server.shutdown()
 print(f"{failures} failures" if failures else "all passed")

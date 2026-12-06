@@ -27,12 +27,34 @@ Source0:    %{name}-%{version}.tar.bz2
 %if %{voice}
 %global voicelicense AND LGPL-3.0-or-later AND MIT
 %endif
+# Chinese input: aarch64 only, libime and fcitx5-utils built from the
+# sources cjk/fetch-deps.sh downloads before the build; left out of Chum's
+# builds, as voice.
+%global cjk 0
+%ifarch aarch64
+%if 0%{!?_chum:1}
+%global cjk 1
+%endif
+%endif
+%if %{cjk}
+# libime's Boost headers, kenlm's MIT parts (THIRD-PARTY.md).
+%global cjklicense AND BSL-1.0%{!?voicelicense: AND MIT}
+%endif
+# The emulator (i486, never released; not Chum's i486 builds): the layout
+# with a stand-in helper that speaks the protocol (cjk/helper/fakesession.cpp).
+%global cjkui %{cjk}
+%ifarch %{ix86}
+%if 0%{!?_chum:1}
+%global cjkui 1
+%endif
+%endif
 # After voicelicense: tags are read where they stand.
-License:    LGPL-2.1-or-later AND BSD-3-Clause AND Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR%{?voicelicense: %{voicelicense}}
-# Voice's private libraries (sherpa-onnx, onnxruntime) are
-# neither provided to nor required from other packages.
-%global __provides_exclude_from ^%{_libdir}/%{name}-voice/.*$
-%global __requires_exclude ^(libsherpa-onnx-c-api|libonnxruntime)\\.so.*$
+License:    LGPL-2.1-or-later AND BSD-3-Clause AND Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR%{?voicelicense: %{voicelicense}}%{?cjklicense: %{cjklicense}}
+# The private libraries of voice (sherpa-onnx, onnxruntime) and Chinese
+# input (libime, fcitx5-utils) are neither provided to nor required from
+# other packages.
+%global __provides_exclude_from ^%{_libdir}/%{name}-(voice|cjk)/.*$
+%global __requires_exclude ^(libsherpa-onnx-c-api|libonnxruntime|libFcitx5Utils|libIMECore|libIMEPinyin)\\.so.*$
 BuildRequires:  cmake
 BuildRequires:  python3-base
 BuildRequires:  pkgconfig(Qt5Core)
@@ -51,6 +73,17 @@ BuildRequires:  pkgconfig(Qt5Network)
 BuildRequires:  pkgconfig(zlib)
 # lrelease, for the settings' translations
 BuildRequires:  qt5-qttools-linguist
+%if %{cjk}
+# Chinese input (cjk/build-deps.sh): Boost's headers (its static
+# iostreams, which names bzip2 and zlib, only for libime's CMake check),
+# zstd, and msgmerge for fcitx5's CMake.
+BuildRequires:  extra-cmake-modules
+BuildRequires:  boost-devel
+BuildRequires:  boost-static
+BuildRequires:  bzip2-devel
+BuildRequires:  libzstd-devel
+BuildRequires:  gettext
+%endif
 Requires:   jolla-keyboard
 Requires:   qt5-qtdeclarative
 # No Requires on a language package: each would wait for the other when
@@ -212,10 +245,27 @@ Links:
   Bugtracker: https://github.com/ccontino84/parrotfish-keyboard/issues
 %endif
 
+%if %{cjk}
+%package languages-chinese
+Summary:    Chinese pinyin data for Parrotfish Keyboard
+# libime's dictionary and language model (libime REUSE.toml).
+License:    LGPL-2.1-or-later
+BuildArch:  noarch
+Requires:   %{name}
+
+%description languages-chinese
+The pinyin dictionaries and language model for Parrotfish Keyboard's
+Chinese input, typed on the Auto (拼音) layout: the same data the settings
+download, without the download. Installs Parrotfish Keyboard too.
+%endif
+
 %prep
 %autosetup -n %{name}-%{version}
 
 %build
+%if %{cjk}
+JOBS=%{?_smp_build_ncpus}%{!?_smp_build_ncpus:4} BOOST_STATIC=ON cjk/build-deps.sh build-cjk
+%endif
 cmake -S . -B build-rpm \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=%{_prefix} \
@@ -223,6 +273,10 @@ cmake -S . -B build-rpm \
     -DPARROTFISH_QML_DIR=%{_libdir}/qt5/qml \
     -DPARROTFISH_DEVTOOLS=%{devtools} \
     -DPARROTFISH_VOICE=%{voice} \
+    -DPARROTFISH_CJK=%{cjk} \
+    -DPARROTFISH_CJK_UI=%{cjkui} \
+    -DPARROTFISH_CJK_PACKAGE_DATA=%{cjk} \
+    -DPARROTFISH_CJK_PREFIX=$PWD/build-cjk/prefix \
     -DPARROTFISH_VERSION=%{version}
 cmake --build build-rpm -- %{?_smp_mflags}
 
@@ -274,6 +328,16 @@ if [ $1 -eq 0 ]; then
     systemctl-user try-restart maliit-server.service || :
 fi
 
+%if %{cjk}
+%posttrans languages-chinese
+systemctl-user try-restart maliit-server.service || :
+
+%postun languages-chinese
+if [ $1 -eq 0 ]; then
+    systemctl-user try-restart maliit-server.service || :
+fi
+%endif
+
 %files -f main-excludes.files
 %license LICENSES/* THIRD-PARTY.md data/aosp/NOTICE
 %{_libdir}/qt5/qml/Parrotfish
@@ -294,6 +358,16 @@ fi
 %{_libdir}/%{name}-voice
 %{_datadir}/%{name}-voice
 %endif
+%if %{cjk}
+%license build-cjk/licenses/* cjk/licenses/*
+%{_libdir}/%{name}-cjk
+%exclude %{_datadir}/%{name}/zh-Hans
+%endif
+%if %{cjkui}
+%{_datadir}/maliit/plugins/com/jolla/handlers/ParrotfishCjkHandler.qml
+%{_datadir}/maliit/plugins/com/jolla/ParrotfishCjkHandler.qml
+%{_datadir}/maliit/plugins/com/jolla/layouts/layouts_parrotfish_cjk.conf
+%endif
 
 %files languages-latin -f latin.files
 %license LICENSES/* THIRD-PARTY.md data/aosp/NOTICE
@@ -303,6 +377,12 @@ fi
 
 %files languages-cyrillic -f cyrillic.files
 %license LICENSES/* THIRD-PARTY.md data/aosp/NOTICE
+
+%if %{cjk}
+%files languages-chinese
+%license LICENSES/LGPL-2.1-or-later.txt THIRD-PARTY.md
+%{_datadir}/%{name}/zh-Hans
+%endif
 
 %files languages-greek -f greek.files
 %license LICENSES/* THIRD-PARTY.md data/aosp/NOTICE

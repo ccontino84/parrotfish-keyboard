@@ -1,6 +1,7 @@
 module Sailfish.Silica
 singleton Theme 1.0 Theme.qml
 singleton Screen 1.0 Screen.qml
+TruncationMode 1.0 TruncationMode.qml
 SilicaControl 1.0 SilicaControl.qml
 Icon 1.0 Icon.qml
 FadeAnimation 1.0 FadeAnimation.qml

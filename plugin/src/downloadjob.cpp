@@ -50,8 +50,14 @@ void DownloadJob::start(const QStringList &arguments)
 
 void DownloadJob::cancel()
 {
-    if (!m_process)
+    if (!m_process) {
+        if (!m_state.isEmpty()) {   // a failed one: forgotten
+            m_state.clear();
+            m_error.clear();
+            emit changed();
+        }
         return;
+    }
     QProcess *process = m_process;
     m_process = nullptr;
     process->disconnect(this);

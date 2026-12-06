@@ -107,13 +107,21 @@ jobs:
           sudo apt-get install -y --no-install-recommends rpm > /dev/null
           ls -l rpms
           rpm -K --nosignature rpms/*.rpm
+      # The exact sources of the Chinese input libraries in the aarch64
+      # package, with our patch: the LGPL wants them from the same place.
+      - name: Chinese input's sources
+        run: |
+          sudo apt-get install -y --no-install-recommends zstd > /dev/null
+          cjk/fetch-deps.sh
+          mkdir sources
+          cp cjk/deps/downloads/*.tar.zst cjk/patches/*.patch sources/
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
           DRAFT: ${{ inputs.draft && '--draft' || '' }}
         run: |
-          gh release create "v$VERSION" rpms/*.rpm $DRAFT \
+          gh release create "v$VERSION" rpms/*.rpm sources/* $DRAFT \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Parrotfish Keyboard $VERSION" \
             --notes "$(ci/release-notes.sh "$VERSION")" --generate-notes

@@ -14,5 +14,13 @@ QtObject {
     readonly property real fontSizeSmall: 24 * pixelRatio
     readonly property string fontFamily: "sans"
     readonly property real highlightBackgroundOpacity: 0.3
+    readonly property real fontSizeMedium: 32 * pixelRatio
+    readonly property real iconSizeSmall: 32 * pixelRatio
+    readonly property real startDragDistance: 20 * pixelRatio
+    readonly property color primaryColor: "#ffffff"
+    readonly property color highlightColor: "#87d3ff"
+    readonly property color secondaryHighlightColor: "#5aa0c8"
+    readonly property color highlightBackgroundColor: "#0077b3"
+    readonly property color highlightDimmerColor: "#00283c"
     function rgba(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 }

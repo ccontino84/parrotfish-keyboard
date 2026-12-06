@@ -25,10 +25,9 @@ add_executable(parrotfish-voice
     helper/main.cpp
     helper/phrases.cpp
     helper/recognizer.cpp
-    helper/sandbox.cpp
     helper/vad.cpp
 )
-target_link_libraries(parrotfish-voice PRIVATE sherpa-onnx-c-api PkgConfig::PULSE Threads::Threads)
+target_link_libraries(parrotfish-voice PRIVATE parrotfish-helper-common sherpa-onnx-c-api PkgConfig::PULSE Threads::Threads)
 target_compile_definitions(parrotfish-voice PRIVATE PARROTFISH_VOICE_DATA="${PARROTFISH_VOICE_DATA_DIR}")
 target_compile_options(parrotfish-voice PRIVATE -Wall -Wextra)
 # libsherpa-onnx-c-api.so needs libonnxruntime.so, found beside it ($ORIGIN).

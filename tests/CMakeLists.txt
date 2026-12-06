@@ -57,9 +57,12 @@ set_tests_properties(bench-final-apostrophes PROPERTIES
                      FAIL_REGULAR_EXPRESSION "hello'|boys'|de'")
 
 # The voice helper's network block (voice/helper/sandbox.cpp).
-add_executable(voice-sandbox-test unit/voice-sandbox-test.cpp ${PROJECT_SOURCE_DIR}/voice/helper/sandbox.cpp)
-target_include_directories(voice-sandbox-test PRIVATE ${PROJECT_SOURCE_DIR}/voice/helper)
-add_test(NAME voice-sandbox COMMAND voice-sandbox-test)
+add_executable(helper-sandbox-test unit/helper-sandbox-test.cpp)
+target_link_libraries(helper-sandbox-test PRIVATE parrotfish-helper-common)
+add_test(NAME helper-sandbox COMMAND helper-sandbox-test)
+add_executable(helper-protocol-test unit/helper-protocol-test.cpp)
+target_link_libraries(helper-protocol-test PRIVATE parrotfish-helper-common)
+add_test(NAME helper-protocol COMMAND helper-protocol-test)
 
 # The voice panel's text and edits (plugin/src/voicetext.cpp).
 if(PARROTFISH_PLUGIN)
@@ -78,9 +81,38 @@ if(PARROTFISH_PLUGIN)
                                   ${PROJECT_SOURCE_DIR}/plugin/src/languages.h)
     set_target_properties(languages-test PROPERTIES AUTOMOC ON)
     target_include_directories(languages-test PRIVATE ${PROJECT_SOURCE_DIR}/plugin/src)
-    target_compile_definitions(languages-test PRIVATE QT_NO_CAST_FROM_ASCII PARROTFISH_DATA_DIR="/nonexistent")
+    target_compile_definitions(languages-test PRIVATE QT_NO_CAST_FROM_ASCII PARROTFISH_DATA_DIR="/nonexistent"
+                                                      PARROTFISH_LIBEXEC_DIR="/nonexistent")
     target_link_libraries(languages-test PRIVATE Qt5::Core)
     add_test(NAME languages COMMAND languages-test)
+endif()
+if(PARROTFISH_PLUGIN)
+    add_executable(fake-helper unit/fake-helper.cpp)
+    target_link_libraries(fake-helper PRIVATE parrotfish-helper-common)
+    add_executable(helperprocess-test unit/helperprocess-test.cpp ${PROJECT_SOURCE_DIR}/plugin/src/helperprocess.cpp
+                                      ${PROJECT_SOURCE_DIR}/plugin/src/helperprocess.h)
+    set_target_properties(helperprocess-test PROPERTIES AUTOMOC ON)
+    target_include_directories(helperprocess-test PRIVATE ${PROJECT_SOURCE_DIR}/plugin/src)
+    target_compile_definitions(helperprocess-test PRIVATE QT_NO_CAST_FROM_ASCII)
+    target_link_libraries(helperprocess-test PRIVATE parrotfish-helper-common Qt5::Core)
+    add_test(NAME helperprocess COMMAND helperprocess-test $<TARGET_FILE:fake-helper>)
+endif()
+# The Chinese helper with the real pinyin data, when a PC build has both
+# (cjk/build-deps.sh, tools/data/build-chinese.sh).
+set(PARROTFISH_CJK_TEST_DATA "" CACHE PATH "Chinese data for the cjk-helper test")
+if(PARROTFISH_PLUGIN AND PARROTFISH_CJK AND PARROTFISH_CJK_TEST_DATA)
+    add_test(NAME cjk-helper COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cjk/test-helper.py
+                                     $<TARGET_FILE:parrotfish-cjk> ${PARROTFISH_CJK_TEST_DATA})
+    find_program(QMLTESTRUNNER_CJK NAMES qmltestrunner-qt5 qmltestrunner)
+    if(QMLTESTRUNNER_CJK)
+        add_test(NAME qml-cjk COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/qml/run-cjk.sh ${PROJECT_BINARY_DIR}
+                                      $<TARGET_FILE:parrotfish-cjk> ${PARROTFISH_CJK_TEST_DATA})
+        set_tests_properties(qml-cjk PROPERTIES ENVIRONMENT "QMLTESTRUNNER=${QMLTESTRUNNER_CJK}")
+    endif()
+    # That data is the published one (data/chinese.json).
+    add_test(NAME chinese-pinned COMMAND ${Python3_EXECUTABLE} -I
+             ${PROJECT_SOURCE_DIR}/tools/data/chinese-release.py check
+             ${PARROTFISH_CJK_TEST_DATA} ${PROJECT_SOURCE_DIR}/data/chinese.json)
 endif()
 
 # parrotfish-download language CODE against a local server.

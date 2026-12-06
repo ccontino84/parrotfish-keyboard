@@ -79,7 +79,7 @@ int main(int argc, char **argv)
     }
     // First, before any thread: the helper never needs the network.
     std::string sandboxError;
-    if (!denyNetwork(sandboxError))
+    if (!helper::denyNetwork(sandboxError))
         log("network not blocked: " + sandboxError);
     const std::string modelDir = argv[1];
     const std::string vadModel = std::string(PARROTFISH_VOICE_DATA) + "/silero_vad.onnx";

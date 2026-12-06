@@ -1,11 +1,15 @@
 # SPDX-FileCopyrightText: 2026 ccontino84
 # SPDX-License-Identifier: LGPL-2.1-or-later
 #
-# Run by hand (Actions > Languages > Run workflow) when dictionaries
-# changed: builds them, publishes the changed and new ones as release TAG
-# (languages-N, never the latest release) with the licence texts, and
-# keeps the updated data/dictionaries.json as the artifact "pinned", to
-# commit before the next keyboard release (DEVELOPMENT.md, "Publishing
+# Run by hand (Actions > Languages > Run workflow) before a keyboard
+# release whose downloads changed. The tag says what it publishes (never
+# the latest release), with the licence texts:
+# - languages-N: builds the dictionaries and publishes the changed and new
+#   ones; the updated data/dictionaries.json is the artifact "pinned".
+# - chinese-N: builds libime's tools and the pinyin data, which must be the
+#   data data/chinese.json pins, and publishes it gzipped; data/chinese.json
+#   pointing at it is the artifact "pinned".
+# Commit "pinned" before the release (DEVELOPMENT.md, "Publishing
 # dictionaries").
 name: Languages
 
@@ -13,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: The release's tag, languages-N
+        description: The release's tag, languages-N or chinese-N
         required: true
 
 permissions:
@@ -22,36 +26,66 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v7
       - name: Check the tag
         env:
-          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$TAG" =~ ^languages-[0-9]+$ ]] || { echo "tag must be languages-N"; exit 1; }
-          ! grep -q "\"$TAG\"" data/dictionaries.json || { echo "$TAG is already pinned"; exit 1; }
+          [[ "$TAG" =~ ^(languages|chinese)-[0-9]+$ ]] || { echo "tag must be languages-N or chinese-N"; exit 1; }
+          case "$TAG" in
+            languages-*) pins=data/dictionaries.json ;;
+            chinese-*) pins=data/chinese.json ;;
+          esac
+          ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || { echo "$TAG is already released"; exit 1; }
+          echo "PINS=$pins" >> "$GITHUB_ENV"
       - name: Build the dictionaries
+        if: startsWith(inputs.tag, 'languages-')
         run: |
+          ! grep -q "\"$TAG\"" data/dictionaries.json || { echo "$TAG is already pinned"; exit 1; }
           sudo apt-get install -y --no-install-recommends ninja-build > /dev/null
           cmake -S . -B build -G Ninja -DPARROTFISH_PLUGIN=OFF -DPARROTFISH_TESTS=OFF
           ninja -C build dictionaries
-      - name: Prepare
-        env:
-          TAG: ${{ inputs.tag }}
-        run: |
           python3 -I tools/data/languages-release.py prepare build/data data/dictionaries.json "$TAG" out
           ls out/*.pfd.gz > /dev/null || { echo "no dictionary changed"; exit 1; }
-          cp LICENSES/* THIRD-PARTY.md data/aosp/NOTICE out/
+      - name: Build the pinyin data
+        if: startsWith(inputs.tag, 'chinese-')
+        run: |
+          sudo apt-get install -y --no-install-recommends ninja-build extra-cmake-modules gettext \
+            libboost-iostreams-dev libzstd-dev zlib1g-dev zstd > /dev/null
+          cjk/fetch-deps.sh
+          cjk/build-deps.sh build/cjk-deps
+          tools/data/build-chinese.sh build/cjk-deps build/cjk-data
+          # The data the keyboard's tests and offline package were built with.
+          python3 -I tools/data/chinese-release.py check build/cjk-data data/chinese.json
+          cp data/chinese.json build/chinese-committed.json
+          python3 -I tools/data/chinese-release.py prepare build/cjk-data data/chinese.json "$TAG" out
+          cmp -s data/chinese.json build/chinese-committed.json \
+            || echo "::notice::data/chinese.json changed (tag or compressed files): commit the pinned artifact"
+          # The data's sources, as the LGPL wants them next to the built files.
+          cp build/cjk-data/downloads/*.tar.zst out/
+      - name: Licences
+        run: |
+          # The licence texts in one archive; THIRD-PARTY.md says which applies to what.
+          cp THIRD-PARTY.md out/
+          zip -j -X out/licenses.zip LICENSES/* data/aosp/NOTICE
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
         run: |
+          case "$TAG" in
+            languages-*) title="Dictionaries ($TAG)"
+                         notes="Dictionaries downloaded from Parrotfish's settings." ;;
+            chinese-*)   title="Chinese pinyin data ($TAG)"
+                         notes="The pinyin data downloaded from Parrotfish's settings, built from libime's data." ;;
+          esac
           gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --latest=false --title "Dictionaries ($TAG)" \
-            --notes "Dictionaries downloaded from Parrotfish's settings. Their sources and licences: THIRD-PARTY.md."
+            --latest=false --title "$title" \
+            --notes "$notes Their sources and licences: THIRD-PARTY.md."
       - uses: actions/upload-artifact@v7
         with:
           name: pinned
-          path: data/dictionaries.json
+          path: ${{ env.PINS }}
           if-no-files-found: error

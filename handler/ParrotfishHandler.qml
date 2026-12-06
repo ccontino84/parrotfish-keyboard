@@ -1250,58 +1250,17 @@ InputHandler {
     topItem: Component {
         TopItem {
             // The emoji button, above the suggestions (z), which are clipped at its edge.
-            BackgroundItem {
+            EmojiBarButton {
                 id: emojiButton
 
-                readonly property bool open: available && keyboard.layout.emojiView
-                // The emoji for the emoticon before the cursor, or "".
-                readonly property string offer: !open && inputHandler.emoticonBefore
-                                                ? inputHandler.emoticonBefore.emoji : ""
                 z: 1
-
-                readonly property bool available: keyboard.layout !== null
-                                                  && keyboard.layout.emojiView !== undefined
-                                                  && !inputHandler.voiceActive
                 anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
-                width: available ? height : 0
-                visible: available
-                onClicked: {
-                    if (offer !== "")
-                        inputHandler.replaceEmoticon()
-                    else
-                        keyboard.layout.emojiView = !keyboard.layout.emojiView
-                }
-                onPressAndHold: keyboard.layout.emojiView = !keyboard.layout.emojiView
-
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: Math.round(parent.height * 0.8)
-                    height: width
-                    radius: width / 4
-                    color: Theme.highlightBackgroundColor
-                    opacity: Theme.highlightBackgroundOpacity
-                    visible: emojiButton.offer !== ""
-                }
-
-                Icon {
-                    anchors.centerIn: parent
-                    visible: emojiButton.open
-                    source: "image://theme/icon-m-keyboard"
-                    highlighted: emojiButton.highlighted
-                }
-
-                Image {
-                    anchors.centerIn: parent
-                    visible: !emojiButton.open
-                    readonly property int side: Math.round(parent.height * 0.55)
-                    width: side
-                    height: side
-                    sourceSize.width: side
-                    sourceSize.height: side
-                    source: !emojiButton.available || side <= 0 ? ""
-                            : emojiButton.offer !== "" ? EmojiUtil.source(emojiButton.offer)
-                            : EmojiUtil.source("\uD83D\uDE42")
-                }
+                layout: keyboard.layout
+                allowed: !inputHandler.voiceActive
+                // The emoji for the emoticon before the cursor, or "".
+                offer: !open && inputHandler.emoticonBefore ? inputHandler.emoticonBefore.emoji : ""
+                onOfferTaken: inputHandler.replaceEmoticon()
+                onToggleRequested: keyboard.layout.emojiView = !keyboard.layout.emojiView
             }
 
             Item {
@@ -1331,38 +1290,14 @@ InputHandler {
 
             // No dictionary, or one to update: in an empty field, else only in an
             // empty bar. Centred with an icon, unlike a suggestion.
-            Item {
+            BarHint {
                 id: hintArea
                 anchors { left: parent.left; right: emojiButton.left; top: parent.top; bottom: parent.bottom }
                 visible: predictionEngine.dictionaryProblem !== "" && !inputHandler.voiceActive
                          && (inputHandler._emptyField || predictionList.count === 0)
-
-                Row {
-                    anchors.centerIn: parent
-                    spacing: Theme.paddingSmall
-
-                    Icon {
-                        id: hintIcon
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Theme.iconSizeSmall
-                        height: Theme.iconSizeSmall
-                        sourceSize.width: Theme.iconSizeSmall
-                        sourceSize.height: Theme.iconSizeSmall
-                        color: Theme.secondaryHighlightColor
-                        source: predictionEngine.dictionaryProblem === "none" ? "image://theme/icon-m-about"
-                                                                               : "image://theme/icon-m-warning"
-                    }
-                    Label {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth,
-                                        hintArea.width - 2 * Theme.paddingMedium - hintIcon.width - Theme.paddingSmall)
-                        truncationMode: TruncationMode.Fade
-                        color: Theme.secondaryHighlightColor
-                        font.pixelSize: Theme.fontSizeSmall
-                        text: predictionEngine.dictionaryProblem === "none" ? qsTr("Add a language in Settings")
-                                                                             : qsTr("Update languages in Settings")
-                    }
-                }
+                warning: predictionEngine.dictionaryProblem !== "none"
+                text: predictionEngine.dictionaryProblem === "none" ? qsTr("Add a language in Settings")
+                                                                     : qsTr("Update languages in Settings")
             }
 
             HorizontalPredictionListView {

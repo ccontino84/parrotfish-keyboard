@@ -1,0 +1,34 @@
+{
+ "base": "https://github.com/ccontino84/parrotfish-keyboard/releases/download",
+ "tag": "chinese-1",
+ "files": [
+  {
+   "name": "sc.dict",
+   "size": 4489669,
+   "sha256": "38b9ca9a350b68fb3c4dd1028ccb9a4f4fb9a14d01a6a71839aa074bdd34ef10",
+   "gzSize": 4456005,
+   "gzSha256": "1b4ca5e1e343dc06a8445d8f3382c2bdbe89074f1206d0b12a37b673c09f015d"
+  },
+  {
+   "name": "extb.dict",
+   "size": 155943,
+   "sha256": "4bb853510d191791128aeda9d2bc8697ec538a7cd6ebf4f487f6f1022bb1ab81",
+   "gzSize": 155698,
+   "gzSha256": "2fc959df133ed9610d8736f1a7ed4c02efb01f19444fcc7f3724b3d7c9d36db6"
+  },
+  {
+   "name": "zh_CN.lm",
+   "size": 34736327,
+   "sha256": "3588b3942c8fd62e1a6bd3bae8c7cadc0faf928c175b245224ed475862218387",
+   "gzSize": 29448146,
+   "gzSha256": "b0eb18b937c600a9c571b9f0f442de3e64d897c473e658da2cef99a3ff0529c3"
+  },
+  {
+   "name": "zh_CN.lm.predict",
+   "size": 2576105,
+   "sha256": "7d624104952b7ed91baed3ee0655184f13d1fc431e306a8a3718f6822628563d",
+   "gzSize": 1372378,
+   "gzSha256": "bc525eb83320d2bfa280992e6be9272475b3803a3c323ac8ca2132eab3f7abec"
+  }
+ ]
+}

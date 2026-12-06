@@ -1,20 +1,17 @@
 // SPDX-FileCopyrightText: 2026 ccontino84
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
-// GLib's headers first: Qt's "signals" macro breaks them.
-#include <dconf.h>
+#include "dconfwrite.h"
 
 #include "languagedownloads.h"
 
 #include "languages.h"
 
-#include <QDateTime>
 #include <QFile>
 
 namespace {
 
 const char *const LanguagesKey = "/apps/parrotfish-keyboard/languages";
-const char *const ChangedKey = "/apps/parrotfish-keyboard/dictionaries-changed";
 
 QString readString(const char *key)
 {
@@ -27,18 +24,6 @@ QString readString(const char *key)
         g_variant_unref(v);
     g_object_unref(client);
     return out;
-}
-
-void writeString(const char *key, const QString &value)
-{
-    DConfClient *client = dconf_client_new();
-    GError *error = nullptr;
-    if (!dconf_client_write_sync(client, key, g_variant_new_string(value.toUtf8().constData()), nullptr, nullptr,
-                                 &error)) {
-        qWarning("parrotfish: %s not written: %s", key, error ? error->message : "?");
-        g_clear_error(&error);
-    }
-    g_object_unref(client);
 }
 
 } // namespace
@@ -146,9 +131,9 @@ void LanguageDownloads::changedFiles(const QString &code, bool wasInstalled, con
     languages.refresh();
     const bool installed = languages.isInstalled(code);
     if (installed && !wasInstalled && !typed.contains(code))
-        writeString(LanguagesKey, languages.toggled(typed, code));   // a new language: on
+        writeDconfString(LanguagesKey, languages.toggled(typed, code));   // a new language: on
     else if (!installed && wasInstalled && typed.contains(code))
-        writeString(LanguagesKey, languages.toggled(typed, code));   // gone: off
-    writeString(ChangedKey, QString::number(QDateTime::currentMSecsSinceEpoch()));
+        writeDconfString(LanguagesKey, languages.toggled(typed, code));   // gone: off
+    tellKeyboardDictionariesChanged();
     emit changed();
 }

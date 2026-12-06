@@ -43,6 +43,8 @@ public:
 
     // Where downloaded dictionaries go.
     static QString downloadDir();
+    // Where the packages install (PARROTFISH_DATA_DIR, or the variable in tests).
+    static QString dataDir();
 
     QVariantList all() const { return m_all; }
     int revision() const { return m_revision; }
@@ -82,8 +84,8 @@ public:
     QStringList defaultLanguages(const QString &script = QStringLiteral("Latn")) const;
     // The script of a language ("Latn" if unknown).
     Q_INVOKABLE QString script(const QString &code) const;
-    // Their names, separated by commas.
-    Q_INVOKABLE QString names(const QStringList &codes) const;
+    // Their names, separated by `separator`.
+    Q_INVOKABLE QString names(const QStringList &codes, const QString &separator = QStringLiteral(", ")) const;
     // `codes` with `code` switched on or off, as the dconf value.
     Q_INVOKABLE QString toggled(const QStringList &codes, const QString &code) const;
     // The accented letters of the languages' long-press menus, each once.

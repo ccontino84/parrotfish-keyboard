@@ -21,8 +21,16 @@ QtObject {
     property var tokens: []
     // The bar's hint (Backspace held).
     property bool hinting: false
-    // A preview or the hint: the views cover the suggestions.
-    readonly property bool showing: count > 0 || hinting
+    // After a drag, what it deleted (and its steps, for the column), offered
+    // back until a key, a pick, another drag or another text in the field.
+    property string offer: ""
+    property var offerSteps: []
+    readonly property bool offering: offer !== "" && !dragging && !_finishing
+    // A preview, the hint or the offer: the views cover the suggestions.
+    readonly property bool showing: count > 0 || hinting || offering
+    // The pending text the drag deleted, and the text it left before the cursor.
+    property string _offerPending: ""
+    property string _offerBefore: ""
 
     // The handler shows (true) or hides its pending text in the field.
     signal showPending(bool shown)
@@ -34,6 +42,9 @@ QtObject {
     signal ended(var gone)
     // A debug log line (no text, lengths only).
     signal note(string message)
+    // restore() committed what the drag deleted from the text before the
+    // pending text; the handler takes `pending` back; `before`: the text now.
+    signal restored(string pending, string before)
 
     // The text before the pending text, and the pending text.
     property string _before: ""
@@ -79,6 +90,7 @@ QtObject {
     // their way to the field.
     function begin(before, pending, settle) {
         abandon()
+        dismiss()
         _syncLater.stop()
         // Apps that show the pending text in their text.
         if (pending !== "" && before.slice(-pending.length) === pending)
@@ -147,7 +159,7 @@ QtObject {
         var tokens = []
         for (var i = 0; i + 1 < starts.length; ++i)
             tokens.push({ "text": text.substring(starts[i], starts[i + 1]), "marked": false })
-        for (i = n; i > 0 && i > n - 12; --i)   // more than the column shows
+        for (i = n; i > 0 && i > n - 40; --i)   // more than the column shows
             tokens.push({ "text": text.substring(cuts[i], cuts[i - 1]), "marked": true })
         return tokens
     }
@@ -171,26 +183,56 @@ QtObject {
             _finishTimer.restart()
         }
         dragging = false
+        var gone = null
+        if (_target < text.length) {
+            var remaining = _before.substring(0, Math.min(_target, _before.length))
+            gone = {"pending": _target > _before.length ? _pending : "", "before": _before,
+                    "remaining": remaining, "sure": done}
+            if (/\S/.test(text.substring(remaining.length))) {
+                offer = text.substring(remaining.length)
+                offerSteps = tokens.filter(function(t) { return t.marked }).map(function(t) { return t.text })
+                _offerPending = gone.pending === "" ? _pending : ""
+                _offerBefore = remaining
+            }
+        }
         count = 0
         marked = ""
         context = ""
         tokens = []
-        if (_target < text.length) {
-            ended({
-                "pending": _target > _before.length ? _pending : "",
-                "before": _before,
-                "remaining": _before.substring(0, Math.min(_target, _before.length)),
-                "sure": done
-            })
-        }
+        if (gone !== null)
+            ended(gone)
     }
 
     // Another key, a pick or a paste; appReset: the app's reset, after which
     // the field is still followed (only what it shows is acted on).
     function stop(appReset) {
         end()
-        if (appReset !== true)
+        if (appReset !== true) {
             abandon()
+            dismiss()
+        }
+    }
+
+    // Puts back what the drag deleted: one commit (the safe change in every
+    // app), the pending text through the handler (restored()).
+    function restore() {
+        if (!offering)
+            return
+        var pending = _offerPending
+        var text = offer.substring(0, offer.length - pending.length)
+        var before = _offerBefore
+        dismiss()
+        note("drag: " + (text.length + pending.length) + " characters restored")
+        if (text !== "")
+            MInputMethodQuick.sendCommit(text)
+        restored(pending, before + text)
+    }
+
+    function dismiss() {
+        offer = ""
+        offerSteps = []
+        _offerPending = ""
+        _offerBefore = ""
     }
 
     function abandon() {
@@ -210,6 +252,8 @@ QtObject {
 
     // The field's text before the cursor, reported while dragging.
     function fieldReported(textBefore) {
+        if (offer !== "" && !dragging && !_finishing && textBefore.slice(-100) !== _offerBefore.slice(-100))
+            dismiss()   // the cursor moved, or another field
         if (!dragging && !_finishing)
             return
         if (_pendingVisible && _pending !== "" && textBefore.slice(-_pending.length) === _pending)

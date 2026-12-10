@@ -90,16 +90,22 @@ QtObject {
         _longest = ""
     }
 
+    // Ends the app's composition (an empty commit) and forgets the word.
+    function endComposition() {
+        reset()
+        MInputMethodQuick.sendCommit("")
+    }
+
     function _plainWord(word) {
         _plain = true
         _shown = word
         _longest = word
     }
 
-    // The word right before the cursor is typed again: underlined, or in an
-    // Android app plain text, with nothing sent.
-    function reopen(word, android) {
-        if (android)
+    // The word right before the cursor is typed again: underlined, or
+    // (`plain`: an Android app, a word an app committed) plain text, with nothing sent.
+    function reopen(word, plain) {
+        if (plain)
             _plainWord(word)
         else
             MInputMethodQuick.sendPreedit(word, undefined, -word.length, word.length)

@@ -8,6 +8,7 @@
 
 #include "protocol.h"
 
+#include <sys/prctl.h>
 #include <unistd.h>
 
 #include <cstdlib>
@@ -15,6 +16,7 @@
 
 int main(int argc, char **argv)
 {
+    prctl(PR_SET_DUMPABLE, 0);   // "crash" is on purpose: no core dump, no desktop crash report
     if (argc > 2 && std::string(argv[2]) == "cannot-run")
         return 2;
     const int idle = argc > 1 ? std::atoi(argv[1]) : 0;

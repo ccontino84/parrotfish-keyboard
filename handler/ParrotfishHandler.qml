@@ -61,6 +61,8 @@ InputHandler {
     property string _committedContext: ""
     // The text before the word being typed, from when it started.
     property string _wordContext: ""
+    // Every state of the word being typed: a late report may show any.
+    property var _wordStates: []
     // A commit was sent and the app hasn't reported its text since (Android
     // apps: maliit's copy isn't updated either): use _committedContext.
     property bool _awaitingReport: false
@@ -85,6 +87,9 @@ InputHandler {
     // _interrupted came from a reset and the field still ends with it: Android
     // may still compose it (app switch) or have committed it (close).
     property bool _resetKept: false
+    // The app committed _interrupted itself (a reset right after our preedit,
+    // a page that rewrote it): it goes on as plain text.
+    property bool _interruptedCommitted: false
     // A word taken back where the cursor was put ({ word, next }; next: the
     // character after it, "" if unknown), or null.
     property var _tappedBack: null
@@ -125,8 +130,6 @@ InputHandler {
     property Item _spacebar: null
     // The spacebar's text item (styled text, for italics), or null.
     property Item _spacebarLabel: null
-    // The keyboard's own drag threshold, restored when we're not active.
-    property real _jollaDragThreshold: -1
     // Voice input (startVoice()): the text before the cursor when it
     // started, and the space put before the dictation.
     property string _voiceBefore: ""
@@ -187,13 +190,6 @@ InputHandler {
         key: "/apps/parrotfish-keyboard/dictionaries-changed"
         defaultValue: ""
         onValueChanged: predictionEngine.reloadDictionaries()
-    }
-
-    ConfigurationValue {
-        id: swipeConfig
-        key: "/apps/parrotfish-keyboard/swipe"   // normal, off (anything else: normal)
-        defaultValue: "normal"
-        onValueChanged: inputHandler._applySwipe()
     }
 
     ConfigurationValue {
@@ -272,6 +268,8 @@ InputHandler {
     onActiveChanged: {
         if (!active && Voice.state !== "off")
             Voice.cancel()
+        if (!active)
+            deleteDrag.dismiss()
         // Jolla's handler has no emoji button: nothing to go back with.
         if (!active && keyboard.layout && keyboard.layout.emojiView === true)
             keyboard.layout.emojiView = false
@@ -288,7 +286,6 @@ InputHandler {
         _reopened = null
         _recentCorrections = []
         _recentUndos = []
-        _applySwipe()
         if (active) {
             _updateLayout()
             _contextChanged("open")
@@ -313,8 +310,11 @@ InputHandler {
             _setContext(_textBefore(), "deleted")
         }
         _lastPreedit = preedit
-        if (preedit === "")
+        if (preedit === "") {
             _tappedBack = null
+            _wordStates = []
+        } else if (_wordStates.indexOf(preedit) < 0)
+            _wordStates = _wordStates.concat([preedit]).slice(-50)
         var keys = _tapKeys.slice(0, preedit.length)
         while (keys.length < preedit.length)
             keys.push("")
@@ -341,6 +341,7 @@ InputHandler {
         onContentTypeChanged: inputHandler._logField("content type")
         onPredictionEnabledChanged: inputHandler._logField("prediction enabled")
         onFocusTargetChanged: {
+            inputHandler.deleteDrag.stop()
             inputHandler._leaveField()
             inputHandler._logField("focus target, active editor " + activeEditor)
         }
@@ -414,7 +415,22 @@ InputHandler {
         onShowPending: fieldWriter.show(shown ? inputHandler.preedit : "", 0)
         onFieldChanged: inputHandler._ownChange()
         onEnded: inputHandler._dragEnded(gone)
+        onRestored: inputHandler._dragRestored(pending, before)
         onNote: predictionEngine.log(message)
+    }
+
+    // The bar's offer after a drag: the deleted text is back, its word being typed again.
+    function _dragRestored(pending, before) {
+        _ownChange()
+        _committedContext = before.slice(-1000)
+        _awaitingReport = true
+        if (pending === "") {
+            _setContext(_committedContext, "restore")
+            return
+        }
+        _contextBefore = _committedContext
+        preedit = pending
+        fieldWriter.show(preedit, 0)
     }
 
     // repeated: Backspace has repeated (DeleteDrag.begin's settle).
@@ -516,8 +532,11 @@ InputHandler {
 
     // The field reported its text or cursor (`why`).
     function _fieldReported(why) {
+        var late = _awaitingReport
         _reported = true
         _awaitingReport = false
+        if (!late)
+            _checkWordInField()
         resetKeptCheck.restart()
         shownCheck.restart()
         _contextChanged(why)
@@ -525,6 +544,35 @@ InputHandler {
         takeBackCheck.restart()
         if (_emojiDeleting !== null)
             emojiDeletingCheck.restart()
+    }
+
+    // A page rewrote the word being typed (Gecko then ignores preedits until
+    // a commit): the field's letters are the word now.
+    function _checkWordInField() {
+        if (!active || preedit === "" || _committing || deleteDrag.dragging || Voice.state !== "off"
+                || !MInputMethodQuick.surroundingTextValid || MInputMethodQuick.hasSelection || _androidField())
+            return
+        var before = _textBefore()
+        var start = before.length
+        while (start > 0 && before.length - start < 40 && isInputCharacter(before.charAt(start - 1)))
+            --start
+        var word = before.substring(start)
+        if (word === "" || _wordStates.indexOf(word) >= 0)
+            return
+        var context = before.substring(0, start)
+        // _textBefore() keeps 1000 characters: a longer context is compared by its end.
+        if (_wordContext.length < 1000 ? context !== _wordContext
+                                       : context.slice(-200) !== _wordContext.slice(-200))
+            return
+        predictionEngine.log("the field changed the word being typed: " + preedit.length
+                             + " letters, now " + word.length)
+        fieldWriter.endComposition()
+        _correction = null
+        _reopened = null
+        preedit = ""
+        _interrupted = word   // taken back as plain text by the next key
+        _resetKept = true
+        _interruptedCommitted = true
     }
 
     // A key, a pick or a commit of ours changes the field.
@@ -871,7 +919,12 @@ InputHandler {
         _afterDigit = _isDigit(text.charAt(start - 1))
         _contextBefore = text.substring(Math.max(0, start - 1000), start)
         predictionEngine.log("word after a reset taken back: " + word.length + " letters")
-        fieldWriter.takeBack(word, _androidField())
+        // Sailfish Browser on 5.2 resets after every preedit: a replacing one loses letters.
+        if (_interruptedCommitted && !_androidField())
+            fieldWriter.reopen(word, true)
+        else
+            fieldWriter.takeBack(word, _androidField())
+        _interruptedCommitted = false
         preedit = word
     }
 
@@ -1003,6 +1056,7 @@ InputHandler {
             predictionEngine.log("reset: preedit of " + preedit.length + (_tappedBack !== null ? " taken back" : ""))
             _interrupted = preedit
             _resetKept = true
+            _interruptedCommitted = Date.now() - _ownChangeTime < 300
         }
         preedit = ""
         _correction = null
@@ -1320,22 +1374,6 @@ InputHandler {
         var lead = predictionEngine.leadingLanguage
         if (lead !== "" && predictionEngine.confidence >= 0.7 && lead !== lastLanguageConfig.value)
             lastLanguageConfig.value = lead
-    }
-
-    // Swiping off: a drag threshold longer than the keyboard, while we're
-    // active (keyboard.dragThreshold is shared with Jolla's handlers).
-    function _applySwipe() {
-        if (_jollaDragThreshold < 0)
-            _jollaDragThreshold = keyboard.dragThreshold
-        var threshold = _jollaDragThreshold
-        if (active && swipeConfig.value === "off")
-            threshold = Math.max(keyboard.width, keyboard.height)
-        if (keyboard.dragThreshold !== threshold) {
-            keyboard.dragThreshold = threshold
-            predictionEngine.log("swipe " + (active ? swipeConfig.value : "inactive")
-                                 + ": drag threshold " + Math.round(threshold)
-                                 + " (keyboard's own " + Math.round(_jollaDragThreshold) + ")")
-        }
     }
 
     // The typing language on the spacebar (italics while unsure: Jolla's

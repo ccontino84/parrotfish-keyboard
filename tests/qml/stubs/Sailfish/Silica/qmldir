@@ -9,3 +9,4 @@ FadeAnimator 1.0 FadeAnimator.qml
 Label 1.0 Label.qml
 BackgroundItem 1.0 BackgroundItem.qml
 IconButton 1.0 IconButton.qml
+OpacityRampEffect 1.0 OpacityRampEffect.qml

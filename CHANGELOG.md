@@ -5,6 +5,27 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 
 # Changelog
 
+## 1.5.1 (2026-12-10)
+
+### New
+
+- After a drag from Backspace, the bar shows what it deleted: a tap puts
+  it back (in split landscape, the middle column). It goes with the next
+  key.
+- A long press on a digit (number row and numpad) shows its superscript
+  and 1/n (⁵ ⅕); the other fractions are behind ›.
+
+### Fixed
+
+- Sailfish Browser on Sailfish OS 5.2 no longer loses the second letter
+  of words on web pages.
+- Web pages that change a word while you type it (a username made lower
+  case) no longer lose letters.
+- *Swipe to switch keyboards* off now holds in every field, also in
+  search, address, e-mail and password fields.
+- In split landscape, the column of a Backspace drag fades out when the
+  text goes on below it.
+
 ## 1.5.0 (2026-12-06)
 
 ### New

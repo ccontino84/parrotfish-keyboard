@@ -190,6 +190,31 @@ KeyboardLayout {
         key: "/apps/parrotfish-keyboard/automatic-capitals"   // true (the default), false
         defaultValue: true
     }
+    // Swiping off: a drag threshold longer than the keyboard while a
+    // Parrotfish layout is shown, whichever handler the field gets. Jolla
+    // keeps neighbouring layouts loaded: all write the same value.
+    readonly property real _dragThreshold: {
+        if (typeof keyboard === "undefined")
+            return 0
+        var ours = keyboard.layout && keyboard.layout.arrangementKey !== undefined
+        return ours && swipeConfig.value === "off" ? Math.max(keyboard.width, keyboard.height)
+                                                   : _jollaDragThreshold
+    }
+    readonly property real _jollaDragThreshold: Theme.startDragDistance * 2   // jolla-keyboard.qml's
+    on_DragThresholdChanged: _applyDragThreshold()
+    function _applyDragThreshold() {
+        if (_dragThreshold > 0 && keyboard.dragThreshold !== _dragThreshold)
+            keyboard.dragThreshold = _dragThreshold
+    }
+    Component.onDestruction: {
+        if (typeof keyboard !== "undefined" && (!keyboard.layout || keyboard.layout === parrotfishLayout))
+            keyboard.dragThreshold = _jollaDragThreshold
+    }
+    ConfigurationValue {
+        id: swipeConfig
+        key: "/apps/parrotfish-keyboard/swipe"   // normal, off (anything else: normal)
+        defaultValue: "normal"
+    }
     // Greek ends a question with ; which Jolla's automatic capitals don't
     // know: checked after Jolla's (KeyboardBase.applyAutocaps).
     Timer {
@@ -248,6 +273,7 @@ KeyboardLayout {
         _buildNumpad()
         if (layoutInUse && !automaticCapitals)
             keyboard.autocaps = false
+        _applyDragThreshold()
     }
 
     function _updateGroupLanguage() {
@@ -654,7 +680,6 @@ KeyboardLayout {
 
     function _buildNumpad() {
         var spec = Arrangements.numpad
-        var more = Arrangements.numpadMore[arrangementKey] || {}
         var rows = []
         for (var r = 0; r < spec.rows.length; ++r) {
             var last = r === spec.rows.length - 1
@@ -663,10 +688,11 @@ KeyboardLayout {
                 keys.push({"item": shiftKeyComponent.createObject(numpadRows), "part": "shift"})
             for (var i = 0; i < spec.rows[r].length; ++i) {
                 var c = spec.rows[r].charAt(i)
-                var menu = more[c] || ""
+                var menu = Arrangements.numpadMenu(arrangementKey, c)
                 keys.push({"item": letterKeyComponent.createObject(numpadRows, {
-                    "caption": c, "captionShifted": c, "accents": menu, "accentsShifted": menu,
-                    "popupAlways": menu !== "", "pad": c >= "0" && c <= "9", "leftPadding": 0, "rightPadding": 0
+                    "caption": c, "captionShifted": c, "accents": menu.a, "accentsShifted": menu.a,
+                    "moreAccents": menu.more, "moreAccentsShifted": menu.more,
+                    "popupAlways": menu.a !== "", "pad": c >= "0" && c <= "9", "leftPadding": 0, "rightPadding": 0
                 }), "part": "key"})
             }
             if (last)
@@ -815,9 +841,12 @@ KeyboardLayout {
         var numbers = []
         var digits = arrangement.numbers || []
         for (i = 0; i < digits.length; ++i) {
+            var menu = Arrangements.digitMenu(digits[i].slot === undefined ? digits[i].c : "")
             var digit = letterKeyComponent.createObject(numberRow, {
                 "caption": digits[i].c, "captionShifted": digits[i].s,
-                "symView": digits[i].y, "symView2": digits[i].y2, "numberRow": true
+                "symView": digits[i].y, "symView2": digits[i].y2, "numberRow": true,
+                "accents": menu.a, "accentsShifted": menu.a, "moreAccents": menu.more,
+                "moreAccentsShifted": menu.more, "popupAlways": menu.a !== ""
             })
             if (digits[i].slot !== undefined) {
                 digit.fontSizeMode = Text.HorizontalFit

@@ -47,7 +47,7 @@ What it adds to Jolla's keyboard:
   double space, a space before ! ? : ; (in French text), emoticons
   replaced by their emoji, a long press that selects your language's
   most used accent, and a drag left from Backspace that deletes whole
-  words (back right brings them back).
+  words (back right brings them back, and a tap on the bar afterwards).
 - **Six arrangements,** with Jolla's keys: QWERTY, QWERTZ and AZERTY for
   any Latin-script language, ЙЦУКЕН for Russian and Ukrainian (with both,
   a globe key switches between their keys), Greek, and pinyin for Chinese.
@@ -56,7 +56,8 @@ What it adds to Jolla's keyboard:
   for Polish), and change with it. A dot marks the keys with more
   characters; a long press (its delay can be set) shows your languages'
   accents first, and the sticky key keeps the last sign you picked. Digits
-  come in a number row or as a numpad on the ?123 page.
+  come in a number row or as a numpad on the ?123 page, with their
+  superscripts and fractions on a long press.
 - **Customizable, and at home on Sailfish:** it looks like Jolla's keyboard,
   and key fill, border, height, spacing, the width of the space key, the
   digits and hints can be changed, with a live preview.

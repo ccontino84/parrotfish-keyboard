@@ -676,6 +676,29 @@ function evenSplit(count, split) {
     return Math.abs(high - split) < Math.abs(low - split) ? high : low
 }
 
+// The digits' long press (number row and numpad): the digit, its
+// superscript and 1/n; Unicode's other fractions with that denominator behind ›.
+var digitMenus = {"1": ["1\u00b9", ""], "2": ["2\u00b2\u00bd", ""], "3": ["3\u00b3\u2153", "\u2154"],
+                  "4": ["4\u2074\u00bc", "\u00be"], "5": ["5\u2075\u2155", "\u2156\u2157\u2158"],
+                  "6": ["6\u2076\u2159", "\u215a"], "7": ["7\u2077\u2150", ""],
+                  "8": ["8\u2078\u215b", "\u215c\u215d\u215e"], "9": ["9\u2079\u2151", ""],
+                  "0": ["0\u2070\u2152", ""]}
+
+// A digit's long-press menu and what goes behind its › ({a, more}; "" for
+// other keys).
+function digitMenu(c) {
+    var m = digitMenus[c]
+    if (!m)
+        return {"a": "", "more": ""}
+    return {"a": m[0] + (m[1] !== "" ? more : ""), "more": m[1]}
+}
+
+// A numpad key's menus: the arrangement's own, else the digit's.
+function numpadMenu(arrangementKey, c) {
+    var own = (numpadMore[arrangementKey] || {})[c]
+    return own ? {"a": own, "more": ""} : digitMenu(c)
+}
+
 // The second symbol page's first row with the number row (11 for 11-key rows).
 var freeRow = "¹ ² ³ ½ ¼ ¾ ± ≈ – … ≠"
 

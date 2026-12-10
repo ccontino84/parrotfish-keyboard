@@ -545,6 +545,36 @@ Item {
             compare(MInputMethodQuick.sentKeys.length, 0)
         }
 
+        // The bar's offer after a drag: characters come back as they were, a
+        // deleted composition composes again.
+        function test_dragRestoreCharacters() {
+            MInputMethodQuick.insertsCommits = true
+            setField("我说你好", 4)
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(2)
+            handler.deleteDrag.end()
+            compare(MInputMethodQuick.surroundingText, "我说")
+            compare(handler.deleteDrag.offer, "你好")
+            handler.deleteDrag.restore()
+            compare(MInputMethodQuick.surroundingText, "我说你好")
+            verify(!engine.composing)
+        }
+
+        function test_dragRestoreComposition() {
+            MInputMethodQuick.insertsCommits = true
+            setField("你好", 2)
+            typeLetters("shijie")
+            tryVerify(function() { return engine.composing && lastPreedit() === "shijie" }, 3000)
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(2)
+            handler.deleteDrag.end()
+            verify(!engine.composing)
+            compare(handler.deleteDrag.offer, "好shijie")
+            handler.deleteDrag.restore()
+            compare(MInputMethodQuick.surroundingText, "你好")
+            tryVerify(function() { return engine.composing && lastPreedit() === "shijie" }, 3000)
+        }
+
         function test_dragNotInPasswords() {
             setField("secret", 6)
             MInputMethodQuick.hiddenText = true

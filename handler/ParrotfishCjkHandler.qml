@@ -78,29 +78,6 @@ InputHandler {
     }
 
     ConfigurationValue {
-        id: swipeConfig
-        key: "/apps/parrotfish-keyboard/swipe"   // normal, off (anything else: normal)
-        defaultValue: "normal"
-        onValueChanged: inputHandler._applySwipe()
-    }
-
-    // The keyboard's own drag threshold, restored when we're not active.
-    property real _jollaDragThreshold: -1
-
-    // Swiping off: a drag threshold longer than the keyboard, while we're
-    // active (shared with the other handlers), as the Latin handler does.
-    function _applySwipe() {
-        if (typeof keyboard === "undefined" || keyboard.dragThreshold === undefined)
-            return
-        if (_jollaDragThreshold < 0)
-            _jollaDragThreshold = keyboard.dragThreshold
-        var threshold = active && swipeConfig.value === "off" ? Math.max(keyboard.width, keyboard.height)
-                                                               : _jollaDragThreshold
-        if (keyboard.dragThreshold !== threshold)
-            keyboard.dragThreshold = threshold
-    }
-
-    ConfigurationValue {
         id: learningConfig
         key: "/apps/parrotfish-keyboard/learning"   // on, privacy, off
         defaultValue: "on"
@@ -123,6 +100,7 @@ InputHandler {
         target: MInputMethodQuick
         // Every handler hears the field: only the active one logs and checks.
         onFocusTargetChanged: {
+            inputHandler.deleteDrag.stop()
             inputHandler._hiddenSeen = false
             if (!inputHandler.active)
                 return
@@ -230,6 +208,8 @@ InputHandler {
     onActiveChanged: {
         try {
             engine.log("handler active " + active + ", composing " + engine.composing)
+            if (!active)
+                deleteDrag.dismiss()
             // Jolla's handler has no emoji button: nothing to go back with.
             if (!active && keyboard.layout && keyboard.layout.emojiView === true)
                 keyboard.layout.emojiView = false
@@ -243,7 +223,6 @@ InputHandler {
                 engine.clearPredictions()
             }
             _updateEnter()
-            _applySwipe()
         } catch (e) {
             console.warn("parrotfish: " + e)
         }
@@ -358,6 +337,7 @@ InputHandler {
         id: deleteDrag
         onShowPending: shown ? inputHandler._showPreedit() : inputHandler._hidePreedit()
         onEnded: inputHandler._dragEnded(gone)
+        onRestored: inputHandler._dragRestored(pending)
         onNote: engine.log(message)
     }
 
@@ -379,6 +359,18 @@ InputHandler {
         if (engine.composing && gone.pending === "")
             engine.reset()   // hidden already: _showPreedit sends nothing
         engine.forgetContext()
+    }
+
+    // The bar's offer after a drag: the Han characters are back as text, the
+    // pinyin of a deleted composition composes again.
+    function _dragRestored(pending) {
+        _ownChangeTime = Date.now()
+        engine.forgetContext()
+        var parts = /^(.*?)([a-z']*)$/.exec(pending)   // the pinyin may hold the separator '
+        if (parts[1] !== "")
+            MInputMethodQuick.sendCommit(parts[1])
+        if (parts[2] !== "")
+            engine.typeText(parts[2])
     }
 
     // Not in the settings' preview field (parrotfishNoLearning).

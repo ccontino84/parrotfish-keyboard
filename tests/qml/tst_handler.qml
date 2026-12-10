@@ -911,6 +911,7 @@ Item {
             // A Qt app commits it and leaves the field: typing on takes it back.
             context("I think ")
             type("hel")
+            handler._ownChangeTime -= 1000   // the reset comes later, not in reply to a preedit
             handler.reset()
             MInputMethodQuick.surroundingTextValid = false
             MInputMethodQuick.surroundingText = ""
@@ -936,6 +937,7 @@ Item {
             // A native app (it reports the anchor) that keeps the field: underlined.
             context("I think ")
             type("hel")
+            handler._ownChangeTime -= 1000   // an app switch, not a reply to the preedit
             handler.reset()
             field("I think hel")
             MInputMethodQuick.anchorPosition = 11
@@ -1191,6 +1193,54 @@ Item {
             MInputMethodQuick.showsPreedit = false
             MInputMethodQuick.insertsCommits = false
         }
+
+        // A page rewrites the word being typed (Gecko then ends the
+        // composition and ignores the next preedits): typing goes on from
+        // the field's word. A late report of an earlier state changes nothing.
+        function test_fieldRewritesWord() {
+            MInputMethodQuick.showsPreedit = true
+            context("code ")
+            MInputMethodQuick.anchorPosition = 5   // a native field
+            type("ab")
+            compare(handler.preedit, "ab")
+            MInputMethodQuick._baseCursor = -1
+            MInputMethodQuick.surroundingText = "code a"   // late: an earlier state
+            compare(handler.preedit, "ab", "an earlier state of the word is no rewrite")
+            MInputMethodQuick.showsPreedit = false   // the composition ended
+            MInputMethodQuick.surroundingText = "code AB"
+            compare(handler.preedit, "", "the word is the field's")
+            var sent = MInputMethodQuick.preedits.length
+            compare(type("c"), "c", "goes on as plain text: the letter alone")
+            compare(MInputMethodQuick.preedits.length, sent, "no replacing preedit")
+            compare(handler.preedit, "ABc")
+            MInputMethodQuick.anchorPosition = -1
+        }
+
+        // Sailfish Browser on 5.2 commits each preedit and resets the input
+        // method: the word goes on as plain text, a commit per letter.
+        function test_resetAfterEveryPreedit() {
+            context("I said ")
+            MInputMethodQuick.anchorPosition = 7   // a native field
+            function field(text) {
+                MInputMethodQuick.surroundingText = text
+                MInputMethodQuick.cursorPosition = text.length
+                MInputMethodQuick.anchorPosition = text.length
+            }
+            type("h")
+            compare(handler.preedit, "h")
+            field("I said h")
+            handler.reset()
+            var sent = MInputMethodQuick.preedits.length
+            compare(type("e"), "e", "the letter alone, committed")
+            compare(MInputMethodQuick.preedits.length, sent, "no replacing preedit")
+            compare(handler.preedit, "he", "the word goes on")
+            field("I said he")
+            compare(type("llo"), "llo")
+            field("I said hello")
+            compare(type(" "), " ")
+            MInputMethodQuick.anchorPosition = -1
+        }
+
         function test_backspaceEmoji_data() {
             return [
                 { "tag": "ZWJ sequence", "text": "Hi \u{1F9D1}\u200D\u{1F4BB}", "left": "Hi ", "keys": 3 },
@@ -1516,6 +1566,65 @@ Item {
             wait(600)
             compare(handler.preedit, "")
             handler.deleteDrag.end()
+        }
+
+        // After a drag the bar offers the deleted text back: one commit, the
+        // steps one per line for the split column.
+        function test_dragRestore() {
+            MInputMethodQuick.insertsCommits = true
+            context("We said hello, world")
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(2)
+            handler.deleteDrag.end()
+            compare(MInputMethodQuick.surroundingText, "We said ")
+            verify(handler.deleteDrag.offering)
+            compare(handler.deleteDrag.offer, "hello, world")
+            compare(handler.deleteDrag.offerSteps, ["hello, ", "world"])
+            MInputMethodQuick.commits = []
+            handler.deleteDrag.restore()
+            compare(MInputMethodQuick.surroundingText, "We said hello, world")
+            compare(MInputMethodQuick.commits.length, 1, "one commit")
+            verify(!handler.deleteDrag.offering)
+            compare(type("!"), "!", "typing goes on after it")
+        }
+
+        // The offer goes with the next key, or when the field shows other text.
+        function test_dragRestoreDismissed() {
+            MInputMethodQuick.insertsCommits = true
+            context("one two")
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            handler.deleteDrag.end()
+            verify(handler.deleteDrag.offering)
+            type("x")
+            verify(!handler.deleteDrag.offering, "a key")
+            context("one two")
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(1)
+            handler.deleteDrag.end()
+            verify(handler.deleteDrag.offering)
+            MInputMethodQuick.cursorPosition = 1
+            verify(!handler.deleteDrag.offering, "the cursor moved")
+            MInputMethodQuick.commits = []
+            handler.deleteDrag.restore()
+            compare(MInputMethodQuick.commits.length, 0, "nothing sent")
+        }
+
+        // The word being typed comes back as the word being typed.
+        function test_dragRestoreWordTyped() {
+            MInputMethodQuick.insertsCommits = true
+            context("Hi there ")
+            type("wor")
+            verify(handler.dragBegin())
+            handler.deleteDrag.mark(2)
+            handler.deleteDrag.end()
+            compare(handler.preedit, "")
+            compare(handler.deleteDrag.offer, "there wor")
+            handler.deleteDrag.restore()
+            compare(MInputMethodQuick.surroundingText, "Hi there ")
+            compare(handler.preedit, "wor")
+            compare(MInputMethodQuick.preedits.slice(-1)[0][0], "wor")
+            compare(type("ld "), "world ")
         }
 
         // Another key while dragging (a second finger) ends the drag as it is.

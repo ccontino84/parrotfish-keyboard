@@ -168,7 +168,8 @@ Links:
 
 %package languages-latin-experimental
 Summary:    Experimental languages for Parrotfish Keyboard: Croatian, Danish, Finnish, Norwegian, Romanian, Swedish
-License:    Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR
+# The Finnish dictionary uses Leipzig news corpora and ParlaMint-FI (CC BY 4.0).
+License:    Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR AND CC-BY-4.0
 BuildArch:  noarch
 Requires:   %{name}
 Requires:   parrotfish-dictionary-format = %{dictformat}

@@ -28,7 +28,8 @@ FILE... first: sl adds Kres's 100 million words to its 40,000 of Common
 Voice and Tatoeba, weighted 300 (chosen on the benchmarks: the chat-like
 corpora keep a tenth of the weight); pl adds the NKJP n-grams, weighted
 100 with --min-count 100 (the gains on new text without losses on the test
-corpora, at half the size). Words seen only in the bigrams take
+corpora, at half the size); fi adds news and parliament pairs
+(corpus-ngrams.py), weighted 100 with --min-count 30 (chosen the same way). Words seen only in the bigrams take
 their spelling from the wordlist.
 """
 

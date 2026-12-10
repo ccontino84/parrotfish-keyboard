@@ -13,6 +13,7 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 | Kres corpus n-grams 2.0 (Kaja Dobrovoljc; hdl.handle.net/11356/1193, CLARIN.SI) | CC BY-SA 4.0 | its word-pair counts (2-grams), added to those of the sentence collections for the Slovenian next-word data `data/pairs/sl.tsv.gz` (`tools/data/count-pairs.py --bigrams`), which is CC BY-SA 4.0 too |
 | SGJP inflection data of Morfeusz 2 (Marcin Woliński, Zbigniew Bronk, Włodzimierz Gruszczyński, Witold Kieraś, Zygmunt Saloni, Danuta Skowrońska, Robert Wołosz; download.sgjp.pl/morfeusz/20261115/, `sgjp-20261115.tab.gz`) | BSD-2-Clause | its word forms seen often in the NKJP n-grams and missing from the AOSP Polish list (archaic, dialectal, vulgar and incorrect forms and abbreviations left out), with frequencies on the AOSP scale, as `data/rules/pl.forms` (`tools/data/sgjp-forms.py`) |
 | N-grams of the balanced National Corpus of Polish (NKJP), Instytut Podstaw Informatyki PAN (zil.ipipan.waw.pl/NKJPNGrams, `1grams.gz`, `2grams.gz` of 2014-12-29) | CC BY (the page names no version; CC BY 4.0 assumed) | word counts for the frequencies of the Polish forms above; word-pair counts (punctuation stripped, pairs seen once left out; `tools/data/nkjp-ngrams.py`) added to those of the sentence collections for the Polish next-word data `data/pairs/pl.tsv.gz` (`tools/data/count-pairs.py --bigrams`) |
+| Leipzig Corpora Collection, Universität Leipzig / InfAI (news corpora `fin_news_2020_1M`, `fin_news_2022_1M`, `fin_newscrawl_2017_1M`) and ParlaMint-FI 5.0, transcripts of the Finnish Parliament (ParlaMint contributors; hdl.handle.net/11356/2004, CLARIN.SI) | CC BY (Leipzig's terms name no version; CC BY 4.0 assumed); CC BY 4.0 | word counts of their sentences (Swedish speeches left out): the word forms seen five times or more that the AOSP Finnish list lacks, with frequencies on the AOSP scale, as `data/rules/fi.forms` (`tools/data/corpus-forms.py`); word-pair counts (pairs seen once left out; `tools/data/corpus-ngrams.py`) added to those of the sentence collections for the Finnish next-word data `data/pairs/fi.tsv.gz` (`tools/data/count-pairs.py --bigrams`) |
 | Common Voice sentences (commonvoice.mozilla.org) | CC0-1.0 | word and word-pair counts; random samples as test sentences (`tests/data/`) |
 | Tatoeba sentences (tatoeba.org) | CC BY 2.0 FR | word and word-pair counts; random samples as test sentences (`tests/data/`) |
 | Data derived from both (`data/pairs/`, `data/rules/*.boost`, `*.supplement`, `*.respellings`), built into the dictionaries | CC BY 2.0 FR and CC0-1.0 | generated word pairs, frequencies and word lists |
@@ -33,6 +34,9 @@ Robert Wołosz, licensed under BSD-2-Clause (LICENSES/BSD-2-Clause.txt).
 The Polish frequencies and next-word data use the n-grams of the National
 Corpus of Polish (NKJP, Instytut Podstaw Informatyki PAN), licensed under
 CC BY.
+The Finnish word forms and next-word data use news corpora of the Leipzig
+Corpora Collection (Universität Leipzig / InfAI), licensed under CC BY, and
+ParlaMint-FI 5.0 (hdl.handle.net/11356/2004), licensed under CC BY 4.0.
 The Slovenian wordlist, next-word data and dictionary are adapted from the
 Sloleks Morphological Lexicon of Slovene 3.1 (hdl.handle.net/11356/2080)
 and the Kres corpus n-grams 2.0 (hdl.handle.net/11356/1193), both licensed

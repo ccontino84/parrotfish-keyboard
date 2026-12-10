@@ -117,7 +117,8 @@ Settings of one machine are in
 (or `$PF_CONFIG`; `tools/pf config` shows the one in use): where results go
 (outside the repo), where `pf rpm` copies the RPM, the sfdk target, more
 test texts of your own for the next-word cases (`[eval]`,
-`NAME = LANG:PATH`, one message per line), and lists of real misspellings
+`NAME = LANG:PATH`, one message per line; as the language's next-word
+cases), and lists of real misspellings
 for the `missp-NAME` cases (`[misspellings]`, `NAME = LANG:PATH`, see `tests/bench/README.md`).
 
 Try words: `build/engine/pf-query -l data/layouts/phone-qwerty.layout -d build/data/en.pfd teh wrk helo`

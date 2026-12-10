@@ -175,6 +175,20 @@ def text_of(src, lang):
     return f"tests/data/{src}-{lang.split('_')[0]}.txt"
 
 
+def machine_files(cfg, section):
+    """(name, language, path) of each existing file named in a section of
+    this machine's settings (`NAME = LANG:PATH`)."""
+    if not cfg.has_section(section):
+        return []
+    out = []
+    for name, value in cfg.items(section):
+        lang, _, path = value.partition(":")
+        path = os.path.expanduser(path.strip())
+        if os.path.exists(path):
+            out.append((name, lang.strip(), path))
+    return out
+
+
 def suite_cases(build_dir, cfg, tmp):
     """(name, command, metrics to keep or None for all)."""
     d = lambda langs: sum((["-d", f"{build_dir}/data/{l}.pfd"] for l in langs), [])
@@ -221,32 +235,25 @@ def suite_cases(build_dir, cfg, tmp):
                               d(language_group(lang)) + ["-m", a, "-r", "0"], ["correct_changed"]))
     # Real misspellings (recieve, propio) from lists of this machine
     # ([misspellings] in the settings), in running text: no other typos.
-    if cfg.has_section("misspellings"):
-        for name, value in cfg.items("misspellings"):
-            lang, _, path = value.partition(":")
-            lang, path = lang.strip(), os.path.expanduser(path.strip())
-            langs = language_group(lang, first=True)
-            text = text_of("sentences", lang)
-            if os.path.exists(path) and os.path.exists(os.path.join(REPO, text)) \
-                    and all(os.path.exists(f"{build_dir}/data/{l}.pfd") for l in langs):
-                cases.append((f"missp-{name}", [sentence, "-l", layout_of(lang), "-t", text] + d(langs) +
-                              ["-m", lang, "-N", "75", "-r", "0", "-W", path],
-                              ["missp_fixed", "missp_wrong", "missp_left", "missp_acc_fixed", "missp_acc_wrong",
-                               "missp_acc_left", "correct_changed"]))
+    for name, lang, path in machine_files(cfg, "misspellings"):
+        langs = language_group(lang, first=True)
+        text = text_of("sentences", lang)
+        if os.path.exists(os.path.join(REPO, text)) and all(os.path.exists(f"{build_dir}/data/{l}.pfd") for l in langs):
+            cases.append((f"missp-{name}", [sentence, "-l", layout_of(lang), "-t", text] + d(langs) +
+                          ["-m", lang, "-N", "75", "-r", "0", "-W", path],
+                          ["missp_fixed", "missp_wrong", "missp_left", "missp_acc_fixed", "missp_acc_wrong",
+                           "missp_acc_left", "correct_changed"]))
     # Next words and keystrokes saved.
     for lang in LANGUAGES:
         for src in ["tatoeba", "sentences"]:
             cases.append((f"nextword-{src}-{lang}", [nextword, "-l", layout_of(lang), "-t", text_of(src, lang)]
                           + d(language_group(lang)) + ["-m", lang], None))
     # More test texts of this machine ([eval] in the settings).
-    if cfg.has_section("eval"):
-        for name, value in cfg.items("eval"):
-            lang, _, path = value.partition(":")
-            path = os.path.expanduser(path.strip())
-            langs = [lang] + [l for l in ["en", "it", "de"] if l != lang][:2]
-            if os.path.exists(path) and os.path.exists(f"{build_dir}/data/{lang}.pfd"):
-                cases.append((f"nextword-{name}", [nextword, "-l", PHONE_LAYOUT, "-t", path] + d(langs)
-                              + ["-m", lang], None))
+    for name, lang, path in machine_files(cfg, "eval"):
+        langs = language_group(lang)
+        if all(os.path.exists(f"{build_dir}/data/{l}.pfd") for l in langs):
+            cases.append((f"nextword-{name}", [nextword, "-l", layout_of(lang), "-t", path] + d(langs)
+                          + ["-m", lang], None))
     return cases
 
 

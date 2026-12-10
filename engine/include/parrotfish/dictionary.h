@@ -63,8 +63,8 @@ public:
 
     // A form of the list's words that the list lacks, by the language's
     // `suffix` and `compound` rules (<lang>.rules): a word with endings
-    // added (kännykkä → kännykkänsä, talon → taloni), words joined
-    // (parkki + paikkaa), or parts joined by hyphens (juna-asemalta). It
+    // added (kännykkänsä → kännykkänsäkin, talon → taloni), words joined
+    // (pyörä + parkkipaikkaa), or parts joined by hyphens (juna-asemallakin). It
     // only lets typed text stand; such forms are never suggested.
     bool isWordForm(const std::u32string &word) const;
     // Letters that are a compound of dictionary words where the rules say

@@ -34,6 +34,11 @@ SPDX-FileCopyrightText = "Instytut Podstaw Informatyki PAN (NKJP n-grams), Mozil
 SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-CC-BY-2.0-FR AND CC0-1.0"
 
 [[annotations]]
+path = "data/pairs/fi.tsv.gz"
+SPDX-FileCopyrightText = "Leipzig Corpora Collection, Universität Leipzig / InfAI (fin_news 2020, 2022, fin_newscrawl 2017); ParlaMint contributors (ParlaMint-FI 5.0); Mozilla Common Voice contributors, Tatoeba contributors"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-CC-BY-2.0-FR AND CC0-1.0"
+
+[[annotations]]
 path = "tests/data/sentences-*.txt"
 SPDX-FileCopyrightText = "Mozilla Common Voice contributors"
 SPDX-License-Identifier = "CC0-1.0"

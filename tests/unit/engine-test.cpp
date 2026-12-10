@@ -780,16 +780,16 @@ void testMoreLanguages()
     Setup fi({"fi", "en"}, "phone-nordic");
     fi.engine.setStrength(Strength::Normal);
     const Dictionary &fd = fi.engine.dictionary(0);
-    CHECK(fd.isWordForm(u("kännykkänsä")));     // kännykkä + nsä
-    CHECK(fd.isWordForm(u("Professorinsa")));   // professori + nsa
-    CHECK(fd.isWordForm(u("parkkipaikkaa")));   // parkki + paikkaa
-    CHECK(fd.isWordForm(u("juna-asemalta")));
+    CHECK(fd.isWordForm(u("kännykkänsäkin")));       // kännykkä + nsä + kin
+    CHECK(fd.isWordForm(u("Professorinsa")));        // professori + nsa
+    CHECK(fd.isWordForm(u("pyöräparkkipaikkaa")));   // pyörä + parkki + paikkaa
+    CHECK(fd.isWordForm(u("juna-asemallakin")));
     CHECK(!fd.isWordForm(u("talo")));           // a word of the list
     CHECK(!fd.isWordForm(u("vani")));           // stem too short
     CHECK(!fd.isWordForm(u("tomni")));          // possessive after a consonant
     CHECK(!fd.isWordForm(u("kirjsn")));
-    CHECK_EQ(fi.space("kännykkänsä"), "kännykkänsä");
-    CHECK_EQ(fi.space("parkkipaikkaa"), "parkkipaikkaa");
+    CHECK_EQ(fi.space("kännykkänsäkin"), "kännykkänsäkin");
+    CHECK_EQ(fi.space("pyöräparkkipaikkaa"), "pyöräparkkipaikkaa");
     CHECK_EQ(fi.space("kirjsn"), "kirjan");
     // Other languages have no such rules.
     CHECK(!fi.engine.dictionary(1).hasWordForms());

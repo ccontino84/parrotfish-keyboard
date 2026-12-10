@@ -14,6 +14,8 @@ the same on every machine, so the built files must match the pinned ones.
   chinese-release.py fetch PINNED_JSON OUT_DIR [FROM_DIR]
       the pinned files in OUT_DIR (the RPM's offline package): copied from
       FROM_DIR (a local build), else downloaded from the release
+  chinese-release.py tag PINNED_JSON
+      the release it pins
 
 PINNED_JSON: {"base": URL of the releases' downloads, "tag": TAG, "files":
 [{"name", "size", "sha256", "gzSize", "gzSha256"}]}
@@ -94,5 +96,8 @@ if __name__ == "__main__":
         prepare(*sys.argv[2:])
     elif len(sys.argv) in (4, 5) and sys.argv[1] == "fetch":
         fetch(*sys.argv[2:])
+    elif len(sys.argv) == 3 and sys.argv[1] == "tag":
+        with open(sys.argv[2], encoding="utf-8") as f:
+            print(json.load(f)["tag"])
     else:
         sys.exit(__doc__)

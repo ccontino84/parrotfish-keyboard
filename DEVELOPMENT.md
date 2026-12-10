@@ -145,9 +145,8 @@ Six packages: `parrotfish-keyboard` (no dictionaries), and five noarch
 language packages, four named by script, `parrotfish-keyboard-languages-latin`,
 `parrotfish-keyboard-languages-latin-experimental` (the Latin languages
 marked experimental in `data/rules/*.language`), `-languages-cyrillic` and
-`-languages-greek` (named after the keyboard, so that
-installers taking a release's packages together, such as Harpoon, accept
-them; `parrotfish-languages-*` until 1.2, which they obsolete), and on
+`-languages-greek` (`parrotfish-languages-*` until 1.2, which they
+obsolete), and on
 aarch64 `-languages-chinese` (the pinyin data, `-DPARROTFISH_CJK_PACKAGE_DATA`
 from `cjk/data/`, which `tools/pf rpm` and CI fetch from the published
 release); the spec's file lists come from
@@ -185,7 +184,8 @@ gets them as each language's `download`. Test `dictionaries-pinned` fails
 when a built dictionary isn't the pinned one. Then, before the next
 keyboard release: **Actions > Languages > Run workflow** with the next tag
 (`.github/workflows/languages.yml`): it builds the dictionaries, publishes
-the changed and new ones as that release with the licence texts, and
+the changed and new ones as that release with the licence texts (the
+language packages follow, see "Making a release"), and
 keeps the updated `data/dictionaries.json` as the artifact `pinned`;
 commit it. Unchanged dictionaries keep their release, so a keyboard
 update downloads nothing for them. The same by hand:
@@ -224,19 +224,34 @@ Making a release:
    `v<Version>` doesn't exist, that `CHANGELOG.md` has its entry and that
    `main` can fast-forward to the commit. It runs the checks, then builds
    the RPMs for aarch64 and armv7hl against the Sailfish OS 5.1.0.11 SDK
-   targets with the checks' dictionaries in `prebuilt/`. Finally it creates
+   targets with the checks' dictionaries in `prebuilt/`. It checks every
+   package with `rpm -K` and signs its build provenance (`gh attestation
+   verify FILE --repo OWNER/NAME` checks it). Finally it drafts
    the release `v<Version>` for that commit, with the two
-   `parrotfish-keyboard` RPMs, the six noarch language packages (the
-   aarch64 build's copies; every package is checked with `rpm -K`) and the
+   `parrotfish-keyboard` RPMs and the
    exact sources of Chinese input's libraries with `cjk/patches/` attached
    (the LGPL wants them from the same place). The
    release text is the changelog entry (`ci/release-notes.sh <version>`)
-   followed by GitHub's generated notes. By default the release is a draft.
+   and the language packages' links, followed by GitHub's generated notes.
 3. If it fails: fix it on the branch, delete the draft if there is one,
    push and run it again. `main` hasn't changed.
 4. If it works: fast-forward `main` (`git push origin dev/<major.minor>:main`),
-   try the draft's RPMs on a phone, then publish the draft. Publishing
-   creates the tag `v<Version>` on that commit.
+   try the draft's RPMs on a phone (the language packages: the run's
+   artifact `rpm-aarch64`), then publish the draft. Publishing
+   creates the tag `v<Version>` on that commit and starts
+   `.github/workflows/language-packages.yml`: it adds the run's language
+   packages (the aarch64 build's) to the newest `languages-N` and to
+   `chinese-N`, where they are missing. They come from the run's artifact
+   `rpm-aarch64`, which GitHub keeps for 90 days: don't delete the run
+   before publishing. If it fails, re-run it in Actions: it adds only what
+   is missing.
+
+Never add an RPM to a `languages-N` or `chinese-N` release before the
+keyboard release is published: Harpoon installs the RPMs of the newest
+published release that has any, whether it is the latest or not. A
+release that has a language package keeps it: a change to the packages
+alone (a language leaving `experimental`, a `Conflicts:`) reaches users
+with the next `languages-N`.
 
 The RPM builds use the community Sailfish SDK images
 ([coderus/sailfishos-platform-sdk](https://hub.docker.com/r/coderus/sailfishos-platform-sdk))

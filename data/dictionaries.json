@@ -44,11 +44,11 @@
    "pfdSha256": "d98140a6300776fa3735d32b6a911ff8991f7f7e232827cd62f7552d0960f327"
   },
   "fi": {
-   "tag": "languages-1",
-   "size": 3199031,
-   "sha256": "9fea6ac6e47782723f8e4d764ca551db3b72cfca8d9bebf96fd2da67797e3518",
-   "pfdSize": 6042440,
-   "pfdSha256": "91cd680a35e8c47d1945af162370196ea2e7af08415549dfbd47475dab36492c"
+   "tag": "languages-3",
+   "size": 6542103,
+   "sha256": "a570146bcc38c8289db25e85ad1fae50f133e4dacf18726740e1891d39142174",
+   "pfdSize": 12241416,
+   "pfdSha256": "38d111a28e086dd4c6c767feb09bb504af0f4aecd17348c47189f07601b34efd"
   },
   "fr": {
    "tag": "languages-2",

@@ -13,6 +13,8 @@ dictionaries-pinned); a changed dictionary needs a new release.
       the changed and new dictionaries as CODE.pfd.gz in OUT_DIR, to
       publish as release TAG, and PINNED_JSON updated to point at them;
       unchanged ones keep their release
+  languages-release.py tag PINNED_JSON
+      the newest release it pins
 
 PINNED_JSON: {"base": URL of the releases' downloads, "languages": {CODE:
 {"tag", "size", "sha256", "pfdSize", "pfdSha256"}}}
@@ -75,10 +77,20 @@ def prepare(dicts, pinned, tag, out_dir):
         f.write("\n")
 
 
+def newest_tag(pinned):
+    with open(pinned, encoding="utf-8") as f:
+        tags = {l["tag"] for l in json.load(f)["languages"].values()}
+    if not tags:
+        sys.exit(f"{pinned}: no release pinned")
+    print(max(tags, key=lambda t: int(t.rsplit("-", 1)[1])))
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "check":
         check(sys.argv[2], sys.argv[3])
     elif len(sys.argv) == 6 and sys.argv[1] == "prepare":
         prepare(*sys.argv[2:])
+    elif len(sys.argv) == 3 and sys.argv[1] == "tag":
+        newest_tag(sys.argv[2])
     else:
         sys.exit(__doc__)

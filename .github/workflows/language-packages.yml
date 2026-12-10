@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 ccontino84
+# SPDX-License-Identifier: LGPL-2.1-or-later
+#
+# When a keyboard release is published: adds the language packages its
+# Release run built to the dictionaries' releases, where they are missing
+# (ci/language-packages.sh). Only then, because Harpoon installs the newest
+# published release that has RPMs, "latest" or not: that must always be a
+# keyboard release.
+name: Language packages
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  attach:
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the packages of the Release run
+        run: |
+          run=$(gh run list --workflow release.yml --commit "$GITHUB_SHA" --status success \
+                  --limit 1 --json databaseId --jq '.[].databaseId')
+          [ -n "$run" ] || { echo "::error::no successful Release run for $GITHUB_SHA"; exit 1; }
+          gh run download "$run" --name rpm-aarch64 --dir rpms
+      - run: ci/language-packages.sh attach rpms

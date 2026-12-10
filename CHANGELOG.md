@@ -5,6 +5,19 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 
 # Changelog
 
+## 1.5.2 (2026-12-10)
+
+### Improved
+
+- Finnish is no longer experimental: more words and better next-word
+  suggestions, learned from news and parliament text (download about 7 MB).
+  If you use language packages, update both Latin ones together: Finnish
+  is now in `parrotfish-keyboard-languages-latin`.
+- Language updates are listed at the top of *Typing languages*.
+- Harpoon installs just the keyboard, also with *Check build provenance*
+  set to *Refuse unless verified*. The language packages are now on the
+  dictionaries' releases, linked from each keyboard release.
+
 ## 1.5.1 (2026-12-10)
 
 ### New

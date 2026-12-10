@@ -114,6 +114,11 @@ mark the language experimental.
   (`tools/split-languages.py`). Update the language names in the
   `%package` Summary and `%description` of `rpm/parrotfish-keyboard.spec`,
   in the README (feature list and install steps) and in `CHANGELOG.md`.
+- A language that leaves `experimental` moves to the other package: that
+  one gets a `Conflicts:` with the versions of the package it leaves that
+  still hold its `.pfd`, so that installing it next to an old one names
+  the package to update with it (not a file conflict). It reaches users
+  with the next `languages-N` (DEVELOPMENT.md, "Making a release").
 - Record the sources in the table in `data/README.md` (the AOSP list,
   the Common Voice commit, the Tatoeba export date).
 - Data under another licence (CC BY-SA): its files in `REUSE.toml`, the

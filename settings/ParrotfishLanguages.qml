@@ -239,6 +239,26 @@ Page {
                 text: qsTr("More than %1 can make typing slower.").arg(Languages.comfortable)
             }
 
+            SectionHeader {
+                visible: page.updateCount > 0
+                text: qsTr("Updates")
+            }
+
+            Repeater {
+                model: page.languageCount
+
+                LanguageGetItem {
+                    languagesPage: page
+                    language: Languages.all[index]
+                    visible: language.update
+                }
+            }
+
+            ChineseGetItem {
+                languagesPage: page
+                visible: ChineseData.update
+            }
+
             // An alphabet's languages on the phone, switched on or off.
             Repeater {
                 model: page.scripts
@@ -369,26 +389,6 @@ Page {
             ChineseDataItem {
                 languagesPage: page
                 visible: ChineseData.installed && ChineseData.ready
-            }
-
-            SectionHeader {
-                visible: page.updateCount > 0
-                text: qsTr("Updates")
-            }
-
-            Repeater {
-                model: page.languageCount
-
-                LanguageGetItem {
-                    languagesPage: page
-                    language: Languages.all[index]
-                    visible: language.update
-                }
-            }
-
-            ChineseGetItem {
-                languagesPage: page
-                visible: ChineseData.update
             }
 
             SectionHeader {

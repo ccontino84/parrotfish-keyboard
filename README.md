@@ -62,9 +62,9 @@ What it adds to Jolla's keyboard:
   and key fill, border, height, spacing, the width of the space key, the
   digits and hints can be changed, with a live preview.
 
-Languages: Czech, Dutch, English, French, German, Italian, Polish,
+Languages: Czech, Dutch, English, Finnish, French, German, Italian, Polish,
 Portuguese (Brazil and Portugal), Slovenian, Spanish. Experimental:
-Croatian, Danish, Finnish, Norwegian Bokmål, Romanian, Swedish. In other
+Croatian, Danish, Norwegian Bokmål, Romanian, Swedish. In other
 scripts: Russian, Chinese (simplified, pinyin); experimental: Ukrainian,
 Greek. There is too little
 public text to build and test the experimental ones as well as the others;
@@ -92,16 +92,18 @@ the 32-bit build (armv7hl) is untested, reports are welcome.
    to it as to any other keyboard: long-press the spacebar, or swipe.
 5. Its settings are under **Settings > Text input**, in the Parrotfish
    section. In *Typing languages*, tap the languages you type in to
-   download them (2–5 MB each; Chinese 35 MB). For voice input, download
+   download them (2–7 MB each; Chinese 35 MB). For voice input, download
    the speech model in *Voice input* (Wi-Fi is better).
 
-**Language packages** are the other way to get the languages: download
-them from the same release and install them after the keyboard, for
-example to set up several phones or one that is rarely online:
+**Language packages** are the other way to get the languages, for
+example to set up several phones or one that is rarely online. The text of
+the latest release links to them; install them after the keyboard. They
+change only with the dictionaries, so most keyboard updates need no new
+ones. There are five:
 `parrotfish-keyboard-languages-latin` (Czech,
-Dutch, English, French, German, Italian, Polish, Portuguese, Slovenian,
-Spanish), `parrotfish-keyboard-languages-latin-experimental` (Croatian,
-Danish, Finnish, Norwegian, Romanian, Swedish),
+Dutch, English, Finnish, French, German, Italian, Polish, Portuguese,
+Slovenian, Spanish), `parrotfish-keyboard-languages-latin-experimental`
+(Croatian, Danish, Norwegian, Romanian, Swedish),
 `parrotfish-keyboard-languages-cyrillic` (Russian, Ukrainian),
 `parrotfish-keyboard-languages-greek` and, with the aarch64 builds,
 `parrotfish-keyboard-languages-chinese`. A language downloaded in
@@ -120,7 +122,9 @@ devel-su pkcon install-local parrotfish-*.rpm
 ```
 
 [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon) installs the
-keyboard too; the languages then come from the settings.
+keyboard too; the languages then come from the settings. Since 1.5.2 the
+packages carry a signed build provenance, so its *Check build provenance*
+can be set to *Refuse unless verified*.
 
 ## Uninstall
 

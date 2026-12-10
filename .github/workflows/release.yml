@@ -3,23 +3,20 @@
 #
 # Run by hand (Actions > Release > Run workflow) on the release branch, after
 # setting the new Version in rpm/parrotfish-keyboard.spec and adding its
-# entry to CHANGELOG.md: runs the checks, builds the RPMs and creates the
-# GitHub release v<Version> with them attached, for that commit. main is
+# entry to CHANGELOG.md: runs the checks, builds and signs the RPMs and drafts
+# the GitHub release v<Version> with the keyboard's RPMs, for that commit. main is
 # fast-forwarded to it only once this has worked (DEVELOPMENT.md, "Making a
-# release"). The release text is the changelog entry, followed by GitHub's
-# generated notes (contributors, full changelog link).
+# release"). The release text is the changelog entry and the language
+# packages' links, followed by GitHub's generated notes (contributors, full
+# changelog link). Publishing the draft starts language-packages.yml, which
+# takes the language packages from this run's artifact rpm-aarch64.
 name: Release
 
 on:
   workflow_dispatch:
-    inputs:
-      draft:
-        description: Create the release as a draft, to review before publishing
-        type: boolean
-        default: true
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   # Sailfish SDK target the RPMs are built against; Qt 5.6.3 like 5.2.x
@@ -80,8 +77,8 @@ jobs:
           path: prebuilt
       - run: ci/build-rpm.sh ${{ matrix.arch }} "$SFOS_RELEASE"
       # Both builds make the same noarch language packages: only aarch64's
-      # go to the release (two copies downloaded into one folder at once
-      # overwrite each other: the 1.0.0 rehearsal got a truncated one).
+      # are kept (artifact rpm-aarch64, for language-packages.yml), as two
+      # copies downloaded into one folder at once overwrite each other.
       - if: matrix.arch != 'aarch64'
         run: rm -f out/*.noarch.rpm
       - uses: actions/upload-artifact@v7
@@ -93,6 +90,10 @@ jobs:
   release:
     needs: [version, build]
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write       # sign the build provenance
+      attestations: write   # store it on GitHub
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -107,6 +108,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends rpm > /dev/null
           ls -l rpms
           rpm -K --nosignature rpms/*.rpm
+      # Harpoon can refuse packages without it.
+      - name: Sign the packages' build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: rpms/*.rpm
       # The exact sources of the Chinese input libraries in the aarch64
       # package, with our patch: the LGPL wants them from the same place.
       - name: Chinese input's sources
@@ -119,9 +125,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
-          DRAFT: ${{ inputs.draft && '--draft' || '' }}
         run: |
-          gh release create "v$VERSION" rpms/*.rpm sources/* $DRAFT \
+          notes=$(ci/release-notes.sh "$VERSION"; echo; ci/language-packages.sh links)
+          gh release create "v$VERSION" rpms/*.aarch64.rpm rpms/*.armv7hl.rpm sources/* --draft \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Parrotfish Keyboard $VERSION" \
-            --notes "$(ci/release-notes.sh "$VERSION")" --generate-notes
+            --notes "$notes" --generate-notes

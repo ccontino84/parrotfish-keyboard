@@ -148,6 +148,10 @@ if(PARROTFISH_PLUGIN)
                               $<TARGET_FILE:parrotfish-cli>)
 endif()
 
+# Where a release's language packages go (ci/language-packages.sh).
+add_test(NAME language-packages COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/ci/test-language-packages.py
+         ${PROJECT_SOURCE_DIR})
+
 # The built dictionaries are the published ones (data/dictionaries.json).
 add_test(NAME dictionaries-pinned COMMAND ${Python3_EXECUTABLE} -I
          ${PROJECT_SOURCE_DIR}/tools/data/languages-release.py check

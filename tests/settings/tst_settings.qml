@@ -273,7 +273,7 @@ Item {
         function test_languagesPage() {
             var p = load("ParrotfishLanguages.qml")
             // The Keyboards key unread: every alphabet with a language installed.
-            compare(headers(p), ["Latin", "Cyrillic", "Updates", "Download"])
+            compare(headers(p), ["Updates", "Latin", "Cyrillic", "Download"])
             compare(p.typed.join(" "), "en ru")
             verify(row(p, "en") && row(p, "en").on, "en"); verify(row(p, "ru") && row(p, "ru").on, "ru"); verify(row(p, "it") && !row(p, "it").on, "it")
             verify(row(p, "fr", true) !== null && row(p, "uk", true) !== null && row(p, "el", true) !== null)
@@ -296,7 +296,7 @@ Item {
 
             // Keyboards: the Greek layout on, the Cyrillic one off.
             Dconf.values = {"/sailfish/text_input/enabled_layouts": ["en.qml", "parrotfish.qml", "parrotfish_greek.qml"]}
-            compare(headers(p), ["Latin", "Cyrillic", "Greek", "Updates", "Download"])
+            compare(headers(p), ["Updates", "Latin", "Cyrillic", "Greek", "Download"])
             verify(byLabel(p, "Turn on Auto (ЙЦУКЕН) in Keyboards to type these.") !== null)
             verify(byLabel(p, "No languages yet: download one below.") !== null, "Greek")
             p.keptOn = ""

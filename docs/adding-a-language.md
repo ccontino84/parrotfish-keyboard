@@ -17,7 +17,7 @@ know the language. Building and testing are described in
 - A wordlist: the AOSP LatinIME one (`dictionaries/<lang>_wordlist.combined.gz`,
   Apache-2.0), or another list of words and frequencies converted to its
   format (Slovenian: the Sloleks lexicon, `tools/data/sloleks-wordlist.py`;
-  Ukrainian, Bulgarian and Catalan: corpus counts, `tools/data/leipzig-wordlist.py`).
+  Ukrainian, Bulgarian, Catalan and Vietnamese: corpus counts, `tools/data/leipzig-wordlist.py`).
   Without one there is no dictionary.
 - Public sentences for the word counts and word pairs: Common Voice
   (`server/data/<lang>/`, CC0) and Tatoeba

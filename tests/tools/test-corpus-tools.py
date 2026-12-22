@@ -9,6 +9,7 @@ import importlib.util
 import io
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tarfile
@@ -107,6 +108,13 @@ class CorpusText(unittest.TestCase):
             self.assertEqual(path.read_bytes(), made)
 
 
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, TOOLS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 class CorpusNgrams(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -141,15 +149,21 @@ class CorpusNgrams(unittest.TestCase):
         out = self.ngrams(a, "--comma-below", "--exclude", test)
         self.assertEqual(set(words(out / "words.tsv")), {"aici", "e", "casa"})
 
+    def test_old_tones(self):
+        a = self.dir / "vie_news_1M.tar.gz"
+        archive(a, {"vie_news_1M/vie_news_1M-sentences.txt": "1\tHoà bình của tôi.\n2\tCuả tôi thuỷ.\n"})
+        test = self.dir / "test.txt"
+        test.write_text("Cuả tôi thuỷ.\n", encoding="utf-8")
+        out = self.ngrams(a, "--old-tones", "--exclude", test)
+        self.assertEqual(set(words(out / "words.tsv")), {"hòa", "bình", "của", "tôi"})
+
     def test_greek_question_mark(self):
         a = self.dir / "ell_news_1M.tar.gz"
         archive(a, {"ell_news_1M/ell_news_1M-sentences.txt": "1\tΤι κάνεις; Καλά είμαι.\n2\tΤι κάνεις; Καλά είμαι!\n"})
         self.assertNotIn("κάνεις καλά", pairs(self.ngrams(a) / "pairs.tsv"))
 
     def test_pairs_in_parts(self):
-        spec = importlib.util.spec_from_file_location("ngrams", TOOLS / "corpus-ngrams.py")
-        ngrams = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(ngrams)
+        ngrams = load("corpus-ngrams")
         text = [["a", "b", "c", "a", "b"], ["b", "c", "a"], ["c", None, "a", "b"]] * 3
         out = {}
         for limit in (1, 100):
@@ -162,6 +176,52 @@ class CorpusNgrams(unittest.TestCase):
             out[limit] = (d / "pairs.tsv").read_bytes()
         self.assertEqual(out[1], out[100])
         self.assertIn(b"a b\t9\t9\n", out[1])
+
+
+class Vietnamese(unittest.TestCase):
+    vi = load("vietnamese")
+
+    def test_old_tones(self):
+        self.assertEqual(self.vi.old_tones("Hoà, thuỷ, khoẻ; HOÀ cuả qúa ngừơi Ngoaì"),
+                         "Hòa, thủy, khỏe; HÒA của quá người Ngoài")
+        # Already in place: qu, gi, a final consonant, marked vowels; not syllables.
+        same = "quý gì giá hoàn hoặc huỳnh khuỷu rượu thuở Rosé café año"
+        self.assertEqual(self.vi.old_tones(same), same)
+
+    def test_is_syllable(self):
+        for w in ("người", "Nguyễn", "boong", "voọc", "cứu", "quả", "gì"):
+            self.assertTrue(self.vi.is_syllable(w), w)
+        for w in ("car", "teen", "ddi", "vieetj", "covid", "Đắk", "km", "año", "ça"):
+            self.assertFalse(self.vi.is_syllable(w), w)
+
+    def test_read_telex(self):
+        with open(SOURCE / "tests" / "data" / "telex.tsv", encoding="utf-8") as fh:
+            cases = [l.rstrip("\n").split("\t") for l in fh if l.strip() and not l.startswith("#")]
+        self.assertGreater(len(cases), 30)
+        for typed, word in cases:
+            self.assertEqual(self.vi.read_telex(typed), None if word == "-" else self.vi.tone_key(word), typed)
+
+
+class LeipzigVietnamese(unittest.TestCase):
+    def test_syllables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            text = (["Tên tôi là Lan, đi."] * 6 + ["Teen Lee covid ddi lê lê lê."] * 3 + ["Đắk hoà Mátxcơva tôi."] * 2
+                    + ["Bar bả."])
+            archive(d / "vie_news_1M.tar.gz", {"vie_news_1M/vie_news_1M-sentences.txt":
+                                               "".join(f"{i}\t{s} {i}\n" for i, s in enumerate(text))})
+            (d / "vi.keep").write_text("# loanwords\nMátxcơva\n", encoding="utf-8")
+            subprocess.run([sys.executable, "-I", str(TOOLS / "leipzig-wordlist.py"), "vi", "log", str(d / "vi.gz"),
+                            str(d / "vie_news_1M.tar.gz"), "--min-count", "1", "--loanword-min", "3",
+                            "--keep", str(d / "vi.keep")], check=True, capture_output=True)
+            with gzip.open(d / "vi.gz", "rt", encoding="utf-8") as fh:
+                found = dict(re.findall(r"^ word=([^,]+),f=(\d+)", fh.read(), re.M))
+        # No syllables: teen, ddi, Lee (Telex for the commoner tên, đi, lê), Bar
+        # (for bả, as common), Đắk (seen twice) left out; covid (seen 3 times)
+        # and Mátxcơva (vi.keep) kept.
+        self.assertEqual(set(found), {"tên", "tôi", "là", "Lan", "đi", "lê", "covid", "hòa", "Mátxcơva", "bả"})
+        self.assertGreater(int(found["tôi"]), int(found["tên"]))
+        self.assertGreater(int(found["tên"]), int(found["hòa"]))
 
 
 class CorpusForms(unittest.TestCase):

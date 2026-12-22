@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 ccontino84
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Words are syllables (written apart: Việt Nam). The letters: a–z (loanwords
+# and names have f j w z), đ, and the vowels with their marks and tones.
+letters abcdefghijklmnopqrstuvwxyzđàáãảạằắẵẳặầấẫẩậèéẽẻẹềếễểệìíĩỉịòóõỏọồốỗổộờớỡởợùúũủụừứữửựỳýỹỷỵaăâeêioôơuưy
+
+# A syllable without marks is a word of its own (di, đi, dì, dị): the engine
+# chooses between them, find-accent-misspellings.py marks none.
+no-misspellings

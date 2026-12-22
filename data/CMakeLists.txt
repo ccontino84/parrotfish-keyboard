@@ -3,10 +3,10 @@
 
 # Dictionaries: <lang>:<wordlist>, the wordlist's name in aosp/ (the AOSP
 # LatinIME lists) or its folder/name (sl: sloleks/sl, from the Sloleks
-# lexicon, CC BY-SA 4.0: tools/data/sloleks-wordlist.py; uk, bg, ca: leipzig/uk,
-# leipzig/bg, leipzig/ca, from Leipzig Corpora Collection counts, CC BY, ca also
-# ParlaMint-ES-CT's, CC BY 4.0: tools/data/leipzig-wordlist.py).
-set(PARROTFISH_LANGUAGES en:en_US it:it de:de es:es fr:fr pt_BR:pt_BR pt_PT:pt_PT nl:nl sv:sv da:da nb:nb ro:ro fi:fi pl:pl cs:cs sl:sloleks/sl hr:hr ru:ru uk:leipzig/uk bg:leipzig/bg el:el ca:leipzig/ca)
+# lexicon, CC BY-SA 4.0: tools/data/sloleks-wordlist.py; uk, bg, ca, vi: leipzig/uk,
+# leipzig/bg, leipzig/ca, leipzig/vi, from Leipzig Corpora Collection counts, CC BY,
+# ca also ParlaMint-ES-CT's, CC BY 4.0: tools/data/leipzig-wordlist.py).
+set(PARROTFISH_LANGUAGES en:en_US it:it de:de es:es fr:fr pt_BR:pt_BR pt_PT:pt_PT nl:nl sv:sv da:da nb:nb ro:ro fi:fi pl:pl cs:cs sl:sloleks/sl hr:hr ru:ru uk:leipzig/uk bg:leipzig/bg el:el ca:leipzig/ca vi:leipzig/vi)
 
 # The inputs of each dictionary, and a fingerprint of all of them
 # (inputs.sha256): `tools/pf rpm` puts dictionaries built on the PC in

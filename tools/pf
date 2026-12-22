@@ -138,7 +138,7 @@ def parse_summary(text, setting=None):
 
 # The typing languages, and the texts of each (pt serves pt_BR and pt_PT).
 LANGUAGES = ["en", "it", "de", "fr", "es", "pt_BR", "pt_PT", "nl", "sv", "da", "nb", "fi", "ro", "pl", "cs", "sl", "hr",
-             "ru", "uk", "bg", "el", "ca"]
+             "ru", "uk", "bg", "el", "ca", "vi"]
 # Languages of other scripts: their layout loads only their script's languages.
 NOT_LATIN = {"ru", "uk", "bg", "el"}
 

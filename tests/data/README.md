@@ -52,6 +52,11 @@ and the Tatoeba export of 2026-11-22 (sentences-bg has 1847, tatoeba-bg
 ca was drawn the same way on 2026-12-12, from the same Common Voice commit
 and the Tatoeba export of that day (tatoeba-ca has 454: Tatoeba has little
 Catalan); they are also left out of the Leipzig and ParlaMint counts.
+vi was drawn the same way on 2026-12-22, from the same Common Voice commit
+(its `sentence-collector.txt`) and the Tatoeba export of 2026-12-12, with
+`--old-tones` (each tone in its old-style place, hòa: the keyboard's
+spelling) and `--share 0.25` for sentences-vi (1013): its lists come from
+news text, so the usual 5% would have left 202. tatoeba-vi has 1502.
 
 Both sets are left out of every word count (`--exclude` in
 `tools/data/regenerate-lists.sh`), so the benchmarks don't test on data the
@@ -61,6 +66,10 @@ dictionaries were built from.
 written for the project. With a number row they are typed as one word;
 `sentence-bench -N 75 -o tests/data/alnum.txt` checks that autocorrect
 leaves them alone.
+
+`telex.tsv`: letters typed and the syllable they spell in Telex (`-`: none),
+written for the project. Both readers are tested with it: the engine's
+(`engine/src/telex.cpp`) and the word lists' (`tools/data/vietnamese.py`).
 
 `unknown-LANG.txt`: real words the dictionary lacks (names, rare words),
 seen at least 5 times in Common Voice or Tatoeba (Danish and Bulgarian:

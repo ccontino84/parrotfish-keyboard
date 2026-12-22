@@ -92,7 +92,7 @@ byte for byte the same either way; the RPM takes about 40 s instead of
 10 minutes. `pf rpm --from-source` builds them in the SDK, as a release build
 (no `prebuilt/`) does.
 
-The suite, for all 22 languages, at Normal as the phone's default
+The suite, for all 23 languages, at Normal as the phone's default
 (`--param strength=3` for Strong, `strength=1` for Gentle): typos in
 running text with the number row, uncertain taps and names mixed in
 (`typos-`); typos that make another real word (`realword-`, fixed only at

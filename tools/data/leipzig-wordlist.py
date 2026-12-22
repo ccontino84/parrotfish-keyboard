@@ -5,13 +5,13 @@
 Collection downloads (CC BY, wortschatz-leipzig.de), for languages AOSP has
 no list for, in the AOSP format that tools/data/build-dict.py reads.
 
-Usage: leipzig-wordlist.py LANG SCALE_WORDLIST.gz OUT.gz CORPUS.tar.gz...
+Usage: leipzig-wordlist.py LANG SCALE OUT.gz CORPUS.tar.gz...
                            [--top N] [--min-count N] [--acronym-min N]
                            [--foreign LIST.gz]... [--foreign-ratio R]
                            [--foreign-floor N] [--other-words WORDS]
-                           [--exclude TEST_FILE]...
+                           [--exclude TEST_FILE]... [--keep LIST] [--loanword-min N]
 
-LANG is uk, bg or ca. Each CORPUS is a Leipzig archive
+LANG is uk, bg, ca or vi. Each CORPUS is a Leipzig archive
 (xxx_news_2024_1M.tar.gz), whose *-sentences.txt are counted, or a
 ParlaMint archive (ParlaMint-ES-CT.tgz), whose TEI speech segments in LANG
 are (those in other languages are left out). A sentence repeated across
@@ -22,7 +22,13 @@ letters with inner ' or - (’ ʼ ‘ ` count as ': м'ясо) and Catalan's l·
 (ŀl counts as l·l); a word with a letter outside the language's alphabet
 (Latin, ы in Ukrainian), of a foreign shape (ca: -ción), with a digit or,
 unless an acronym, with a letter three times in a row (sooo, hmmm) is left
-out. Case:
+out. Vietnamese: the list is one of syllables (written apart: Việt Nam),
+each tone in its old-style place (hoà, cuả read as hòa, của: vietnamese.py),
+and only spellings of a syllable's shape (no car, ddi) besides the words
+of --keep (Mátxcơva, km), acronyms and other words with a vowel seen
+--loanword-min times (default 300: covid, Messi); not such a word that
+Telex reads as a syllable as common (Lee: lê, Bar: bả): typed as Telex, it
+would stand. Case:
 - a word capitalised where a sentence or quote can't start, at least ten
   times as often as it is written in lowercase, is a name and keeps its
   capital (Київ); otherwise it is lowercase (віра, not the name Віра);
@@ -37,12 +43,15 @@ With --foreign (the Russian AOSP list; more than one may be given), a word
 of such a list much rarer in the corpus than in the list (its rank more
 than R times lower, default 300) is taken for a quote in that language and
 left out (что, человек), unless it is among the N commonest
-(--foreign-floor, default 5,000) or in the language's not_foreign set.
+(--foreign-floor, default 5,000) or in the language's not_foreign set
+(vi: or a syllable, or in --keep).
 The N most frequent words (default 250,000, as the other lists; fewer when
 words seen as often as the first one left out must go too) seen --min-count
 times or more (default 5: the tail below has more typos) get the
-frequencies of SCALE_WORDLIST by rank (an AOSP list), so that they sit on
-the same scale as the other languages' lists.
+frequencies of SCALE by rank (an AOSP list), so that they sit on the same
+scale as the other languages' lists; or, with SCALE `log`, f = 255 +
+ln(share of the words counted) / ln 1.15 (1–254): vi, whose syllables are
+used far more evenly than words.
 The same inputs give the same output, byte for byte.
 
 Counting 5M sentences takes about three minutes.
@@ -52,6 +61,7 @@ import argparse
 import collections
 import gzip
 import hashlib
+import math
 import os
 import re
 import sys
@@ -60,6 +70,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corpustext import (  # noqa: E402
     SENTENCE_END, STRETCHED, WORD, archive_texts, normalise, test_sentences, wordlist_entries, write_gz)
+import vietnamese as VI  # noqa: E402
 
 LANGS = {
     "uk": {"description": "Українська",
@@ -82,6 +93,14 @@ LANGS = {
            # Taken for French or Spanish by --foreign, but Catalan too:
            # Balearic sa, literary ans, Valencian este.
            "not_foreign": {"sa", "ans", "plus", "para", "este", "esta", "estos"}},
+    "vi": {"description": "Tiếng Việt",
+           "letters": VI.LETTERS,
+           # Not i: a list label or initial.
+           "single": "aàáảạeêếoôồổơờởuủừứyý",
+           "roman": "latin",
+           "fix": VI.old_tones,
+           "syllables": True,
+           "not_foreign": set()},
 }
 
 # A capital after these (or at the start) may just start a sentence or quote.
@@ -105,6 +124,8 @@ def sentences(paths, lang, other, excluded, stats):
     seen = set()
     for s in texts(paths, lang):
         s = normalise(s)
+        if "fix" in LANGS[lang]:
+            s = LANGS[lang]["fix"](s)
         h = hashlib.blake2b(s.encode(), digest_size=8).digest()
         if h in seen or s.strip() in excluded:
             continue
@@ -164,6 +185,43 @@ def choose(counts, lang, acronym_min):
     return out
 
 
+def syllables(entries, keep, loanword_min):
+    """The entries that are syllables or words of `keep`, and acronyms and
+    other words with a vowel seen `loanword_min` times (loanwords and names:
+    covid, Messi) unless Telex reads them as a syllable as common (Lee: lê,
+    bar: bả; virus stays)."""
+    found = collections.Counter()
+    for w, n, acronym in entries:
+        if not acronym and VI.is_syllable(w):
+            found[VI.tone_key(w)] += n
+    out = []
+    for e in entries:
+        word, n, acronym = e
+        if word.lower() in keep or (not acronym and VI.is_syllable(word)):
+            out.append(e)
+        elif ((acronym or (n >= loanword_min and re.search("[aeiouy]", VI.plain(word))))
+                and found[VI.read_telex(word)] < n):
+            out.append(e)
+    return out
+
+
+def read_keep(path):
+    """The lowercase words of a --keep file (# comments)."""
+    if not path:
+        return set()
+    with open(path, encoding="utf-8") as fh:
+        return {l.split("#", 1)[0].strip().lower() for l in fh} - {""}
+
+
+def frequencies(entries, total, scale):
+    """The f of the entries by rank: SCALE's (an AOSP list) or the log scale's."""
+    if scale == "log":
+        return [max(1, min(254, round(255 + math.log(n / total) / math.log(1.15)))) for _, n, _ in entries]
+    with gzip.open(scale, "rt", encoding="utf-8") as fh:
+        # f=0 marks profanity (build-dict.py), not a frequency.
+        return sorted((f for f in map(int, re.findall(r"\bf=(\d+)", fh.read())) if f), reverse=True)
+
+
 def ranks(path):
     """{lowercase word: rank} of an AOSP list, by frequency."""
     found = sorted(((e["word"], e["f"]) for e in wordlist_entries(path)), key=lambda e: -e[1])
@@ -188,13 +246,20 @@ def main():
     ap.add_argument("--foreign-floor", type=int, default=5000)
     ap.add_argument("--other-words", default="")
     ap.add_argument("--exclude", action="append", default=[])
+    # vi: words kept that are no syllable (vi.keep, # comments), and how
+    # often another word must be seen.
+    ap.add_argument("--keep")
+    ap.add_argument("--loanword-min", type=int, default=300)
     args = ap.parse_args()
+    keep = read_keep(args.keep)
     other = set(args.other_words.split(",")) - {""}
     excluded = test_sentences(args.exclude)
     stats = collections.Counter()
     words = choose(count(args.corpora, args.lang, other, excluded, stats), args.lang, args.acronym_min)
     entries = sorted(((w, n, a) for w, (n, a) in words.items() if n >= args.min_count),
                      key=lambda e: (-e[1], e[0]))
+    if LANGS[args.lang].get("syllables"):
+        entries = syllables(entries, keep, args.loanword_min)
     dropped = 0
     for path in args.foreign:
         foreign = ranks(path)
@@ -202,6 +267,8 @@ def main():
         for e in entries:
             r = foreign.get(e[0].lower())
             if (r and e[0] not in LANGS[args.lang]["not_foreign"]
+                    and e[0].lower() not in keep
+                    and not (LANGS[args.lang].get("syllables") and VI.is_syllable(e[0]))
                     and len(kept) + 1 > max(args.foreign_ratio * r, args.foreign_floor)):
                 dropped += 1
             else:
@@ -211,9 +278,7 @@ def main():
         # Words seen as often as the first one left out go too: no cut by spelling.
         last = entries[args.top][1]
         entries = [e for e in entries[:args.top] if e[1] > last]
-    with gzip.open(args.scale, "rt", encoding="utf-8") as fh:
-        # f=0 marks profanity (build-dict.py), not a frequency.
-        scale = sorted((f for f in map(int, re.findall(r"\bf=(\d+)", fh.read())) if f), reverse=True)
+    scale = frequencies(entries, sum(n for n, _ in words.values()), args.scale)
     lines = [f"dictionary=main:{args.lang},locale={args.lang},"
              f"description={LANGS[args.lang]['description']},date=0,version=1\n"]
     for i, (word, _, acronym) in enumerate(entries):

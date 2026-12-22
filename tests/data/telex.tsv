@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2026 ccontino84
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Letters typed, tab, the syllable they spell in Telex (its tone on any vowel);
+# -: no mark or tone in them, or a letter that isn't Vietnamese. Read by
+# engine-test (telex::read) and test-corpus-tools.py (vietnamese.read_telex).
+vieetj	việt
+VieetJ	việt
+ddi	đi
+awn	ăn
+hown	hơn
+tuw	tư
+w	ư
+wf	ừ
+nguwowif	người
+nguowif	người
+dduwowngf	đường
+dduowngf	đường
+truwowng	trương
+rowif	rời
+muwa	mưa
+muaw	mưa
+muaj	mụa
+quaw	quă
+quawng	quăng
+quyeenr	quyển
+quows	quớ
+hoawcj	hoặc
+cuuws	cứu
+ruouwj	rượu
+giuwx	giữ
+gif	gì
+xoong	xông
+# Marks after the syllable, or the tone before its end.
+vietej	việt
+vietje	việt
+tuoio	tuôi
+mauaf	mầu
+nguoiwf	người
+duongdwf	đường
+did	đi
+toansr	toản
+hoaf	hòa
+# Not ươ at a syllable's end; o twice in ngoéo.
+thuowr	thuở
+ngoeos	ngoéo
+ngoaof	ngoào
+# Letters with keys of their own.
+viêtj	việt
+viêt	viêt
+đươngf	đường
+đi	đi
+ngươif	người
+việt	việt
+# The last tone counts; z takes it away.
+toanfs	toán
+toanfsz	-
+vieetjz	viêt
+lee	lê
+bar	bả
+covid	-
+di	-
+sr	-
+trang	-
+mp3	-
+ça	-
+don't	-

@@ -5,7 +5,7 @@
 
 Usage: corpus-ngrams.py OUT_DIR ARCHIVE... [--exclude TEST_FILE]...
                         [--other-words WORDS] [--speech-lang LANG] [--segment-lang LANG]
-                        [--comma-below]
+                        [--comma-below] [--old-tones]
 
 Each ARCHIVE is a .tar.gz of the Leipzig Corpora Collection (its
 *-sentences.txt, `id<TAB>sentence`) or of ParlaMint (its plain-text *.txt
@@ -13,7 +13,8 @@ files under a year folder, `id<TAB>speech`; with --segment-lang, its TEI
 speech segments in that language instead: ParlaMint-ES-CT's Catalan ones).
 Speeches are split into sentences, read as leipzig-wordlist.py reads them
 (NFC, no stress marks, one kind of apostrophe; with --comma-below,
-Romanian ş ţ as ș ț, the spelling of the AOSP list). Left out:
+Romanian ş ţ as ș ț, the spelling of the AOSP list; with --old-tones,
+Vietnamese hoà as hòa: vietnamese.py). Left out:
 - a sentence seen before, digits aside (page text repeated with a date);
 - a sentence of the test sets (--exclude);
 - a sentence with many words of --other-words (comma-separated: the
@@ -55,6 +56,7 @@ import tarfile
 # python3 -I leaves this folder out of sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corpustext import SENTENCE_END, TOKEN, archive_texts, normalise, test_sentences  # noqa: E402
+import vietnamese  # noqa: E402
 
 SPEAKER = re.compile(r"\[[^\]\[:]{1,80}:\s*")
 RUN_TOGETHER = re.compile(r"[a-zäöåšž]{4}[A-ZÄÖÅŠŽ][a-zäöåšž]{3}")
@@ -91,14 +93,15 @@ def other_speeches(path, lang):
     return {s for s, name in langs.items() if name not in names}
 
 
-def texts(path, segment_lang=None, comma_below=False):
-    """archive_texts(), normalised."""
+def texts(path, segment_lang=None, fix=None):
+    """archive_texts(), normalised; fix: a spelling change (--comma-below,
+    --old-tones)."""
     for speech, line in archive_texts(path, segment_lang):
         s = normalise(line)
-        yield speech, s.translate(COMMA_BELOW) if comma_below else s
+        yield speech, fix(s) if fix else s
 
 
-def sentences(archives, excluded, other, stats, speech_lang=None, comma_below=False, other_speeches_only=False,
+def sentences(archives, excluded, other, stats, speech_lang=None, fix=None, other_speeches_only=False,
               segment_lang=None):
     """The sentences to count, each as its list of words (None where a
     word was left out); stats["other"] counts those in the other language.
@@ -110,7 +113,7 @@ def sentences(archives, excluded, other, stats, speech_lang=None, comma_below=Fa
         skip = other_speeches(path, speech_lang) if speech_lang and PARLAMINT_ARCHIVE.match(os.path.basename(path)) \
             else frozenset()
         stats["other speeches"] += len(skip)
-        for speech, text in texts(path, segment_lang, comma_below):
+        for speech, text in texts(path, segment_lang, fix):
             if (speech in skip) != other_speeches_only:
                 continue
             for sentence in SENTENCE_END.split(SPEAKER.sub("[", text)):
@@ -214,25 +217,32 @@ def main():
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--other-words", default="")
     ap.add_argument("--speech-lang")
-    ap.add_argument("--comma-below", action="store_true")
+    fixes = ap.add_mutually_exclusive_group()
+    fixes.add_argument("--comma-below", action="store_true")
+    fixes.add_argument("--old-tones", action="store_true")
     ap.add_argument("--segment-lang")
     args = ap.parse_args()
 
     excluded = test_sentences(args.exclude)
+    fix = None
     if args.comma_below:
-        excluded = {l.translate(COMMA_BELOW) for l in excluded}
+        fix = lambda s: s.translate(COMMA_BELOW)  # noqa: E731
+    elif args.old_tones:
+        fix = vietnamese.old_tones
+    if fix:
+        excluded = {fix(l) for l in excluded}
     other = set(args.other_words.split(",")) - {""}
 
     stats = collections.Counter()
     parts_dir = os.path.join(args.out_dir, "parts")
-    counts = count(sentences(args.archives, excluded, other, stats, args.speech_lang, args.comma_below,
+    counts = count(sentences(args.archives, excluded, other, stats, args.speech_lang, fix,
                              segment_lang=args.segment_lang), parts_dir)
     kept = write(args.out_dir, *counts)
     shutil.rmtree(parts_dir)
     if args.speech_lang:
         parlamint = [a for a in args.archives if PARLAMINT_ARCHIVE.match(os.path.basename(a))]
         left_out = collections.Counter(w.lower() for found in sentences(
-            parlamint, excluded, other, collections.Counter(), args.speech_lang, args.comma_below, True) for w in found if w)
+            parlamint, excluded, other, collections.Counter(), args.speech_lang, fix, True) for w in found if w)
         with open(os.path.join(args.out_dir, "other-words.tsv"), "w", encoding="utf-8") as fh:
             for w, c in sorted(left_out.items(), key=lambda e: (-e[1], e[0])):
                 fh.write(f"{w}\t{c}\n")

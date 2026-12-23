@@ -388,7 +388,6 @@ Teen
 Theodor
 thrash
 Youth
-Łódź
 Bird
 den
 Glen
@@ -1070,7 +1069,6 @@ maxis
 Mengla
 Metropolis
 meuf
-Michał
 mitochondriale
 montai
 Médor
@@ -1192,7 +1190,6 @@ Vangelis
 Waouh
 Week
 Werst
-Wrocław
 Zidane
 Adekar
 Amazighs

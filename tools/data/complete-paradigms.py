@@ -134,8 +134,8 @@ def main():
             # Every form of this verb: an accent variant that is one of them
             # (it: parlò, past, next to parlo, present) blocks nothing.
             paradigm = {join(stem, e, c, spell) for c in group for t in c["tenses"].values() for e in t}
-            tense_names = {t for c in group for t in c["tenses"]}
-            for tense in tense_names:
+            # In the order of the file: a form of two tenses goes to the first.
+            for tense in dict.fromkeys(t for c in group for t in c["tenses"]):
                 options = []
                 for c in group:
                     if tense not in c["tenses"]:

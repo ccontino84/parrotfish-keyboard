@@ -59,7 +59,7 @@ import sys
 # python3 -I leaves this folder out of sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corpustext import (  # noqa: E402
-    SENTENCE_END, STRETCHED, WORD, archive_texts, normalise, test_sentences, wordlist_entries)
+    SENTENCE_END, STRETCHED, WORD, archive_texts, normalise, test_sentences, wordlist_entries, write_gz)
 
 LANGS = {
     "uk": {"description": "Українська",
@@ -220,8 +220,7 @@ def main():
         f = scale[min(i, len(scale) - 1)]
         flags = "abbreviation" if acronym else ""
         lines.append(f" word={word},f={f},flags={flags},originalFreq={f}\n")
-    with open(args.out, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0) as out:
-        out.write("".join(lines).encode("utf-8"))
+    write_gz(args.out, "".join(lines))
     print(f"{args.out}: {len(entries)} words (of {len(words)}; {dropped} foreign dropped); "
           f"the last seen {entries[-1][1]} times; {stats['sentences']} sentences, "
           f"{stats['other']} in the other language left out", file=sys.stderr)

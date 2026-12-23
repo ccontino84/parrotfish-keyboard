@@ -37,18 +37,13 @@ their spelling from the wordlist.
 
 import argparse
 import collections
-import gzip
 import os
-import re
 import sys
 
 # python3 -I leaves this folder out of sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import corpustext  # noqa: E402
-from corpustext import APOSTROPHES, TOKEN, lines, read_list, test_sentences, wordlist_entries  # noqa: E402
-
-# Here a ] after the full stop doesn't end the sentence.
-SENTENCE_END = re.compile(corpustext.SENTENCE_END.pattern.replace(r"\]", ""))
+from corpustext import (  # noqa: E402
+    APOSTROPHES, SENTENCE_END, TOKEN, lines, read_list, test_sentences, wordlist_entries, write_gz)
 
 
 def main():
@@ -135,23 +130,22 @@ def main():
             spelling[k] = t
 
     keep_prev = ["<s>"] + [w for w, _ in unigram.most_common() if w in known][:args.prev]
-    with gzip.open(args.out, "wt", encoding="utf-8", compresslevel=9) as fh:
-        top = [(w, c) for w, c in unigram.most_common(200) if w in known][:args.next * 2]
-        fh.write(f"<any>\t*\t{int(sum(unigram.values()))}\n")
-        for w, c in top:
-            fh.write(f"<any>\t{spelling.get(w, w)}\t{int(c)}\n")
-        for prev in keep_prev:
-            nexts = pairs.get(prev)
-            if not nexts:
-                continue
-            chosen = [(w, c) for w, c in nexts.most_common(args.next * 4)
-                      if w in known and c >= args.min_count][:args.next]
-            if not chosen:
-                continue
-            fh.write(f"{prev}\t*\t{int(totals[prev])}\n")
-            fh.write(f"{prev}\t+\t{max(len(nexts), types[prev])}\n")
-            for w, c in chosen:
-                fh.write(f"{prev}\t{spelling.get(w, w)}\t{int(c)}\n")
+    out = [f"<any>\t*\t{int(sum(unigram.values()))}\n"]
+    for w, c in [(w, c) for w, c in unigram.most_common(200) if w in known][:args.next * 2]:
+        out.append(f"<any>\t{spelling.get(w, w)}\t{int(c)}\n")
+    for prev in keep_prev:
+        nexts = pairs.get(prev)
+        if not nexts:
+            continue
+        chosen = [(w, c) for w, c in nexts.most_common(args.next * 4)
+                  if w in known and c >= args.min_count][:args.next]
+        if not chosen:
+            continue
+        out.append(f"{prev}\t*\t{int(totals[prev])}\n")
+        out.append(f"{prev}\t+\t{max(len(nexts), types[prev])}\n")
+        for w, c in chosen:
+            out.append(f"{prev}\t{spelling.get(w, w)}\t{int(c)}\n")
+    write_gz(args.out, "".join(out))
 
 
 if __name__ == "__main__":

@@ -55,7 +55,7 @@ know the language. Building and testing are described in
 | `data/rules/xx.rules` | spelling rules and generator settings (`data/README.md`); for languages with many forms per word, `suffix` and `compound` rules |
 | `data/rules/xx.keep`, `.lowercase`, `.shorthands`, `.paradigms` | optional, by hand (same table) |
 | `data/CMakeLists.txt` | `xx:<AOSP name>` in `PARROTFISH_LANGUAGES` (`xx:<folder>/xx` for a list outside `data/aosp/`) |
-| `tools/data/regenerate-lists.sh` | `xx` in `ALL`; its Common Voice folder in `cvdir` and Tatoeba code in `tatoeba` if they differ from `xx` |
+| `tools/data/regenerate-lists.sh` | `xx` in `ALL`, not in `OTHERS` (its list would take shared words out of the other languages' supplements); its Common Voice folder in `cvdir` and Tatoeba code in `tatoeba` if they differ from `xx` |
 | `tools/pf` | `xx` in `LANGUAGES`; `layout_of` and `language_group` if it isn't typed on QWERTY or goes with other languages |
 | `tests/data/sentences-xx.txt`, `tatoeba-xx.txt` | test sentences drawn with `tools/data/sample-sentences.py` (commands in `tests/data/README.md`); note them in that README |
 

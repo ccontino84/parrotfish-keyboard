@@ -26,6 +26,9 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   language: *Auto (拼音)* then types the letters as they are.
 - *Space before ! ? : ;* is now in *Typing languages*, under French while
   it is on.
+- Updated dictionaries for Greek (a few more next words), German, Spanish,
+  French and Romanian (tiny corrections): update them in *Typing
+  languages*.
 
 ### Fixed
 

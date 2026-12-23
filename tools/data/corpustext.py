@@ -14,6 +14,7 @@ import re
 import sys
 import tarfile
 import unicodedata
+import zlib
 
 # A word: letters with inner ' or -; Catalan's punt volat joins l·l (col·legi).
 WORD = re.compile(r"[^\W\d_]+(?:(?:['\-]|(?<=[lL])·(?=[lL]))[^\W\d_]+)*")
@@ -120,6 +121,20 @@ def archive_texts(path, segment_lang=None):
                 for lang, text in TEI_SEGMENT.findall(xml):
                     if lang == segment_lang:
                         yield "", html.unescape(text)
+
+
+def write_gz(path, text):
+    """Writes `text` to a .gz without a date. A file that holds it already
+    stays as it is: another zlib packs the same text differently."""
+    data = text.encode("utf-8")
+    try:
+        with gzip.open(path, "rb") as fh:
+            if fh.read() == data:
+                return
+    except (OSError, EOFError, zlib.error):   # none yet, or a broken one
+        pass
+    with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0) as out:
+        out.write(data)
 
 
 # Wordlists and counts

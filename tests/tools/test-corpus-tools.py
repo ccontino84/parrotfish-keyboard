@@ -88,6 +88,24 @@ class CorpusText(unittest.TestCase):
         (pattern, new, flags), = corpustext.respell_rules(rules)
         self.assertEqual((pattern.sub(new, "enjôo"), flags), ("enjoo", {"always"}))
 
+    def test_write_gz(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d, "a.gz")
+            corpustext.write_gz(path, "è\n")
+            made = path.read_bytes()
+            self.assertEqual(gzip.decompress(made).decode(), "è\n")
+            self.assertEqual(made[4:8], bytes(4))   # no date
+            # Packed differently, the same text: left alone.
+            other = gzip.compress("è\n".encode(), compresslevel=1, mtime=5)
+            path.write_bytes(other)
+            corpustext.write_gz(path, "è\n")
+            self.assertEqual(path.read_bytes(), other)
+            corpustext.write_gz(path, "é\n")
+            self.assertEqual(gzip.decompress(path.read_bytes()).decode(), "é\n")
+            path.write_bytes(made[:10] + b"\xff\xff" + made[12:])   # broken
+            corpustext.write_gz(path, "è\n")
+            self.assertEqual(path.read_bytes(), made)
+
 
 class CorpusNgrams(unittest.TestCase):
     def setUp(self):
@@ -181,6 +199,27 @@ class CorpusForms(unittest.TestCase):
         self.assertEqual(found & {"ikkje", "byane", "vegen"}, {"vegen"})
 
 
+class CompleteParadigms(unittest.TestCase):
+    def test_same_output_every_run(self):
+        """A form of two tenses (the Italian -aste) is labelled by the first,
+        whatever Python's hash seed."""
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            wordlist(d / "list.gz", {"parlare": 150, "parlando": 120, "parlai": 90, "parlò": 110, "parlassi": 80,
+                                     "parlasse": 85})
+            (d / "it.supplement").write_text("", encoding="utf-8")
+            (d / "it.paradigms").write_text("class are are ando\n"
+                                            "tense past: ai asti ò ammo aste arono\n"
+                                            "tense subjunctive-past: assi asse assimo aste assero\n", encoding="utf-8")
+            (d / "counts.tsv").write_text("parlare\t50\tparlare\t50\t50\nparlò\t9\tparlò\t9\t9\n", encoding="utf-8")
+            for seed in range(6):
+                # Without -I, which ignores PYTHONHASHSEED.
+                subprocess.run([sys.executable, str(TOOLS / "complete-paradigms.py"), "it", *(str(d / f) for f in (
+                    "list.gz", "it.supplement", "counts.tsv")), str(d), str(d / "it.forms")],
+                    check=True, capture_output=True, env={**os.environ, "PYTHONHASHSEED": str(seed)})
+                self.assertIn("parlaste\t1\tparlare past (are)", (d / "it.forms").read_text(encoding="utf-8"))
+
+
 class LeipzigWordlist(unittest.TestCase):
     """leipzig-wordlist.py ca, from a Leipzig archive and a ParlaMint one."""
 
@@ -253,6 +292,12 @@ class CountPairs(unittest.TestCase):
         self.assertNotIn(("и", "том"), found)        # the name goes
         self.assertNotIn(("и", "знает"), found)      # no pair across it
         self.assertNotIn(("том", "знает"), found)
+
+    def test_bracket_ends_a_sentence(self):
+        (self.dir / "text.txt").write_text("[Первый том.] И знает.\n" * 3, encoding="utf-8")
+        found = self.rows()
+        self.assertIn(("<s>", "и"), found)
+        self.assertNotIn(("том", "и"), found)
 
 
 if __name__ == "__main__":

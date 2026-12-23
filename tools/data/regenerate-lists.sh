@@ -13,7 +13,7 @@
 # news-text languages (newstext) the Leipzig corpora and ParlaMint into
 # CORPUS_DIR first. --reuse-counts keeps the word counts made by an earlier run
 # (CORPUS_DIR/<src>-{cv,tatoeba,all}.tsv; the Catalan wordlist is always
-# rebuilt). Without LANG, all languages.
+# rebuilt): not after a change of what counts as a word. Without LANG, all languages.
 # Review the diff of data/rules afterwards.
 set -eu
 C=$1
@@ -22,6 +22,10 @@ cd "$(dirname "$0")/../.."
 mkdir -p "$C" build/data
 
 ALL="en it de es fr pt_BR pt_PT nl sv da nb ro fi pl cs sl hr ru uk bg el ca"
+# The languages whose common words stay out of the others' supplements
+# (find-supplement.py --other). Not a new language: its list would also take
+# out words they share (WhatsApp, app).
+OTHERS="en it de es fr pt_BR pt_PT nl sv da nb ro fi pl cs sl hr ru uk bg el"
 # Polish word forms (sgjp-forms.py): Morfeusz 2's SGJP data of this date.
 SGJP=sgjp-20261115
 # Word forms and pairs from news and parliament text (corpus-ngrams.py):
@@ -143,7 +147,7 @@ for s in $(for l in $LANGS; do src $l; done | sort -u); do
 done
 wait
 
-# The Catalan wordlist first: every language's lists read it. Spanish,
+# The Catalan wordlist first: its lists below read it. Spanish,
 # French and English words of names and quotes are left out (--foreign).
 case " $LANGS " in *" ca "*)
     python3 -I tools/data/leipzig-wordlist.py ca "$(aosp es)" "$(aosp ca)" \
@@ -166,10 +170,9 @@ done
 
 for l in $LANGS; do
     s=$(src $l)
-    # Common words of the other languages are not added to this one (the
-    # other Portuguese list is the same language).
+    # The other Portuguese list is the same language.
     others=""
-    for m in $ALL; do
+    for m in $OTHERS; do
         [ $(src $m) = $s ] || others="$others --other $(aosp $m) --other-counts $C/$(src $m)-all.tsv"
     done
     # Old spellings first: the other lists read the dictionary with them.

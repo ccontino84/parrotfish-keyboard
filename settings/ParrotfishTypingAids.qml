@@ -35,13 +35,6 @@ Page {
                 description: qsTr("Space twice after a word types a period")
             }
 
-            // The handler applies it to French text only.
-            SettingSwitch {
-                key: "space-before-punctuation"
-                text: qsTr("Space before ! ? : ;")
-                description: qsTr("In French text, keeps the space after a picked suggestion")
-            }
-
             SettingSwitch {
                 key: "replace-emoticons"
                 text: qsTr("Replace emoticons")

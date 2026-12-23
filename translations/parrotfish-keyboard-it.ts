@@ -312,23 +312,6 @@
         <translation>Le tastiere latine seguono la lingua in cui scrivi.</translation>
     </message>
     <message>
-        <source>Keys</source>
-        <translation>Tasti</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Automatici</translation>
-    </message>
-    <message>
-        <source>%1 keys</source>
-        <extracomment>%1: a language&apos;s name in that language, e.g. Български</extracomment>
-        <translation>Tasti: %1</translation>
-    </message>
-    <message>
-        <source>A key on the keyboard switches between them</source>
-        <translation>Un tasto sulla tastiera passa dall'una all'altra</translation>
-    </message>
-    <message>
         <source>Tap a language to turn it on.</source>
         <translation>Tocca una lingua per attivarla.</translation>
     </message>
@@ -809,10 +792,6 @@
         <translation>Punto con doppio spazio</translation>
     </message>
     <message>
-        <source>Space before ! ? : ;</source>
-        <translation>Spazio prima di ! ? : ;</translation>
-    </message>
-    <message>
         <source>Replace emoticons</source>
         <translation>Sostituisci le emoticon</translation>
     </message>
@@ -823,10 +802,6 @@
     <message>
         <source>Space twice after a word types a period</source>
         <translation>Due spazi dopo una parola scrivono un punto</translation>
-    </message>
-    <message>
-        <source>In French text, keeps the space after a picked suggestion</source>
-        <translation>Nel testo francese, mantiene lo spazio dopo un suggerimento scelto</translation>
     </message>
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
@@ -961,6 +936,34 @@
     <message>
         <source>Say the replacement</source>
         <translation>Pronuncia la sostituzione</translation>
+    </message>
+</context>
+<context>
+    <name>languageoptions</name>
+    <message>
+        <source>Keys</source>
+        <translation>Tasti</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatici</translation>
+    </message>
+    <message>
+        <source>%1 keys</source>
+        <extracomment>%1: a language's name in that language, e.g. Български</extracomment>
+        <translation>Tasti: %1</translation>
+    </message>
+    <message>
+        <source>A key on the keyboard switches between them</source>
+        <translation>Un tasto sulla tastiera passa dall'una all'altra</translation>
+    </message>
+    <message>
+        <source>Space before ! ? : ;</source>
+        <translation>Spazio prima di ! ? : ;</translation>
+    </message>
+    <message>
+        <source>In French text, keeps the space after a picked suggestion</source>
+        <translation>Nel testo francese, mantiene lo spazio dopo un suggerimento scelto</translation>
     </message>
 </context>
 </TS>

@@ -7,6 +7,7 @@ import MeeGo.Connman 0.2
 import Sailfish.Silica 1.0
 import Parrotfish.Keyboard 1.0
 import "arrangements.js" as Arr
+import "languageoptions.js" as LanguageOptions
 
 // Every page loads and shows what dconf holds. run.sh's data: fr, uk, bg and
 // el not installed (to download), a downloaded de that is not this
@@ -221,16 +222,14 @@ Item {
             byLabel(a, "Accent on long press").clicked(null)
             compare(Dconf.values["/apps/parrotfish-keyboard/long-press-accent"], true)
             verify(byLabel(a, "Long-press menu delay") === null, "on the Typing page")
-            var french = byLabel(a, "Space before ! ? : ;")
-            verify(french.enabled, "also without French: the description says where it applies")
-            compare(french.description, "In French text, keeps the space after a picked suggestion")
+            verify(byLabel(a, "Space before ! ? : ;") === null, "on the Typing languages page")
             a.destroy()
             Dconf.values = {"/apps/parrotfish-keyboard/long-press-accent": true}
             p = load("ParrotfishTyping.qml")
             compare(byLabel(p, "Typing aids").value, "3 on")
             Dconf.values = {"/apps/parrotfish-keyboard/space-before-punctuation": true,
-                            "/apps/parrotfish-keyboard/languages": "en"}
-            compare(byLabel(p, "Typing aids").value, "2 on", "without French it does nothing: not counted")
+                            "/apps/parrotfish-keyboard/languages": "fr"}
+            compare(byLabel(p, "Typing aids").value, "2 on", "French's option isn't one of them")
             verify(byLabel(p, "Drag Backspace to delete words") === null, "on the Gestures page")
             var delay = byLabel(p, "Long-press menu delay")
             compare(delay.value, 400, "the default")
@@ -491,7 +490,7 @@ Item {
         function test_updates() {
             var p = load("ParrotfishLanguages.qml")
             verify(row(p, "de", true) !== null, "de's update")
-            compare(row(p, "de").language.source, "download", "tried first, though not this release's")
+            verify(row(p, "de").downloadUsed, "tried first, though not this release's")
             compare(p.updateCount, 1)
             p.destroy()
         }
@@ -516,13 +515,44 @@ Item {
             p.destroy()
         }
 
-        // The page's Keys choice has the layout's rows (arrangements.js).
+        // The Keys choice has the layout's rows (arrangements.js).
         function test_keySets() {
+            var keys = LanguageOptions.options().filter(function(o) { return o.key.indexOf("fixed-keys-") === 0 })
+            compare(keys.length, 1)
+            compare(keys[0].values, [""].concat(Arr.keySets(keys[0].key.slice("fixed-keys-".length))))
+        }
+
+        // A language's option: under its row while it is on; an alphabet's: in its section.
+        function test_languageOption() {
             var p = load("ParrotfishLanguages.qml")
-            for (var script in p.keySets)
-                compare(p.keySets[script].codes, Arr.keySets(p.keySets[script].layout), script)
             compare(p.languageName("uk"), "Українська")
+            verify(byLabel(p, "Space before ! ? : ;") === null, "French not installed")
             p.destroy()
+            p = load("ParrotfishLanguages.qml", {"options": [
+                {"language": "it", "key": "a", "label": "For it", "description": ""},
+                {"script": "Latn", "key": "b", "label": "For Latin", "description": ""},
+                {"script": "Grek", "key": "c", "label": "For Greek", "description": ""}]})
+            verify(byLabel(p, "For it") === null, "Italian is off")
+            verify(byLabel(p, "For Latin") !== null)
+            verify(byLabel(p, "For Greek") === null, "no Greek section")
+            row(p, "it").clicked(null)
+            var option = byLabel(p, "For it")
+            verify(option !== null, "on")
+            var it = row(p, "it")
+            tryVerify(function() { return option.mapToItem(p, 0, 0).y === it.mapToItem(p, 0, 0).y + it.height }, 2000,
+                      "right under it")
+            row(p, "it").clicked(null)
+            verify(byLabel(p, "For it") === null, "off again")
+            p.destroy()
+            var french = LanguageOptions.options().filter(function(o) { return o.language === "fr" })[0]
+            var o = load("LanguageOption.qml", {"option": french})
+            var space = byLabel(o, "Space before ! ? : ;")
+            verify(!space.checked, "off by default")
+            compare(space.description, "In French text, keeps the space after a picked suggestion")
+            space.clicked()
+            compare(Dconf.values["/apps/parrotfish-keyboard/space-before-punctuation"], true)
+            verify(space.checked)
+            o.destroy()
         }
 
         // A download's states, and what a tap does in each.

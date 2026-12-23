@@ -312,23 +312,6 @@
         <translation>拉丁字母键盘会跟随你正在输入的语言。</translation>
     </message>
     <message>
-        <source>Keys</source>
-        <translation>按键</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>自动</translation>
-    </message>
-    <message>
-        <source>%1 keys</source>
-        <extracomment>%1: a language&apos;s name in that language, e.g. Български</extracomment>
-        <translation>%1 按键</translation>
-    </message>
-    <message>
-        <source>A key on the keyboard switches between them</source>
-        <translation>键盘上的一个按键可在它们之间切换</translation>
-    </message>
-    <message>
         <source>Tap a language to turn it on.</source>
         <translation>轻触一种语言即可开启。</translation>
     </message>
@@ -805,10 +788,6 @@
         <translation>双击空格输入句号</translation>
     </message>
     <message>
-        <source>Space before ! ? : ;</source>
-        <translation>在 ! ? : ; 前加空格</translation>
-    </message>
-    <message>
         <source>Replace emoticons</source>
         <translation>替换表情符号</translation>
     </message>
@@ -819,10 +798,6 @@
     <message>
         <source>Space twice after a word types a period</source>
         <translation>在词语后连按两次空格输入句号</translation>
-    </message>
-    <message>
-        <source>In French text, keeps the space after a picked suggestion</source>
-        <translation>在法语文本中，保留所选建议后的空格</translation>
     </message>
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
@@ -957,6 +932,34 @@
     <message>
         <source>Say the replacement</source>
         <translation>说出替换内容</translation>
+    </message>
+</context>
+<context>
+    <name>languageoptions</name>
+    <message>
+        <source>Keys</source>
+        <translation>按键</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>%1 keys</source>
+        <extracomment>%1: a language's name in that language, e.g. Български</extracomment>
+        <translation>%1 按键</translation>
+    </message>
+    <message>
+        <source>A key on the keyboard switches between them</source>
+        <translation>键盘上的一个按键可在它们之间切换</translation>
+    </message>
+    <message>
+        <source>Space before ! ? : ;</source>
+        <translation>在 ! ? : ; 前加空格</translation>
+    </message>
+    <message>
+        <source>In French text, keeps the space after a picked suggestion</source>
+        <translation>在法语文本中，保留所选建议后的空格</translation>
     </message>
 </context>
 </TS>

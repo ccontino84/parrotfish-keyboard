@@ -312,23 +312,6 @@
         <translation>Latinske tastaturer følger det sprog, du skriver på.</translation>
     </message>
     <message>
-        <source>Keys</source>
-        <translation>Taster</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Automatisk</translation>
-    </message>
-    <message>
-        <source>%1 keys</source>
-        <extracomment>%1: a language&apos;s name in that language, e.g. Български</extracomment>
-        <translation>Taster: %1</translation>
-    </message>
-    <message>
-        <source>A key on the keyboard switches between them</source>
-        <translation>En tast på tastaturet skifter mellem dem</translation>
-    </message>
-    <message>
         <source>Tap a language to turn it on.</source>
         <translation>Tryk på et sprog for at slå det til.</translation>
     </message>
@@ -809,10 +792,6 @@
         <translation>Punktum ved dobbelt mellemrum</translation>
     </message>
     <message>
-        <source>Space before ! ? : ;</source>
-        <translation>Mellemrum før ! ? : ;</translation>
-    </message>
-    <message>
         <source>Replace emoticons</source>
         <translation>Erstat emotikoner</translation>
     </message>
@@ -823,10 +802,6 @@
     <message>
         <source>Space twice after a word types a period</source>
         <translation>To mellemrum efter et ord skriver et punktum</translation>
-    </message>
-    <message>
-        <source>In French text, keeps the space after a picked suggestion</source>
-        <translation>Beholder i fransk tekst mellemrummet efter et valgt forslag</translation>
     </message>
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
@@ -961,6 +936,34 @@
     <message>
         <source>Say the replacement</source>
         <translation>Sig erstatningen</translation>
+    </message>
+</context>
+<context>
+    <name>languageoptions</name>
+    <message>
+        <source>Keys</source>
+        <translation>Taster</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisk</translation>
+    </message>
+    <message>
+        <source>%1 keys</source>
+        <extracomment>%1: a language's name in that language, e.g. Български</extracomment>
+        <translation>Taster: %1</translation>
+    </message>
+    <message>
+        <source>A key on the keyboard switches between them</source>
+        <translation>En tast på tastaturet skifter mellem dem</translation>
+    </message>
+    <message>
+        <source>Space before ! ? : ;</source>
+        <translation>Mellemrum før ! ? : ;</translation>
+    </message>
+    <message>
+        <source>In French text, keeps the space after a picked suggestion</source>
+        <translation>Beholder i fransk tekst mellemrummet efter et valgt forslag</translation>
     </message>
 </context>
 </TS>

@@ -58,7 +58,7 @@ if(PARROTFISH_PLUGIN)
                   settings/SettingSlider.qml settings/KeyboardPreview.qml
                   settings/ParrotfishVoice.qml settings/ParrotfishMobileData.qml settings/LanguageGetItem.qml
                   settings/ChineseGetItem.qml settings/DownloadRow.qml settings/InstalledRow.qml
-                  settings/TypingLanguages.qml
+                  settings/TypingLanguages.qml settings/LanguageOption.qml settings/languageoptions.js
             DESTINATION ${PARROTFISH_DATA_DIR}/settings)
 endif()
 

@@ -15,15 +15,12 @@ Page {
         id: learnedWords
     }
 
-    // How many switches of ParrotfishTypingAids.qml are on: not those that do
-    // nothing now (disabled there).
-    readonly property bool french: typing.codes.indexOf("fr") >= 0
-    readonly property int aidsOn: [autocaps.on, doubleSpacePeriod.on, spaceBefore.on && french, replaceEmoticons.on,
-                                   accentFirst.on].filter(function(on) { return on }).length
+    // How many switches of ParrotfishTypingAids.qml are on.
+    readonly property int aidsOn: [autocaps.on, doubleSpacePeriod.on, replaceEmoticons.on, accentFirst.on]
+                                  .filter(function(on) { return on }).length
 
     SettingFlag { id: autocaps; name: "automatic-capitals"; byDefault: true }
     SettingFlag { id: doubleSpacePeriod; name: "double-space-period"; byDefault: true }
-    SettingFlag { id: spaceBefore; name: "space-before-punctuation" }
     SettingFlag { id: replaceEmoticons; name: "replace-emoticons" }
     SettingFlag { id: accentFirst; name: "long-press-accent" }
 

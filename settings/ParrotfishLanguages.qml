@@ -8,6 +8,7 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Parrotfish.Keyboard 1.0
+import "languageoptions.js" as LanguageOptions
 
 Page {
     id: page
@@ -18,20 +19,15 @@ Page {
     readonly property var layoutNames: ({ "Latn": "Auto (QWERTY)", "Cyrl": "Auto (Кириллица)", "Grek": "Auto (Ελληνικά)",
                                               "Hans": "Auto (拼音)" })
     readonly property string chineseNote: qsTr("For the 拼音 keyboard")
-    // An alphabet with rows for more than one language: its layout's
-    // arrangement and those languages (as arrangements.js keySets: tst_settings).
-    readonly property var keySets: ({ "Cyrl": { "layout": "jcuken", "codes": ["ru", "uk", "bg"] } })
+    property var options: LanguageOptions.options()
     function languageName(code) {
         return Languages.names([code]) || code
     }
-    function count(script) {
-        var n = 0
-        for (var i = 0; i < typed.length; ++i)
-            n += Languages.script(typed[i]) === script ? 1 : 0
-        return n
-    }
     function scriptName(script) {
         return script === "Cyrl" ? qsTr("Cyrillic") : script === "Grek" ? qsTr("Greek") : qsTr("Latin")
+    }
+    function typedIn(script) {
+        return typed.filter(function(code) { return Languages.script(code) === script })
     }
     function countIn(script, key) {
         var n = 0
@@ -145,7 +141,7 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                visible: page.count("Latn") > Languages.comfortable
+                visible: page.typedIn("Latn").length > Languages.comfortable
                 wrapMode: Text.Wrap
                 color: Theme.highlightColor
                 font.pixelSize: Theme.fontSizeSmall
@@ -190,36 +186,16 @@ Page {
                         text: page.scriptName(scriptSection.script)
                     }
 
-                    // Its rows: automatic (one language on: its own; else the
-                    // switch key's) or one language's, without the key.
-                    Loader {
-                        width: parent.width
-                        active: page.keySets[scriptSection.script] !== undefined
-                        sourceComponent: SettingCombo {
-                            readonly property var keySet: page.keySets[scriptSection.script]
-                            key: "fixed-keys-" + keySet.layout
-                            label: qsTr("Keys")
-                            values: [""].concat(keySet.codes)
-                            texts: {
-                                var out = [qsTr("Automatic")]
-                                for (var i = 0; i < keySet.codes.length; ++i)
-                                    out.push(page.languageName(keySet.codes[i]))
-                                return out
-                            }
-                            // Automatic: one language on, its keys; else a key switches.
-                            descriptions: {
-                                var on = []
-                                for (var i = 0; i < page.typed.length; ++i)
-                                    if (Languages.script(page.typed[i]) === scriptSection.script)
-                                        on.push(page.typed[i])
-                                //: %1: a language's name in that language, e.g. Български
-                                var line = on.length === 1 ? qsTr("%1 keys").arg(page.languageName(on[0]))
-                                                           : qsTr("A key on the keyboard switches between them")
-                                var out = [line]
-                                for (var j = 0; j < keySet.codes.length; ++j)
-                                    out.push("")
-                                return out
-                            }
+                    Repeater {
+                        model: page.options.length
+
+                        LanguageOption {
+                            option: page.options[index]
+                            typed: page.typedIn(option.script)
+                            languageName: page.languageName
+                            width: parent.width
+                            active: option.script === scriptSection.script
+                            visible: active
                         }
                     }
 
@@ -232,7 +208,7 @@ Page {
                         font.pixelSize: Theme.fontSizeSmall
                         text: scriptSection.installed === 0 ? qsTr("No languages yet: download one below.")
                               : !scriptSection.layoutOn ? qsTr("Turn on %1 in Keyboards to type these.").arg(page.layoutNames[scriptSection.script])
-                              : page.count(scriptSection.script) > 0 ? ""
+                              : page.typedIn(scriptSection.script).length > 0 ? ""
                               : typing.isOff(scriptSection.script) ? ""
                               : qsTr("Tap a language to turn it on.")
                     }
@@ -240,21 +216,42 @@ Page {
                     Repeater {
                         model: page.languageCount
 
-                        InstalledRow {
+                        Column {
+                            id: languageItem
+
                             readonly property var language: Languages.all[index]
 
-                            languagesPage: page
+                            width: parent.width
                             visible: language.installed && language.script === scriptSection.script
-                            code: language.code
-                            name: language.name
-                            on: page.typed.indexOf(code) >= 0
-                            layoutOn: scriptSection.layoutOn
-                            packaged: language.packaged
-                            downloaded: language.downloaded
-                            downloadUsed: language.source === "download"
-                            experimental: language.experimental
-                            onToggled: typing.setOn(code, !on)
-                            onRemoved: LanguageDownloads.remove(code)
+
+                            InstalledRow {
+                                id: languageRow
+                                languagesPage: page
+                                code: languageItem.language.code
+                                name: languageItem.language.name
+                                on: page.typed.indexOf(code) >= 0
+                                layoutOn: scriptSection.layoutOn
+                                packaged: languageItem.language.packaged
+                                downloaded: languageItem.language.downloaded
+                                downloadUsed: languageItem.language.source === "download"
+                                experimental: languageItem.language.experimental
+                                onToggled: typing.setOn(code, !on)
+                                onRemoved: LanguageDownloads.remove(code)
+                            }
+
+                            // Its options, set in under its name.
+                            Repeater {
+                                model: page.options.length
+
+                                LanguageOption {
+                                    option: page.options[index]
+                                    languageName: page.languageName
+                                    x: 2 * Theme.horizontalPageMargin
+                                    width: parent.width - x
+                                    active: languageRow.on && option.language === languageRow.code
+                                    visible: active
+                                }
+                            }
                         }
                     }
                 }

@@ -300,23 +300,6 @@
         <translation>Διαγράφηκε: %1</translation>
     </message>
     <message>
-        <source>Keys</source>
-        <translation>Πλήκτρα</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Αυτόματα</translation>
-    </message>
-    <message>
-        <source>%1 keys</source>
-        <extracomment>%1: a language&apos;s name in that language, e.g. Български</extracomment>
-        <translation>Πλήκτρα: %1</translation>
-    </message>
-    <message>
-        <source>A key on the keyboard switches between them</source>
-        <translation>Ένα πλήκτρο στο πληκτρολόγιο εναλλάσσει μεταξύ τους</translation>
-    </message>
-    <message>
         <source>Tap a language to turn it on.</source>
         <translation>Πατήστε μια γλώσσα για να την ενεργοποιήσετε.</translation>
     </message>
@@ -817,14 +800,6 @@
         <translation>Δύο διαστήματα μετά από μια λέξη γράφουν τελεία</translation>
     </message>
     <message>
-        <source>Space before ! ? : ;</source>
-        <translation>Διάστημα πριν από ! ? : ;</translation>
-    </message>
-    <message>
-        <source>In French text, keeps the space after a picked suggestion</source>
-        <translation>Σε γαλλικό κείμενο, κρατά το διάστημα μετά από μια επιλεγμένη πρόταση</translation>
-    </message>
-    <message>
         <source>Replace emoticons</source>
         <translation>Αντικατάσταση emoticon</translation>
     </message>
@@ -961,6 +936,34 @@
     <message>
         <source>Say the replacement</source>
         <translation>Πείτε την αντικατάσταση</translation>
+    </message>
+</context>
+<context>
+    <name>languageoptions</name>
+    <message>
+        <source>Keys</source>
+        <translation>Πλήκτρα</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Αυτόματα</translation>
+    </message>
+    <message>
+        <source>%1 keys</source>
+        <extracomment>%1: a language's name in that language, e.g. Български</extracomment>
+        <translation>Πλήκτρα: %1</translation>
+    </message>
+    <message>
+        <source>A key on the keyboard switches between them</source>
+        <translation>Ένα πλήκτρο στο πληκτρολόγιο εναλλάσσει μεταξύ τους</translation>
+    </message>
+    <message>
+        <source>Space before ! ? : ;</source>
+        <translation>Διάστημα πριν από ! ? : ;</translation>
+    </message>
+    <message>
+        <source>In French text, keeps the space after a picked suggestion</source>
+        <translation>Σε γαλλικό κείμενο, κρατά το διάστημα μετά από μια επιλεγμένη πρόταση</translation>
     </message>
 </context>
 </TS>

@@ -83,6 +83,9 @@ a `name` if the keys differ more than a few letters) under the
 arrangement's `languages` (uk, bg on `jcuken`), shown while it is typed. A mark that is written or left out at will (Russian `ё`):
 `both-spellings ё`, so both spellings are words.
 
+A setting that only one language or alphabet needs goes into
+`settings/languageoptions.js`: the *Typing languages* page shows it.
+
 **3. Generate and review the lists.**
 
 ```sh

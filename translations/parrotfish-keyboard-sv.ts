@@ -312,23 +312,6 @@
         <translation>Latinska tangentbord följer språket du skriver på.</translation>
     </message>
     <message>
-        <source>Keys</source>
-        <translation>Tangenter</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Automatiskt</translation>
-    </message>
-    <message>
-        <source>%1 keys</source>
-        <extracomment>%1: a language&apos;s name in that language, e.g. Български</extracomment>
-        <translation>Tangenter: %1</translation>
-    </message>
-    <message>
-        <source>A key on the keyboard switches between them</source>
-        <translation>En tangent på tangentbordet växlar mellan dem</translation>
-    </message>
-    <message>
         <source>Tap a language to turn it on.</source>
         <translation>Tryck på ett språk för att slå på det.</translation>
     </message>
@@ -809,10 +792,6 @@
         <translation>Punkt vid dubbelt mellanslag</translation>
     </message>
     <message>
-        <source>Space before ! ? : ;</source>
-        <translation>Blanksteg före ! ? : ;</translation>
-    </message>
-    <message>
         <source>Replace emoticons</source>
         <translation>Ersätt uttryckssymboler</translation>
     </message>
@@ -823,10 +802,6 @@
     <message>
         <source>Space twice after a word types a period</source>
         <translation>Två mellanslag efter ett ord skriver en punkt</translation>
-    </message>
-    <message>
-        <source>In French text, keeps the space after a picked suggestion</source>
-        <translation>Behåller i fransk text blanksteget efter ett valt förslag</translation>
     </message>
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
@@ -961,6 +936,34 @@
     <message>
         <source>Say the replacement</source>
         <translation>Säg ersättningen</translation>
+    </message>
+</context>
+<context>
+    <name>languageoptions</name>
+    <message>
+        <source>Keys</source>
+        <translation>Tangenter</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatiskt</translation>
+    </message>
+    <message>
+        <source>%1 keys</source>
+        <extracomment>%1: a language's name in that language, e.g. Български</extracomment>
+        <translation>Tangenter: %1</translation>
+    </message>
+    <message>
+        <source>A key on the keyboard switches between them</source>
+        <translation>En tangent på tangentbordet växlar mellan dem</translation>
+    </message>
+    <message>
+        <source>Space before ! ? : ;</source>
+        <translation>Blanksteg före ! ? : ;</translation>
+    </message>
+    <message>
+        <source>In French text, keeps the space after a picked suggestion</source>
+        <translation>Behåller i fransk text blanksteget efter ett valt förslag</translation>
     </message>
 </context>
 </TS>

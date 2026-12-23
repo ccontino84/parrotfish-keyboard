@@ -312,23 +312,6 @@
         <translation>Latinične tipkovnice sledijo jeziku, v katerem pišete.</translation>
     </message>
     <message>
-        <source>Keys</source>
-        <translation>Tipke</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Samodejno</translation>
-    </message>
-    <message>
-        <source>%1 keys</source>
-        <extracomment>%1: a language&apos;s name in that language, e.g. Български</extracomment>
-        <translation>Tipke: %1</translation>
-    </message>
-    <message>
-        <source>A key on the keyboard switches between them</source>
-        <translation>Tipka na tipkovnici preklaplja med njimi</translation>
-    </message>
-    <message>
         <source>Tap a language to turn it on.</source>
         <translation>Tapnite jezik, da ga vklopite.</translation>
     </message>
@@ -813,10 +796,6 @@
         <translation>Pika z dvojnim presledkom</translation>
     </message>
     <message>
-        <source>Space before ! ? : ;</source>
-        <translation>Presledek pred ! ? : ;</translation>
-    </message>
-    <message>
         <source>Replace emoticons</source>
         <translation>Zamenjaj emotikone</translation>
     </message>
@@ -827,10 +806,6 @@
     <message>
         <source>Space twice after a word types a period</source>
         <translation>Dva presledka za besedo vstavita piko</translation>
-    </message>
-    <message>
-        <source>In French text, keeps the space after a picked suggestion</source>
-        <translation>V francoskem besedilu ohrani presledek po izbranem predlogu</translation>
     </message>
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
@@ -965,6 +940,34 @@
     <message>
         <source>Say the replacement</source>
         <translation>Izgovorite zamenjavo</translation>
+    </message>
+</context>
+<context>
+    <name>languageoptions</name>
+    <message>
+        <source>Keys</source>
+        <translation>Tipke</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Samodejno</translation>
+    </message>
+    <message>
+        <source>%1 keys</source>
+        <extracomment>%1: a language's name in that language, e.g. Български</extracomment>
+        <translation>Tipke: %1</translation>
+    </message>
+    <message>
+        <source>A key on the keyboard switches between them</source>
+        <translation>Tipka na tipkovnici preklaplja med njimi</translation>
+    </message>
+    <message>
+        <source>Space before ! ? : ;</source>
+        <translation>Presledek pred ! ? : ;</translation>
+    </message>
+    <message>
+        <source>In French text, keeps the space after a picked suggestion</source>
+        <translation>V francoskem besedilu ohrani presledek po izbranem predlogu</translation>
     </message>
 </context>
 </TS>

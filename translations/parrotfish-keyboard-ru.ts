@@ -300,23 +300,6 @@
         <translation>%1: удалён</translation>
     </message>
     <message>
-        <source>Keys</source>
-        <translation>Клавиши</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Автоматически</translation>
-    </message>
-    <message>
-        <source>%1 keys</source>
-        <extracomment>%1: a language&apos;s name in that language, e.g. Български</extracomment>
-        <translation>Клавиши: %1</translation>
-    </message>
-    <message>
-        <source>A key on the keyboard switches between them</source>
-        <translation>Клавиша на клавиатуре переключает между ними</translation>
-    </message>
-    <message>
         <source>Tap a language to turn it on.</source>
         <translation>Нажмите на язык, чтобы включить его.</translation>
     </message>
@@ -819,14 +802,6 @@
         <translation>Два пробела после слова ставят точку</translation>
     </message>
     <message>
-        <source>Space before ! ? : ;</source>
-        <translation>Пробел перед ! ? : ;</translation>
-    </message>
-    <message>
-        <source>In French text, keeps the space after a picked suggestion</source>
-        <translation>Во французском тексте сохраняет пробел после выбранной подсказки</translation>
-    </message>
-    <message>
         <source>Replace emoticons</source>
         <translation>Заменять смайлики</translation>
     </message>
@@ -963,6 +938,34 @@
     <message>
         <source>Say the replacement</source>
         <translation>Произнесите замену</translation>
+    </message>
+</context>
+<context>
+    <name>languageoptions</name>
+    <message>
+        <source>Keys</source>
+        <translation>Клавиши</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <source>%1 keys</source>
+        <extracomment>%1: a language's name in that language, e.g. Български</extracomment>
+        <translation>Клавиши: %1</translation>
+    </message>
+    <message>
+        <source>A key on the keyboard switches between them</source>
+        <translation>Клавиша на клавиатуре переключает между ними</translation>
+    </message>
+    <message>
+        <source>Space before ! ? : ;</source>
+        <translation>Пробел перед ! ? : ;</translation>
+    </message>
+    <message>
+        <source>In French text, keeps the space after a picked suggestion</source>
+        <translation>Во французском тексте сохраняет пробел после выбранной подсказки</translation>
     </message>
 </context>
 </TS>

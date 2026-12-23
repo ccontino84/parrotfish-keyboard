@@ -18,6 +18,8 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 ### Improved
 
 - A text copied from a password field shows as dots in the bar.
+- *Space before ! ? : ;* is now in *Typing languages*, under French while
+  it is on.
 
 ## 1.6.2 (2026-12-24)
 

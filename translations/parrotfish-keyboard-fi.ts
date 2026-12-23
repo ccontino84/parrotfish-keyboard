@@ -312,23 +312,6 @@
         <translation>Latinalaiset näppäimistöt seuraavat kieltä, jolla kirjoitat.</translation>
     </message>
     <message>
-        <source>Keys</source>
-        <translation>Näppäimet</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Automaattinen</translation>
-    </message>
-    <message>
-        <source>%1 keys</source>
-        <extracomment>%1: a language&apos;s name in that language, e.g. Български</extracomment>
-        <translation>Näppäimet: %1</translation>
-    </message>
-    <message>
-        <source>A key on the keyboard switches between them</source>
-        <translation>Näppäimistön näppäin vaihtaa niiden välillä</translation>
-    </message>
-    <message>
         <source>Tap a language to turn it on.</source>
         <translation>Ota kieli käyttöön napauttamalla sitä.</translation>
     </message>
@@ -809,10 +792,6 @@
         <translation>Piste kahdella välilyönnillä</translation>
     </message>
     <message>
-        <source>Space before ! ? : ;</source>
-        <translation>Välilyönti ennen merkkejä ! ? : ;</translation>
-    </message>
-    <message>
         <source>Replace emoticons</source>
         <translation>Korvaa hymiöt</translation>
     </message>
@@ -823,10 +802,6 @@
     <message>
         <source>Space twice after a word types a period</source>
         <translation>Kaksi välilyöntiä sanan jälkeen lisää pisteen</translation>
-    </message>
-    <message>
-        <source>In French text, keeps the space after a picked suggestion</source>
-        <translation>Säilyttää ranskankielisessä tekstissä välilyönnin valitun ehdotuksen jälkeen</translation>
     </message>
     <message>
         <source>Space turns :-) into 🙂. Otherwise the emoji button offers it</source>
@@ -961,6 +936,34 @@
     <message>
         <source>Say the replacement</source>
         <translation>Sano korvaava teksti</translation>
+    </message>
+</context>
+<context>
+    <name>languageoptions</name>
+    <message>
+        <source>Keys</source>
+        <translation>Näppäimet</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automaattinen</translation>
+    </message>
+    <message>
+        <source>%1 keys</source>
+        <extracomment>%1: a language's name in that language, e.g. Български</extracomment>
+        <translation>Näppäimet: %1</translation>
+    </message>
+    <message>
+        <source>A key on the keyboard switches between them</source>
+        <translation>Näppäimistön näppäin vaihtaa niiden välillä</translation>
+    </message>
+    <message>
+        <source>Space before ! ? : ;</source>
+        <translation>Välilyönti ennen merkkejä ! ? : ;</translation>
+    </message>
+    <message>
+        <source>In French text, keeps the space after a picked suggestion</source>
+        <translation>Säilyttää ranskankielisessä tekstissä välilyönnin valitun ehdotuksen jälkeen</translation>
     </message>
 </context>
 </TS>

@@ -4,64 +4,6 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="sl">
 <context>
-    <name>ChineseDataItem</name>
-    <message>
-        <source>Package</source>
-        <translation>Paket</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Nameščeno z jezikovnim paketom</translation>
-    </message>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 izbrisan</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Izbriši</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Preneseno</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>Za tipkovnico 拼音</translation>
-    </message>
-    <message>
-        <source>Back to the package's copy</source>
-        <translation>Nazaj na kopijo iz paketa</translation>
-    </message>
-</context>
-<context>
-    <name>ChineseGetItem</name>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 izbrisan</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Izbriši</translation>
-    </message>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Tapnite za ponovni poskus</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Mobilni podatki: tapnite znova za prenos (%1 MB)</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>Za tipkovnico 拼音</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-</context>
-<context>
     <name>ClipboardButton</name>
     <message>
         <source>Clear history</source>
@@ -76,6 +18,88 @@
     </message>
 </context>
 <context>
+    <name>DownloadRow</name>
+    <message>
+        <source>Not enough storage: %1 MB more needed</source>
+        <translation>Premalo prostora: potrebnih je še %1 MB</translation>
+    </message>
+    <message>
+        <source>The download failed</source>
+        <translation>Prenos ni uspel</translation>
+    </message>
+    <message>
+        <source>A downloaded file was damaged</source>
+        <translation>Prenesena datoteka je bila poškodovana</translation>
+    </message>
+    <message>
+        <source>The language couldn't be saved</source>
+        <translation>Jezika ni bilo mogoče shraniti</translation>
+    </message>
+    <message>
+        <source>Not available for download</source>
+        <translation>Ni na voljo za prenos</translation>
+    </message>
+    <message>
+        <source>The download stopped</source>
+        <translation>Prenos se je ustavil</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Čaka</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Preverjanje</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Tapnite za ponovni poskus</translation>
+    </message>
+    <message>
+        <source>%1 of %2 MB</source>
+        <translation>%1 od %2 MB</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Izbriši</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Mobilni podatki: tapnite znova za prenos (%1 MB)</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Preizkusni</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
+    <name>InstalledRow</name>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Nameščeno z jezikovnim paketom</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Izbriši</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Preizkusni</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Preneseno</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Paket</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -84,25 +108,6 @@
     <message>
         <source>Words and emoji typed here aren't remembered</source>
         <translation>Besede in emoji, vtipkani tukaj, se ne shranijo</translation>
-    </message>
-</context>
-<context>
-    <name>LanguageGetItem</name>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Tapnite za ponovni poskus</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Mobilni podatki: tapnite znova za prenos (%1 MB)</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <source>Experimental</source>
-        <translation>Preizkusni</translation>
     </message>
 </context>
 <context>
@@ -255,10 +260,6 @@
         <translation>Več kot %1 lahko upočasni pisanje.</translation>
     </message>
     <message>
-        <source>Experimental</source>
-        <translation>Preizkusni</translation>
-    </message>
-    <message>
         <source>Latin</source>
         <translation>Latinica</translation>
     </message>
@@ -269,50 +270,6 @@
     <message>
         <source>Greek</source>
         <translation>Grška pisava</translation>
-    </message>
-    <message>
-        <source>Not enough storage: %1 MB more needed</source>
-        <translation>Premalo prostora: potrebnih je še %1 MB</translation>
-    </message>
-    <message>
-        <source>The download failed</source>
-        <translation>Prenos ni uspel</translation>
-    </message>
-    <message>
-        <source>A downloaded file was damaged</source>
-        <translation>Prenesena datoteka je bila poškodovana</translation>
-    </message>
-    <message>
-        <source>The language couldn't be saved</source>
-        <translation>Jezika ni bilo mogoče shraniti</translation>
-    </message>
-    <message>
-        <source>Not available for download</source>
-        <translation>Ni na voljo za prenos</translation>
-    </message>
-    <message>
-        <source>The download stopped</source>
-        <translation>Prenos se je ustavil</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation>Čaka</translation>
-    </message>
-    <message>
-        <source>Checking</source>
-        <translation>Preverjanje</translation>
-    </message>
-    <message>
-        <source>%1 of %2 MB</source>
-        <translation>%1 od %2 MB</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Preneseno</translation>
-    </message>
-    <message>
-        <source>Package</source>
-        <translation>Paket</translation>
     </message>
     <message>
         <source>Update all on mobile data (%1 MB)</source>
@@ -329,14 +286,6 @@
     <message>
         <source>Turn on %1 in Keyboards to type these.</source>
         <translation>Vklopite %1 v Tipkovnicah, da boste pisali v teh jezikih.</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Nameščeno z jezikovnim paketom</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Izbriši</translation>
     </message>
     <message>
         <source>Back to the package's copy</source>
@@ -382,6 +331,10 @@
     <message>
         <source>Tap a language to turn it on.</source>
         <translation>Tapnite jezik, da ga vklopite.</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Za tipkovnico 拼音</translation>
     </message>
 </context>
 <context>
@@ -734,11 +687,6 @@
 <context>
     <name>ParrotfishTyping</name>
     <message>
-        <source>, </source>
-        <comment>list separator</comment>
-        <translation>, </translation>
-    </message>
-    <message>
         <source>Typing</source>
         <translation>Pisanje</translation>
     </message>
@@ -982,6 +930,14 @@
     <message>
         <source>Model: NVIDIA Parakeet TDT 0.6B v3, post-trained by Moondream (parakeet-ultra), converted by the sherpa-onnx project. Licence: CC BY 4.0.</source>
         <translation>Model: NVIDIA Parakeet TDT 0.6B v3, dodatno naučen pri Moondreamu (parakeet-ultra), pretvorjen v projektu sherpa-onnx. Licenca: CC BY 4.0.</translation>
+    </message>
+</context>
+<context>
+    <name>TypingLanguages</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
     </message>
 </context>
 <context>

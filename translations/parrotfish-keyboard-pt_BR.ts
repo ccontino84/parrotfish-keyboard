@@ -4,64 +4,6 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="pt_BR">
 <context>
-    <name>ChineseDataItem</name>
-    <message>
-        <source>Package</source>
-        <translation>Pacote</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Instalado com um pacote de idiomas</translation>
-    </message>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 excluído</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Excluir</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Baixado</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>Para o teclado 拼音</translation>
-    </message>
-    <message>
-        <source>Back to the package's copy</source>
-        <translation>Voltar à cópia do pacote</translation>
-    </message>
-</context>
-<context>
-    <name>ChineseGetItem</name>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 excluído</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Excluir</translation>
-    </message>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Toque para tentar de novo</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Dados móveis: toque de novo para baixar (%1 MB)</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>Para o teclado 拼音</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-</context>
-<context>
     <name>ClipboardButton</name>
     <message>
         <source>Clear history</source>
@@ -76,6 +18,88 @@
     </message>
 </context>
 <context>
+    <name>DownloadRow</name>
+    <message>
+        <source>Not enough storage: %1 MB more needed</source>
+        <translation>Espaço insuficiente: faltam %1 MB</translation>
+    </message>
+    <message>
+        <source>The download failed</source>
+        <translation>O download falhou</translation>
+    </message>
+    <message>
+        <source>A downloaded file was damaged</source>
+        <translation>Um arquivo baixado estava corrompido</translation>
+    </message>
+    <message>
+        <source>The language couldn't be saved</source>
+        <translation>Não foi possível salvar o idioma</translation>
+    </message>
+    <message>
+        <source>Not available for download</source>
+        <translation>Não disponível para download</translation>
+    </message>
+    <message>
+        <source>The download stopped</source>
+        <translation>O download parou</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Aguardando</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Verificando</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Toque para tentar de novo</translation>
+    </message>
+    <message>
+        <source>%1 of %2 MB</source>
+        <translation>%1 de %2 MB</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Excluir</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Dados móveis: toque de novo para baixar (%1 MB)</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Experimental</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
+    <name>InstalledRow</name>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Instalado com um pacote de idiomas</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Excluir</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Experimental</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Baixado</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Pacote</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -84,25 +108,6 @@
     <message>
         <source>Words and emoji typed here aren't remembered</source>
         <translation>Palavras e emoji digitados aqui não são lembrados</translation>
-    </message>
-</context>
-<context>
-    <name>LanguageGetItem</name>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Toque para tentar de novo</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Dados móveis: toque de novo para baixar (%1 MB)</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <source>Experimental</source>
-        <translation>Experimental</translation>
     </message>
 </context>
 <context>
@@ -255,10 +260,6 @@
         <translation>Mais de %1 podem deixar a digitação mais lenta.</translation>
     </message>
     <message>
-        <source>Experimental</source>
-        <translation>Experimental</translation>
-    </message>
-    <message>
         <source>Latin</source>
         <translation>Latino</translation>
     </message>
@@ -269,50 +270,6 @@
     <message>
         <source>Greek</source>
         <translation>Grego</translation>
-    </message>
-    <message>
-        <source>Not enough storage: %1 MB more needed</source>
-        <translation>Espaço insuficiente: faltam %1 MB</translation>
-    </message>
-    <message>
-        <source>The download failed</source>
-        <translation>O download falhou</translation>
-    </message>
-    <message>
-        <source>A downloaded file was damaged</source>
-        <translation>Um arquivo baixado estava corrompido</translation>
-    </message>
-    <message>
-        <source>The language couldn't be saved</source>
-        <translation>Não foi possível salvar o idioma</translation>
-    </message>
-    <message>
-        <source>Not available for download</source>
-        <translation>Não disponível para download</translation>
-    </message>
-    <message>
-        <source>The download stopped</source>
-        <translation>O download parou</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation>Aguardando</translation>
-    </message>
-    <message>
-        <source>Checking</source>
-        <translation>Verificando</translation>
-    </message>
-    <message>
-        <source>%1 of %2 MB</source>
-        <translation>%1 de %2 MB</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Baixado</translation>
-    </message>
-    <message>
-        <source>Package</source>
-        <translation>Pacote</translation>
     </message>
     <message>
         <source>Update all on mobile data (%1 MB)</source>
@@ -329,14 +286,6 @@
     <message>
         <source>Turn on %1 in Keyboards to type these.</source>
         <translation>Ative %1 em Teclados para digitar nestes.</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Instalado com um pacote de idiomas</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Excluir</translation>
     </message>
     <message>
         <source>Back to the package's copy</source>
@@ -382,6 +331,10 @@
     <message>
         <source>Tap a language to turn it on.</source>
         <translation>Toque em um idioma para ativá-lo.</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Para o teclado 拼音</translation>
     </message>
 </context>
 <context>
@@ -732,11 +685,6 @@
 <context>
     <name>ParrotfishTyping</name>
     <message>
-        <source>, </source>
-        <comment>list separator</comment>
-        <translation>, </translation>
-    </message>
-    <message>
         <source>Typing</source>
         <translation>Digitação</translation>
     </message>
@@ -978,6 +926,14 @@
     <message>
         <source>Model: NVIDIA Parakeet TDT 0.6B v3, post-trained by Moondream (parakeet-ultra), converted by the sherpa-onnx project. Licence: CC BY 4.0.</source>
         <translation>Modelo: NVIDIA Parakeet TDT 0.6B v3, pós-treinado pela Moondream (parakeet-ultra), convertido pelo projeto sherpa-onnx. Licença: CC BY 4.0.</translation>
+    </message>
+</context>
+<context>
+    <name>TypingLanguages</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
     </message>
 </context>
 <context>

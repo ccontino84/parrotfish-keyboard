@@ -16,17 +16,7 @@ Column {
         id: info
     }
 
-    ConfigurationValue {
-        id: languagesConfig
-        key: "/apps/parrotfish-keyboard/languages"
-        defaultValue: ""
-    }
-
-    ConfigurationValue {
-        id: enabledLayoutsConfig
-        key: "/sailfish/text_input/enabled_layouts"
-        defaultValue: []
-    }
+    TypingLanguages { id: typing }
 
     SettingFlag { id: backspaceDrag; name: "backspace-drag"; byDefault: true }
     SettingFlag { id: spaceCursor; name: "space-cursor" }
@@ -108,13 +98,7 @@ Column {
 
     ValueButton {
         label: qsTr("Typing")
-        value: {
-            var revision = Languages.revision
-            var codes = Languages.typingAll(languagesConfig.value, enabledLayoutsConfig.value)
-            var separator = qsTr(", ", "list separator")
-            var names = ChineseData.withChinese(Languages.names(codes, separator), enabledLayoutsConfig.value, separator)
-            return names !== "" ? names : qsTr("No languages")
-        }
+        value: typing.names || qsTr("No languages")
         description: swipeTyping.on ? qsTr("Swipe typing on") : qsTr("Swipe typing off")
         onClicked: pageStack.animatorPush(Qt.resolvedUrl("ParrotfishTyping.qml"))
     }

@@ -4,64 +4,6 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="fi">
 <context>
-    <name>ChineseDataItem</name>
-    <message>
-        <source>Package</source>
-        <translation>Paketti</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Asennettu kielipaketin mukana</translation>
-    </message>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 poistettu</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Poista</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Ladattu</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>拼音-näppäimistölle</translation>
-    </message>
-    <message>
-        <source>Back to the package's copy</source>
-        <translation>Takaisin paketin kopioon</translation>
-    </message>
-</context>
-<context>
-    <name>ChineseGetItem</name>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 poistettu</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Poista</translation>
-    </message>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Yritä uudelleen napauttamalla</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Mobiilidata: lataa napauttamalla uudelleen (%1 Mt)</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>拼音-näppäimistölle</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 Mt</translation>
-    </message>
-</context>
-<context>
     <name>ClipboardButton</name>
     <message>
         <source>Clear history</source>
@@ -76,6 +18,88 @@
     </message>
 </context>
 <context>
+    <name>DownloadRow</name>
+    <message>
+        <source>Not enough storage: %1 MB more needed</source>
+        <translation>Tila ei riitä: tarvitaan vielä %1 Mt</translation>
+    </message>
+    <message>
+        <source>The download failed</source>
+        <translation>Lataus epäonnistui</translation>
+    </message>
+    <message>
+        <source>A downloaded file was damaged</source>
+        <translation>Ladattu tiedosto oli vioittunut</translation>
+    </message>
+    <message>
+        <source>The language couldn't be saved</source>
+        <translation>Kieltä ei voitu tallentaa</translation>
+    </message>
+    <message>
+        <source>Not available for download</source>
+        <translation>Ei ladattavissa</translation>
+    </message>
+    <message>
+        <source>The download stopped</source>
+        <translation>Lataus keskeytyi</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Odottaa</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Tarkistetaan</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Yritä uudelleen napauttamalla</translation>
+    </message>
+    <message>
+        <source>%1 of %2 MB</source>
+        <translation>%1 / %2 Mt</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Mobiilidata: lataa napauttamalla uudelleen (%1 Mt)</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Kokeellinen</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 Mt</translation>
+    </message>
+</context>
+<context>
+    <name>InstalledRow</name>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Asennettu kielipaketin mukana</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Kokeellinen</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Ladattu</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Paketti</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -84,25 +108,6 @@
     <message>
         <source>Words and emoji typed here aren't remembered</source>
         <translation>Tähän kirjoitettuja sanoja ja emojeja ei muisteta</translation>
-    </message>
-</context>
-<context>
-    <name>LanguageGetItem</name>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Yritä uudelleen napauttamalla</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Mobiilidata: lataa napauttamalla uudelleen (%1 Mt)</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 Mt</translation>
-    </message>
-    <message>
-        <source>Experimental</source>
-        <translation>Kokeellinen</translation>
     </message>
 </context>
 <context>
@@ -255,10 +260,6 @@
         <translation>Yli %1 voi hidastaa kirjoittamista.</translation>
     </message>
     <message>
-        <source>Experimental</source>
-        <translation>Kokeellinen</translation>
-    </message>
-    <message>
         <source>Latin</source>
         <translation>Latinalainen</translation>
     </message>
@@ -269,50 +270,6 @@
     <message>
         <source>Greek</source>
         <translation>Kreikkalainen</translation>
-    </message>
-    <message>
-        <source>Not enough storage: %1 MB more needed</source>
-        <translation>Tila ei riitä: tarvitaan vielä %1 Mt</translation>
-    </message>
-    <message>
-        <source>The download failed</source>
-        <translation>Lataus epäonnistui</translation>
-    </message>
-    <message>
-        <source>A downloaded file was damaged</source>
-        <translation>Ladattu tiedosto oli vioittunut</translation>
-    </message>
-    <message>
-        <source>The language couldn't be saved</source>
-        <translation>Kieltä ei voitu tallentaa</translation>
-    </message>
-    <message>
-        <source>Not available for download</source>
-        <translation>Ei ladattavissa</translation>
-    </message>
-    <message>
-        <source>The download stopped</source>
-        <translation>Lataus keskeytyi</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation>Odottaa</translation>
-    </message>
-    <message>
-        <source>Checking</source>
-        <translation>Tarkistetaan</translation>
-    </message>
-    <message>
-        <source>%1 of %2 MB</source>
-        <translation>%1 / %2 Mt</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Ladattu</translation>
-    </message>
-    <message>
-        <source>Package</source>
-        <translation>Paketti</translation>
     </message>
     <message>
         <source>Update all on mobile data (%1 MB)</source>
@@ -329,14 +286,6 @@
     <message>
         <source>Turn on %1 in Keyboards to type these.</source>
         <translation>Ota %1 käyttöön Näppäimistöissä kirjoittaaksesi näitä.</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Asennettu kielipaketin mukana</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Poista</translation>
     </message>
     <message>
         <source>Back to the package's copy</source>
@@ -382,6 +331,10 @@
     <message>
         <source>Tap a language to turn it on.</source>
         <translation>Ota kieli käyttöön napauttamalla sitä.</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>拼音-näppäimistölle</translation>
     </message>
 </context>
 <context>
@@ -732,11 +685,6 @@
 <context>
     <name>ParrotfishTyping</name>
     <message>
-        <source>, </source>
-        <comment>list separator</comment>
-        <translation>, </translation>
-    </message>
-    <message>
         <source>Typing</source>
         <translation>Kirjoittaminen</translation>
     </message>
@@ -978,6 +926,14 @@
     <message>
         <source>Model: NVIDIA Parakeet TDT 0.6B v3, post-trained by Moondream (parakeet-ultra), converted by the sherpa-onnx project. Licence: CC BY 4.0.</source>
         <translation>Malli: NVIDIA Parakeet TDT 0.6B v3, Moondreamin jatkokouluttama (parakeet-ultra), sherpa-onnx-projektin muuntama. Lisenssi: CC BY 4.0.</translation>
+    </message>
+</context>
+<context>
+    <name>TypingLanguages</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
     </message>
 </context>
 <context>

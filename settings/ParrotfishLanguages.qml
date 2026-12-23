@@ -2,39 +2,22 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //
 // The typing languages: the ones on the phone (from a language package or
-// downloaded) switched on or off, their updates, and the ones to download
-// (LanguageDownloads, rows in LanguageGetItem.qml); the pinyin data
-// (ChineseData: ChineseDataItem.qml installed, ChineseGetItem.qml to get).
+// downloaded) switched on or off (InstalledRow.qml), their updates, and
+// the ones to download (LanguageDownloads, LanguageGetItem.qml); the
+// pinyin data with them (ChineseData, ChineseGetItem.qml).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Parrotfish.Keyboard 1.0
-import Nemo.Configuration 1.0
 
 Page {
     id: page
 
-    // The languages typed in, as the keyboard picks them: none of an
-    // alphabet whose Parrotfish layouts are all off in Jolla's Keyboards.
-    // A JS array: Qt 5.6 gives a QStringList as a sequence that concat() doesn't spread.
-    readonly property var typed: {
-        var revision = Languages.revision
-        var list = Languages.typingAll(languagesConfig.value, enabledLayoutsConfig.value)
-        var out = []
-        for (var i = 0; i < list.length; ++i)
-            out.push(list[i])
-        return out
-    }
+    TypingLanguages { id: typing }
+    readonly property alias typed: typing.codes
     readonly property var scripts: ["Latn", "Cyrl", "Grek"]
-    readonly property var scriptsOn: Languages.scriptsOn(enabledLayoutsConfig.value)
-    // A Parrotfish layout is on (else enabled_layouts is unread: all count as on).
-    readonly property bool layoutsKnown: {
-        var layouts = enabledLayoutsConfig.value || []
-        for (var i = 0; i < layouts.length; ++i)
-            if (String(layouts[i]).indexOf("parrotfish") === 0)
-                return true
-        return false
-    }
-    readonly property var layoutNames: ({ "Latn": "Auto (QWERTY)", "Cyrl": "Auto (Кириллица)", "Grek": "Auto (Ελληνικά)" })
+    readonly property var layoutNames: ({ "Latn": "Auto (QWERTY)", "Cyrl": "Auto (Кириллица)", "Grek": "Auto (Ελληνικά)",
+                                              "Hans": "Auto (拼音)" })
+    readonly property string chineseNote: qsTr("For the 拼音 keyboard")
     // An alphabet with rows for more than one language: its layout's
     // arrangement and those languages (as arrangements.js keySets: tst_settings).
     readonly property var keySets: ({ "Cyrl": { "layout": "jcuken", "codes": ["ru", "uk", "bg"] } })
@@ -71,7 +54,7 @@ Page {
     readonly property bool anyPackaged: _count("packaged", true) > 0
     // The pinyin data (Chinese input installed), not part of Languages.
     readonly property bool chineseToGet: ChineseData.installed && !ChineseData.ready
-    readonly property bool pinyinOn: scriptsOn.indexOf("Hans") >= 0 || !layoutsKnown
+    readonly property bool pinyinOn: typing.scriptsOn.indexOf("Hans") >= 0 || !typing.layoutsKnown
     readonly property int updateCount: _count("update", true) + (ChineseData.update ? 1 : 0)
     readonly property real updateBytes: {
         var n = ChineseData.update ? ChineseData.downloadSize : 0
@@ -101,49 +84,6 @@ Page {
         return Math.max(1, Math.round(bytes / 1000000))
     }
 
-    function errorText(error) {
-        var parts = error.split(" ")
-        var kind = parts[0]
-        if (kind === "space")
-            return qsTr("Not enough storage: %1 MB more needed").arg(megabytes(Number(parts[1])))
-        if (kind === "network")
-            return qsTr("The download failed")
-        if (kind === "checksum")
-            return qsTr("A downloaded file was damaged")
-        if (kind === "write")
-            return qsTr("The language couldn't be saved")
-        if (kind === "unavailable")
-            return qsTr("Not available for download")
-        return qsTr("The download stopped")
-    }
-
-    // A download's state (LanguageDownloads.jobs[code], or as ChineseData's)
-    // as a description, or "" if none.
-    function jobText(job) {
-        if (!job)
-            return ""
-        if (job.state === "queued")
-            return qsTr("Waiting")
-        if (job.state === "verifying")
-            return qsTr("Checking")
-        if (job.state === "failed")
-            return errorText(job.error)
-        return qsTr("%1 of %2 MB").arg((job.received / 1000000).toFixed(1)).arg(megabytes(job.total))
-    }
-
-    function busy(code) {
-        var job = LanguageDownloads.jobs[code]
-        return !!job && job.state !== "failed"
-    }
-
-    function source(l) {
-        // The copy in use.
-        var text = l.source === "download" ? qsTr("Downloaded") : qsTr("Package")
-        if (l.experimental)
-            text = qsTr("Experimental") + " · " + text
-        return text
-    }
-
     // On mobile data the first tap only asks: true when the download may start.
     function confirmDownload(code) {
         if (mobileData && armed !== code) {
@@ -154,21 +94,9 @@ Page {
         return true
     }
 
-    function getLanguage(code) {
-        if (confirmDownload(code))
-            LanguageDownloads.download(code)
-    }
-
-    ConfigurationValue {
-        id: languagesConfig
-        key: "/apps/parrotfish-keyboard/languages"
-        defaultValue: ""
-    }
-
-    ConfigurationValue {
-        id: enabledLayoutsConfig
-        key: "/sailfish/text_input/enabled_layouts"
-        defaultValue: []
+    // Deletes a download after a remorse on the page: the row may go with it.
+    function confirmRemoval(name, packaged, remove) {
+        Remorse.popupAction(page, packaged ? qsTr("Back to the package's copy") : qsTr("Deleted %1").arg(name), remove)
     }
 
     Loader {
@@ -177,7 +105,6 @@ Page {
     }
 
     Component.onCompleted: Languages.refresh()
-
 
     SilicaFlickable {
         anchors.fill: parent
@@ -253,11 +180,11 @@ Page {
                     id: scriptSection
 
                     readonly property string script: modelData
-                    readonly property bool layoutOn: page.scriptsOn.indexOf(script) >= 0
+                    readonly property bool layoutOn: typing.scriptsOn.indexOf(script) >= 0
                     readonly property int installed: page.countIn(script, "installed")
 
                     width: parent.width
-                    visible: installed > 0 || (page.layoutsKnown && layoutOn)
+                    visible: installed > 0 || (typing.layoutsKnown && layoutOn)
 
                     SectionHeader {
                         text: page.scriptName(scriptSection.script)
@@ -306,79 +233,28 @@ Page {
                         text: scriptSection.installed === 0 ? qsTr("No languages yet: download one below.")
                               : !scriptSection.layoutOn ? qsTr("Turn on %1 in Keyboards to type these.").arg(page.layoutNames[scriptSection.script])
                               : page.count(scriptSection.script) > 0 ? ""
-                              : Languages.isOff(languagesConfig.value, scriptSection.script) ? ""
+                              : typing.isOff(scriptSection.script) ? ""
                               : qsTr("Tap a language to turn it on.")
                     }
 
                     Repeater {
                         model: page.languageCount
 
-                        ListItem {
-                            id: installedItem
-
+                        InstalledRow {
                             readonly property var language: Languages.all[index]
-                            readonly property bool on: page.typed.indexOf(language.code) >= 0
 
-                            function toggle() {
-                                if (scriptSection.layoutOn)
-                                    languagesConfig.value = Languages.switched(languagesConfig.value, language.code, !on)
-                            }
-
+                            languagesPage: page
                             visible: language.installed && language.script === scriptSection.script
-                            contentHeight: Theme.itemSizeMedium
-                            onClicked: toggle()
-                            menu: ContextMenu {
-                                MenuLabel {
-                                    visible: !installedItem.language.downloaded
-                                    text: qsTr("Installed with a language package")
-                                }
-                                MenuItem {
-                                    visible: installedItem.language.downloaded
-                                    text: qsTr("Delete")
-                                    // The page's remorse: the rows are rebuilt when it's done.
-                                    onClicked: {
-                                        var code = installedItem.language.code
-                                        Remorse.popupAction(page, installedItem.language.packaged
-                                                            ? qsTr("Back to the package's copy")
-                                                            : qsTr("Deleted %1").arg(installedItem.language.name),
-                                                            function() { LanguageDownloads.remove(code) })
-                                    }
-                                }
-                            }
-
-                            Switch {
-                                id: languageSwitch
-                                x: Theme.horizontalPageMargin - Theme.paddingLarge
-                                anchors.verticalCenter: parent.verticalCenter
-                                automaticCheck: false
-                                checked: installedItem.on
-                                opacity: scriptSection.layoutOn ? 1 : 0.4
-                                onClicked: installedItem.toggle()
-                            }
-
-                            Column {
-                                anchors {
-                                    left: languageSwitch.right
-                                    right: parent.right
-                                    rightMargin: Theme.horizontalPageMargin
-                                    verticalCenter: parent.verticalCenter
-                                }
-                                opacity: scriptSection.layoutOn ? 1 : 0.4
-
-                                Label {
-                                    width: parent.width
-                                    truncationMode: TruncationMode.Fade
-                                    text: installedItem.language.name
-                                    color: installedItem.highlighted ? Theme.highlightColor : Theme.primaryColor
-                                }
-                                Label {
-                                    width: parent.width
-                                    truncationMode: TruncationMode.Fade
-                                    font.pixelSize: Theme.fontSizeExtraSmall
-                                    color: installedItem.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
-                                    text: page.source(installedItem.language)
-                                }
-                            }
+                            code: language.code
+                            name: language.name
+                            on: page.typed.indexOf(code) >= 0
+                            layoutOn: scriptSection.layoutOn
+                            packaged: language.packaged
+                            downloaded: language.downloaded
+                            downloadUsed: language.source === "download"
+                            experimental: language.experimental
+                            onToggled: typing.setOn(code, !on)
+                            onRemoved: LanguageDownloads.remove(code)
                         }
                     }
                 }
@@ -396,12 +272,20 @@ Page {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryHighlightColor
                 font.pixelSize: Theme.fontSizeSmall
-                text: qsTr("Turn on %1 in Keyboards to type these.").arg("Auto (拼音)")
+                text: qsTr("Turn on %1 in Keyboards to type these.").arg(page.layoutNames["Hans"])
             }
 
-            ChineseDataItem {
+            InstalledRow {
                 languagesPage: page
                 visible: ChineseData.installed && ChineseData.ready
+                code: ChineseData.code
+                name: ChineseData.name
+                on: true
+                layoutOn: page.pinyinOn
+                packaged: ChineseData.packaged
+                downloaded: ChineseData.downloaded
+                note: page.chineseNote
+                onRemoved: ChineseData.remove()
             }
 
             SectionHeader {

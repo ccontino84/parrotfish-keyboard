@@ -4,64 +4,6 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="nl">
 <context>
-    <name>ChineseDataItem</name>
-    <message>
-        <source>Package</source>
-        <translation>Pakket</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Geïnstalleerd met een taalpakket</translation>
-    </message>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 verwijderd</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Verwijderen</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Gedownload</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>Voor het 拼音-toetsenbord</translation>
-    </message>
-    <message>
-        <source>Back to the package's copy</source>
-        <translation>Terug naar de kopie uit het pakket</translation>
-    </message>
-</context>
-<context>
-    <name>ChineseGetItem</name>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 verwijderd</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Verwijderen</translation>
-    </message>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Tik om het opnieuw te proberen</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Mobiele data: tik nogmaals om te downloaden (%1 MB)</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>Voor het 拼音-toetsenbord</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-</context>
-<context>
     <name>ClipboardButton</name>
     <message>
         <source>Clear history</source>
@@ -76,6 +18,88 @@
     </message>
 </context>
 <context>
+    <name>DownloadRow</name>
+    <message>
+        <source>Not enough storage: %1 MB more needed</source>
+        <translation>Niet genoeg opslag: nog %1 MB nodig</translation>
+    </message>
+    <message>
+        <source>The download failed</source>
+        <translation>Het downloaden is mislukt</translation>
+    </message>
+    <message>
+        <source>A downloaded file was damaged</source>
+        <translation>Een gedownload bestand was beschadigd</translation>
+    </message>
+    <message>
+        <source>The language couldn't be saved</source>
+        <translation>De taal kon niet worden opgeslagen</translation>
+    </message>
+    <message>
+        <source>Not available for download</source>
+        <translation>Niet beschikbaar om te downloaden</translation>
+    </message>
+    <message>
+        <source>The download stopped</source>
+        <translation>Het downloaden is gestopt</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Wacht</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Controleren</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Tik om het opnieuw te proberen</translation>
+    </message>
+    <message>
+        <source>%1 of %2 MB</source>
+        <translation>%1 van %2 MB</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Mobiele data: tik nogmaals om te downloaden (%1 MB)</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Experimenteel</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
+    <name>InstalledRow</name>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Geïnstalleerd met een taalpakket</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Experimenteel</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Gedownload</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Pakket</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -84,25 +108,6 @@
     <message>
         <source>Words and emoji typed here aren't remembered</source>
         <translation>Woorden en emoji die je hier typt, worden niet onthouden</translation>
-    </message>
-</context>
-<context>
-    <name>LanguageGetItem</name>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Tik om het opnieuw te proberen</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Mobiele data: tik nogmaals om te downloaden (%1 MB)</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <source>Experimental</source>
-        <translation>Experimenteel</translation>
     </message>
 </context>
 <context>
@@ -255,10 +260,6 @@
         <translation>Meer dan %1 kan het typen vertragen.</translation>
     </message>
     <message>
-        <source>Experimental</source>
-        <translation>Experimenteel</translation>
-    </message>
-    <message>
         <source>Latin</source>
         <translation>Latijns</translation>
     </message>
@@ -269,50 +270,6 @@
     <message>
         <source>Greek</source>
         <translation>Grieks</translation>
-    </message>
-    <message>
-        <source>Not enough storage: %1 MB more needed</source>
-        <translation>Niet genoeg opslag: nog %1 MB nodig</translation>
-    </message>
-    <message>
-        <source>The download failed</source>
-        <translation>Het downloaden is mislukt</translation>
-    </message>
-    <message>
-        <source>A downloaded file was damaged</source>
-        <translation>Een gedownload bestand was beschadigd</translation>
-    </message>
-    <message>
-        <source>The language couldn't be saved</source>
-        <translation>De taal kon niet worden opgeslagen</translation>
-    </message>
-    <message>
-        <source>Not available for download</source>
-        <translation>Niet beschikbaar om te downloaden</translation>
-    </message>
-    <message>
-        <source>The download stopped</source>
-        <translation>Het downloaden is gestopt</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation>Wacht</translation>
-    </message>
-    <message>
-        <source>Checking</source>
-        <translation>Controleren</translation>
-    </message>
-    <message>
-        <source>%1 of %2 MB</source>
-        <translation>%1 van %2 MB</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Gedownload</translation>
-    </message>
-    <message>
-        <source>Package</source>
-        <translation>Pakket</translation>
     </message>
     <message>
         <source>Update all on mobile data (%1 MB)</source>
@@ -329,14 +286,6 @@
     <message>
         <source>Turn on %1 in Keyboards to type these.</source>
         <translation>Zet %1 aan bij Toetsenborden om ze te gebruiken.</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Geïnstalleerd met een taalpakket</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Verwijderen</translation>
     </message>
     <message>
         <source>Back to the package's copy</source>
@@ -382,6 +331,10 @@
     <message>
         <source>Tap a language to turn it on.</source>
         <translation>Tik op een taal om die aan te zetten.</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Voor het 拼音-toetsenbord</translation>
     </message>
 </context>
 <context>
@@ -732,11 +685,6 @@
 <context>
     <name>ParrotfishTyping</name>
     <message>
-        <source>, </source>
-        <comment>list separator</comment>
-        <translation>, </translation>
-    </message>
-    <message>
         <source>Typing</source>
         <translation>Typen</translation>
     </message>
@@ -978,6 +926,14 @@
     <message>
         <source>Model: NVIDIA Parakeet TDT 0.6B v3, post-trained by Moondream (parakeet-ultra), converted by the sherpa-onnx project. Licence: CC BY 4.0.</source>
         <translation>Model: NVIDIA Parakeet TDT 0.6B v3, nagetraind door Moondream (parakeet-ultra), geconverteerd door het sherpa-onnx-project. Licentie: CC BY 4.0.</translation>
+    </message>
+</context>
+<context>
+    <name>TypingLanguages</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
     </message>
 </context>
 <context>

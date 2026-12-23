@@ -4,64 +4,6 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="nb">
 <context>
-    <name>ChineseDataItem</name>
-    <message>
-        <source>Package</source>
-        <translation>Pakke</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Installert med en språkpakke</translation>
-    </message>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 slettet</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Slett</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Lastet ned</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>For 拼音-tastaturet</translation>
-    </message>
-    <message>
-        <source>Back to the package's copy</source>
-        <translation>Tilbake til pakkens kopi</translation>
-    </message>
-</context>
-<context>
-    <name>ChineseGetItem</name>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1 slettet</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Slett</translation>
-    </message>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Trykk for å prøve igjen</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Mobildata: trykk igjen for å laste ned (%1 MB)</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>For 拼音-tastaturet</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-</context>
-<context>
     <name>ClipboardButton</name>
     <message>
         <source>Clear history</source>
@@ -76,6 +18,88 @@
     </message>
 </context>
 <context>
+    <name>DownloadRow</name>
+    <message>
+        <source>Not enough storage: %1 MB more needed</source>
+        <translation>Ikke nok lagringsplass: %1 MB til trengs</translation>
+    </message>
+    <message>
+        <source>The download failed</source>
+        <translation>Nedlastingen mislyktes</translation>
+    </message>
+    <message>
+        <source>A downloaded file was damaged</source>
+        <translation>En nedlastet fil var skadet</translation>
+    </message>
+    <message>
+        <source>The language couldn't be saved</source>
+        <translation>Språket kunne ikke lagres</translation>
+    </message>
+    <message>
+        <source>Not available for download</source>
+        <translation>Ikke tilgjengelig for nedlasting</translation>
+    </message>
+    <message>
+        <source>The download stopped</source>
+        <translation>Nedlastingen stoppet</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Venter</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Kontrollerer</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Trykk for å prøve igjen</translation>
+    </message>
+    <message>
+        <source>%1 of %2 MB</source>
+        <translation>%1 av %2 MB</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Slett</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Mobildata: trykk igjen for å laste ned (%1 MB)</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Eksperimentelt</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
+    <name>InstalledRow</name>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Installert med en språkpakke</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Slett</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Eksperimentelt</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Lastet ned</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Pakke</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -84,25 +108,6 @@
     <message>
         <source>Words and emoji typed here aren't remembered</source>
         <translation>Ord og emoji skrevet her huskes ikke</translation>
-    </message>
-</context>
-<context>
-    <name>LanguageGetItem</name>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Trykk for å prøve igjen</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Mobildata: trykk igjen for å laste ned (%1 MB)</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <source>Experimental</source>
-        <translation>Eksperimentelt</translation>
     </message>
 </context>
 <context>
@@ -255,10 +260,6 @@
         <translation>Flere enn %1 kan gjøre skrivingen tregere.</translation>
     </message>
     <message>
-        <source>Experimental</source>
-        <translation>Eksperimentelt</translation>
-    </message>
-    <message>
         <source>Latin</source>
         <translation>Latinsk</translation>
     </message>
@@ -269,50 +270,6 @@
     <message>
         <source>Greek</source>
         <translation>Gresk</translation>
-    </message>
-    <message>
-        <source>Not enough storage: %1 MB more needed</source>
-        <translation>Ikke nok lagringsplass: %1 MB til trengs</translation>
-    </message>
-    <message>
-        <source>The download failed</source>
-        <translation>Nedlastingen mislyktes</translation>
-    </message>
-    <message>
-        <source>A downloaded file was damaged</source>
-        <translation>En nedlastet fil var skadet</translation>
-    </message>
-    <message>
-        <source>The language couldn't be saved</source>
-        <translation>Språket kunne ikke lagres</translation>
-    </message>
-    <message>
-        <source>Not available for download</source>
-        <translation>Ikke tilgjengelig for nedlasting</translation>
-    </message>
-    <message>
-        <source>The download stopped</source>
-        <translation>Nedlastingen stoppet</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation>Venter</translation>
-    </message>
-    <message>
-        <source>Checking</source>
-        <translation>Kontrollerer</translation>
-    </message>
-    <message>
-        <source>%1 of %2 MB</source>
-        <translation>%1 av %2 MB</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Lastet ned</translation>
-    </message>
-    <message>
-        <source>Package</source>
-        <translation>Pakke</translation>
     </message>
     <message>
         <source>Update all on mobile data (%1 MB)</source>
@@ -329,14 +286,6 @@
     <message>
         <source>Turn on %1 in Keyboards to type these.</source>
         <translation>Slå på %1 under Tastaturer for å skrive dem.</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Installert med en språkpakke</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Slett</translation>
     </message>
     <message>
         <source>Back to the package's copy</source>
@@ -382,6 +331,10 @@
     <message>
         <source>Tap a language to turn it on.</source>
         <translation>Trykk på et språk for å slå det på.</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>For 拼音-tastaturet</translation>
     </message>
 </context>
 <context>
@@ -732,11 +685,6 @@
 <context>
     <name>ParrotfishTyping</name>
     <message>
-        <source>, </source>
-        <comment>list separator</comment>
-        <translation>, </translation>
-    </message>
-    <message>
         <source>Typing</source>
         <translation>Skriving</translation>
     </message>
@@ -978,6 +926,14 @@
     <message>
         <source>Model: NVIDIA Parakeet TDT 0.6B v3, post-trained by Moondream (parakeet-ultra), converted by the sherpa-onnx project. Licence: CC BY 4.0.</source>
         <translation>Modell: NVIDIA Parakeet TDT 0.6B v3, ettertrent av Moondream (parakeet-ultra), konvertert av sherpa-onnx-prosjektet. Lisens: CC BY 4.0.</translation>
+    </message>
+</context>
+<context>
+    <name>TypingLanguages</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
     </message>
 </context>
 <context>

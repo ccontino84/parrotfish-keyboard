@@ -80,8 +80,6 @@ public:
     // The typing languages of the dconf value in `script` (known codes, in
     // the order of `all`), or the script's default; none if it is off.
     Q_INVOKABLE QStringList selected(const QString &value, const QString &script = QStringLiteral("Latn")) const;
-    // The typing languages of every script, as the settings show them.
-    Q_INVOKABLE QStringList selectedAll(const QString &value) const;
     // The default in `script`. Latin: the system language's
     // (QLocale::system()) if it is written in it and installed, else the
     // fallback's, else the first installed; with none installed, the

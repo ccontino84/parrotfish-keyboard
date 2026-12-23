@@ -1337,7 +1337,6 @@ Item {
             compare(Languages.script("en"), "Latn")
             compare(Languages.selected("en ru el", "Cyrl").join(" "), "ru")
             compare(Languages.selected("en ru el").join(" "), "en")
-            compare(Languages.selectedAll("en ru el").join(" "), "en el ru")   // by name: English, Ελληνικά, Русский
             // Other scripts, none chosen: the system language's, else the
             // script's only one, else none (the others by hand).
             Languages.setSystemLocale("uk_UA")

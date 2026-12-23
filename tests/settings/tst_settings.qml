@@ -85,12 +85,10 @@ Item {
             return find(page, function(i) { return i.label === label || i.text === label || i.title === label })
         }
 
-        // A language's row: a switch row, or a download/update row (one
-        // with `languagesPage`), shown.
+        // A language's row, shown: InstalledRow, or DownloadRow.
         function row(page, code, download) {
             return find(page, function(i) {
-                return i.language !== undefined && i.language.code === code
-                       && (i.languagesPage !== undefined) === !!download
+                return i.code === code && i.languagesPage !== undefined && (i.get !== undefined) === !!download
             })
         }
 
@@ -524,6 +522,36 @@ Item {
             for (var script in p.keySets)
                 compare(p.keySets[script].codes, Arr.keySets(p.keySets[script].layout), script)
             compare(p.languageName("uk"), "Українська")
+            p.destroy()
+        }
+
+        // A download's states, and what a tap does in each.
+        function test_downloadRow() {
+            var p = load("ParrotfishLanguages.qml")
+            var r = load("DownloadRow.qml", {"languagesPage": p, "code": "xx", "name": "Xx", "size": 3000000})
+            var downloads = 0
+            r.download.connect(function() { ++downloads })
+            function says(text) { return find(r, function(i) { return i.text === text }) !== null }
+            verify(says("3 MB"))
+            r.experimental = true
+            r.note = "A note"
+            verify(says("Experimental · A note · 3 MB"))
+            r.clicked(null)
+            compare(downloads, 1)
+            r.job = {"state": "queued"}
+            verify(says("Waiting"))
+            r.job = {"state": "downloading", "received": 1500000, "total": 3000000}
+            verify(says("1.5 of 3 MB"))
+            r.clicked(null)
+            compare(downloads, 1, "busy: nothing")
+            r.job = {"state": "failed", "error": "space 5000000"}
+            verify(says("Not enough storage: 5 MB more needed. Tap to try again"))
+            compare(r.menu, null)
+            r.leftovers = true
+            verify(r.menu !== null, "Delete")
+            r.clicked(null)
+            compare(downloads, 2, "again")
+            r.destroy()
             p.destroy()
         }
 

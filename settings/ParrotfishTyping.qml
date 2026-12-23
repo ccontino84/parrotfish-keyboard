@@ -4,23 +4,12 @@
 // Typing: languages, autocorrect, learning, typing aids, swipe typing.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import Nemo.Configuration 1.0
 import Parrotfish.Keyboard 1.0
 
 Page {
     id: page
 
-    ConfigurationValue {
-        id: languagesConfig
-        key: "/apps/parrotfish-keyboard/languages"
-        defaultValue: ""
-    }
-
-    ConfigurationValue {
-        id: enabledLayoutsConfig
-        key: "/sailfish/text_input/enabled_layouts"
-        defaultValue: []
-    }
+    TypingLanguages { id: typing }
 
     LearnedWords {
         id: learnedWords
@@ -28,7 +17,7 @@ Page {
 
     // How many switches of ParrotfishTypingAids.qml are on: not those that do
     // nothing now (disabled there).
-    readonly property bool french: Languages.selectedAll(languagesConfig.value).indexOf("fr") >= 0
+    readonly property bool french: typing.codes.indexOf("fr") >= 0
     readonly property int aidsOn: [autocaps.on, doubleSpacePeriod.on, spaceBefore.on && french, replaceEmoticons.on,
                                    accentFirst.on].filter(function(on) { return on }).length
 
@@ -57,13 +46,7 @@ Page {
 
             ValueButton {
                 label: qsTr("Typing languages")
-                value: {
-                    var revision = Languages.revision
-                    var codes = Languages.typingAll(languagesConfig.value, enabledLayoutsConfig.value)
-                    var separator = qsTr(", ", "list separator")
-                    var names = ChineseData.withChinese(Languages.names(codes, separator), enabledLayoutsConfig.value, separator)
-                    return names !== "" ? names : qsTr("None", "typing languages")
-                }
+                value: typing.names || qsTr("None", "typing languages")
                 onClicked: pageStack.animatorPush(Qt.resolvedUrl("ParrotfishLanguages.qml"))
             }
 

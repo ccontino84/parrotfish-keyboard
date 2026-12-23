@@ -4,64 +4,6 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="ru">
 <context>
-    <name>ChineseDataItem</name>
-    <message>
-        <source>Package</source>
-        <translation>Пакет</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Установлен с языковым пакетом</translation>
-    </message>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1: удалён</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Скачан</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>Для клавиатуры 拼音</translation>
-    </message>
-    <message>
-        <source>Back to the package's copy</source>
-        <translation>Вернуться к копии из пакета</translation>
-    </message>
-</context>
-<context>
-    <name>ChineseGetItem</name>
-    <message>
-        <source>Deleted %1</source>
-        <translation>%1: удалён</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Нажмите, чтобы повторить</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Мобильные данные: нажмите ещё раз, чтобы скачать (%1 МБ)</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>Для клавиатуры 拼音</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 МБ</translation>
-    </message>
-</context>
-<context>
     <name>ClipboardButton</name>
     <message>
         <source>Clear history</source>
@@ -76,6 +18,88 @@
     </message>
 </context>
 <context>
+    <name>DownloadRow</name>
+    <message>
+        <source>Not enough storage: %1 MB more needed</source>
+        <translation>Недостаточно памяти: нужно ещё %1 МБ</translation>
+    </message>
+    <message>
+        <source>The download failed</source>
+        <translation>Загрузка не удалась</translation>
+    </message>
+    <message>
+        <source>A downloaded file was damaged</source>
+        <translation>Скачанный файл повреждён</translation>
+    </message>
+    <message>
+        <source>The language couldn't be saved</source>
+        <translation>Не удалось сохранить язык</translation>
+    </message>
+    <message>
+        <source>Not available for download</source>
+        <translation>Недоступен для загрузки</translation>
+    </message>
+    <message>
+        <source>The download stopped</source>
+        <translation>Загрузка остановлена</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Ожидание</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Проверка</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>Нажмите, чтобы повторить</translation>
+    </message>
+    <message>
+        <source>%1 of %2 MB</source>
+        <translation>%1 из %2 МБ</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>Мобильные данные: нажмите ещё раз, чтобы скачать (%1 МБ)</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Экспериментальный</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 МБ</translation>
+    </message>
+</context>
+<context>
+    <name>InstalledRow</name>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>Установлен с языковым пакетом</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Экспериментальный</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Скачан</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Пакет</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -84,25 +108,6 @@
     <message>
         <source>Words and emoji typed here aren't remembered</source>
         <translation>Слова и эмодзи, набранные здесь, не запоминаются</translation>
-    </message>
-</context>
-<context>
-    <name>LanguageGetItem</name>
-    <message>
-        <source>Tap to try again</source>
-        <translation>Нажмите, чтобы повторить</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>Мобильные данные: нажмите ещё раз, чтобы скачать (%1 МБ)</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 МБ</translation>
-    </message>
-    <message>
-        <source>Experimental</source>
-        <translation>Экспериментальный</translation>
     </message>
 </context>
 <context>
@@ -259,54 +264,6 @@
         <translation>Латиница</translation>
     </message>
     <message>
-        <source>Not enough storage: %1 MB more needed</source>
-        <translation>Недостаточно памяти: нужно ещё %1 МБ</translation>
-    </message>
-    <message>
-        <source>The download failed</source>
-        <translation>Загрузка не удалась</translation>
-    </message>
-    <message>
-        <source>A downloaded file was damaged</source>
-        <translation>Скачанный файл повреждён</translation>
-    </message>
-    <message>
-        <source>The language couldn't be saved</source>
-        <translation>Не удалось сохранить язык</translation>
-    </message>
-    <message>
-        <source>Not available for download</source>
-        <translation>Недоступен для загрузки</translation>
-    </message>
-    <message>
-        <source>The download stopped</source>
-        <translation>Загрузка остановлена</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation>Ожидание</translation>
-    </message>
-    <message>
-        <source>Checking</source>
-        <translation>Проверка</translation>
-    </message>
-    <message>
-        <source>%1 of %2 MB</source>
-        <translation>%1 из %2 МБ</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>Скачан</translation>
-    </message>
-    <message>
-        <source>Package</source>
-        <translation>Пакет</translation>
-    </message>
-    <message>
-        <source>Experimental</source>
-        <translation>Экспериментальный</translation>
-    </message>
-    <message>
         <source>Update all on mobile data (%1 MB)</source>
         <translation>Обновить все через мобильные данные (%1 МБ)</translation>
     </message>
@@ -333,14 +290,6 @@
     <message>
         <source>Turn on %1 in Keyboards to type these.</source>
         <translation>Включите %1 в разделе «Клавиатуры», чтобы печатать на этих языках.</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>Установлен с языковым пакетом</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Удалить</translation>
     </message>
     <message>
         <source>Back to the package's copy</source>
@@ -382,6 +331,10 @@
     <message>
         <source>Languages from a package are removed by uninstalling the package, together with its other languages.</source>
         <translation>Языки из пакета удаляются вместе с пакетом и другими его языками.</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>Для клавиатуры 拼音</translation>
     </message>
 </context>
 <context>
@@ -733,11 +686,6 @@
 <context>
     <name>ParrotfishTyping</name>
     <message>
-        <source>, </source>
-        <comment>list separator</comment>
-        <translation>, </translation>
-    </message>
-    <message>
         <source>Typing</source>
         <translation>Ввод</translation>
     </message>
@@ -980,6 +928,14 @@
     <message>
         <source>Model: NVIDIA Parakeet TDT 0.6B v3, post-trained by Moondream (parakeet-ultra), converted by the sherpa-onnx project. Licence: CC BY 4.0.</source>
         <translation>Модель: NVIDIA Parakeet TDT 0.6B v3, дообученная Moondream (parakeet-ultra), преобразованная проектом sherpa-onnx. Лицензия: CC BY 4.0.</translation>
+    </message>
+</context>
+<context>
+    <name>TypingLanguages</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>, </translation>
     </message>
 </context>
 <context>

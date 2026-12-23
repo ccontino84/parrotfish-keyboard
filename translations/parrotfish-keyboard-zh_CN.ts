@@ -4,64 +4,6 @@
 <!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
 <TS version="2.1" language="zh_CN">
 <context>
-    <name>ChineseDataItem</name>
-    <message>
-        <source>Package</source>
-        <translation>安装包</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>随语言包安装</translation>
-    </message>
-    <message>
-        <source>Deleted %1</source>
-        <translation>已删除 %1</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>删除</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>已下载</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>用于拼音键盘</translation>
-    </message>
-    <message>
-        <source>Back to the package's copy</source>
-        <translation>恢复为安装包中的版本</translation>
-    </message>
-</context>
-<context>
-    <name>ChineseGetItem</name>
-    <message>
-        <source>Deleted %1</source>
-        <translation>已删除 %1</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>删除</translation>
-    </message>
-    <message>
-        <source>Tap to try again</source>
-        <translation>点击重试</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>移动数据：再次点击以下载（%1 MB）</translation>
-    </message>
-    <message>
-        <source>For the 拼音 keyboard</source>
-        <translation>用于拼音键盘</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-</context>
-<context>
     <name>ClipboardButton</name>
     <message>
         <source>Clear history</source>
@@ -76,6 +18,88 @@
     </message>
 </context>
 <context>
+    <name>DownloadRow</name>
+    <message>
+        <source>Not enough storage: %1 MB more needed</source>
+        <translation>存储空间不足：还需要 %1 MB</translation>
+    </message>
+    <message>
+        <source>The download failed</source>
+        <translation>下载失败</translation>
+    </message>
+    <message>
+        <source>A downloaded file was damaged</source>
+        <translation>下载的文件已损坏</translation>
+    </message>
+    <message>
+        <source>The language couldn't be saved</source>
+        <translation>无法保存该语言</translation>
+    </message>
+    <message>
+        <source>Not available for download</source>
+        <translation>无法下载</translation>
+    </message>
+    <message>
+        <source>The download stopped</source>
+        <translation>下载已停止</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>等待中</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>正在校验</translation>
+    </message>
+    <message>
+        <source>Tap to try again</source>
+        <translation>点击重试</translation>
+    </message>
+    <message>
+        <source>%1 of %2 MB</source>
+        <translation>%1 / %2 MB</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Mobile data: tap again to download (%1 MB)</source>
+        <translation>移动数据：再次点击以下载（%1 MB）</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>实验性</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
+    <name>InstalledRow</name>
+    <message>
+        <source>Installed with a language package</source>
+        <translation>随语言包安装</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>实验性</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>已下载</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>安装包</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardPreview</name>
     <message>
         <source>Try the keyboard here</source>
@@ -84,25 +108,6 @@
     <message>
         <source>Words and emoji typed here aren't remembered</source>
         <translation>此处输入的文字和表情不会被记住</translation>
-    </message>
-</context>
-<context>
-    <name>LanguageGetItem</name>
-    <message>
-        <source>Tap to try again</source>
-        <translation>点击重试</translation>
-    </message>
-    <message>
-        <source>Mobile data: tap again to download (%1 MB)</source>
-        <translation>移动数据：再次点击以下载（%1 MB）</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <source>Experimental</source>
-        <translation>实验性</translation>
     </message>
 </context>
 <context>
@@ -255,10 +260,6 @@
         <translation>超过 %1 种可能会降低输入速度。</translation>
     </message>
     <message>
-        <source>Experimental</source>
-        <translation>实验性</translation>
-    </message>
-    <message>
         <source>Latin</source>
         <translation>拉丁字母</translation>
     </message>
@@ -269,50 +270,6 @@
     <message>
         <source>Greek</source>
         <translation>希腊字母</translation>
-    </message>
-    <message>
-        <source>Not enough storage: %1 MB more needed</source>
-        <translation>存储空间不足：还需要 %1 MB</translation>
-    </message>
-    <message>
-        <source>The download failed</source>
-        <translation>下载失败</translation>
-    </message>
-    <message>
-        <source>A downloaded file was damaged</source>
-        <translation>下载的文件已损坏</translation>
-    </message>
-    <message>
-        <source>The language couldn't be saved</source>
-        <translation>无法保存该语言</translation>
-    </message>
-    <message>
-        <source>Not available for download</source>
-        <translation>无法下载</translation>
-    </message>
-    <message>
-        <source>The download stopped</source>
-        <translation>下载已停止</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation>等待中</translation>
-    </message>
-    <message>
-        <source>Checking</source>
-        <translation>正在校验</translation>
-    </message>
-    <message>
-        <source>%1 of %2 MB</source>
-        <translation>%1 / %2 MB</translation>
-    </message>
-    <message>
-        <source>Downloaded</source>
-        <translation>已下载</translation>
-    </message>
-    <message>
-        <source>Package</source>
-        <translation>安装包</translation>
     </message>
     <message>
         <source>Update all on mobile data (%1 MB)</source>
@@ -329,14 +286,6 @@
     <message>
         <source>Turn on %1 in Keyboards to type these.</source>
         <translation>在“键盘”中开启 %1 以输入这些语言。</translation>
-    </message>
-    <message>
-        <source>Installed with a language package</source>
-        <translation>随语言包安装</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>删除</translation>
     </message>
     <message>
         <source>Back to the package's copy</source>
@@ -382,6 +331,10 @@
     <message>
         <source>Tap a language to turn it on.</source>
         <translation>轻触一种语言即可开启。</translation>
+    </message>
+    <message>
+        <source>For the 拼音 keyboard</source>
+        <translation>用于拼音键盘</translation>
     </message>
 </context>
 <context>
@@ -731,11 +684,6 @@
 <context>
     <name>ParrotfishTyping</name>
     <message>
-        <source>, </source>
-        <comment>list separator</comment>
-        <translation>、</translation>
-    </message>
-    <message>
         <source>Typing</source>
         <translation>输入</translation>
     </message>
@@ -974,6 +922,14 @@
     <message>
         <source>Model: NVIDIA Parakeet TDT 0.6B v3, post-trained by Moondream (parakeet-ultra), converted by the sherpa-onnx project. Licence: CC BY 4.0.</source>
         <translation>模型：NVIDIA Parakeet TDT 0.6B v3，由 Moondream 后训练（parakeet-ultra），由 sherpa-onnx 项目转换。许可证：CC BY 4.0。</translation>
+    </message>
+</context>
+<context>
+    <name>TypingLanguages</name>
+    <message>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>、</translation>
     </message>
 </context>
 <context>

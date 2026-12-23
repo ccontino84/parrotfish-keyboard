@@ -262,21 +262,6 @@ QStringList Languages::selected(const QString &value, const QString &script) con
     return codes.isEmpty() ? defaultLanguages(script) : codes;
 }
 
-QStringList Languages::selectedAll(const QString &value) const
-{
-    QStringList scripts, codes;
-    for (const Language &l : m_languages)
-        if (!scripts.contains(l.script))
-            scripts << l.script;
-    for (const QString &script : scripts)
-        codes += selected(value, script);
-    QStringList out;
-    for (const Language &l : m_languages)
-        if (codes.contains(l.code))
-            out << l.code;
-    return out;
-}
-
 QStringList Languages::defaultLanguages(const QString &script) const
 {
     const QString system = systemLanguage();

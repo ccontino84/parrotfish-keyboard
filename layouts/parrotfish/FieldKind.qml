@@ -16,6 +16,9 @@ Item {
     // are the last field's.
     property int settleTime: 1000
 
+    // After each change of focus, once the new field's hints are there.
+    signal settled()
+
     readonly property bool password: _hidden || _hiddenSeen
     readonly property bool latinOnly: HandlerChoice.latinOnly(_hints)
     readonly property bool swipeAllowed: field !== null && HandlerChoice.swipeAllowed(field.contentType, _hints, password)
@@ -42,6 +45,10 @@ Item {
     Timer {
         id: settleTimer
         interval: kind.settleTime
-        onTriggered: if (kind._hidden) kind._hiddenSeen = true
+        onTriggered: {
+            if (kind._hidden)
+                kind._hiddenSeen = true
+            kind.settled()
+        }
     }
 }

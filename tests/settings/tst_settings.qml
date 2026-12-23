@@ -626,6 +626,16 @@ Item {
             page.destroy()
         }
 
+        // The clipboard's formats, never its text: the report is public.
+        TextEdit { id: copied; text: "correct horse" }
+        function test_diagnosticsClipboard() {
+            copied.selectAll()
+            copied.copy()
+            var text = Qt.createQmlObject("import Parrotfish.Keyboard 1.0; KeyboardInfo {}", root).diagnostics()
+            verify(/\nclipboard .*text\/plain/.test(text), text)
+            compare(text.indexOf("correct horse"), -1)
+        }
+
         // Reset asks first (remorse), then unsets every key, hidden and
         // old ones too (run.sh seeds sticky-key and key-tuning, and checks
         // that nothing is left afterwards).

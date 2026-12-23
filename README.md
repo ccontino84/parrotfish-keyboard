@@ -179,8 +179,9 @@ rm -r ~/.local/share/parrotfish-keyboard
   programs that run as root, no added permission rules.
 - **Bug reports:** double-tap the version in Parrotfish's settings, then
   *Report a bug*. It opens a GitHub issue and fills in diagnostics: the versions, the keyboards and settings in use, and
-  counts of learned data. They contain no words you typed. You see the
-  report before sending it.
+  counts of learned data, and the format names of what is on the clipboard.
+  They contain no words you typed or copied. You see the report before
+  sending it.
 
 ## Development
 

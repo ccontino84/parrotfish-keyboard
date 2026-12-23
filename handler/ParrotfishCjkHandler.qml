@@ -441,6 +441,11 @@ InputHandler {
             HorizontalPredictionListView {
                 id: candidateList
 
+                header: ClipboardButton {
+                    bubbleParent: candidateList.parent
+                    onPasteRequested: candidateList.handler.paste(Clipboard.text)
+                }
+
                 anchors.fill: undefined
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: gridButton.left }
                 visible: !deleteBar.covering
@@ -490,6 +495,12 @@ InputHandler {
 
             VerticalPredictionListView {
                 id: verticalList
+
+                header: ClipboardButton {
+                    stacked: true
+                    bubbleParent: verticalList.parent
+                    onPasteRequested: verticalList.handler.paste(Clipboard.text)
+                }
 
                 anchors.fill: undefined
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: verticalGridButton.top }

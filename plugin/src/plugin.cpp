@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 ccontino84
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
+#include "clipboardhistory.h"
 #include "emojiimageprovider.h"
 #include "keyboardinfo.h"
 #include "languagedownloads.h"
@@ -54,6 +55,10 @@ public:
         });
         qmlRegisterSingletonType<VoiceModel>(uri, 1, 0, "VoiceModel", [](QQmlEngine *, QJSEngine *) -> QObject * {
             return new VoiceModel;
+        });
+        qmlRegisterSingletonType<ClipboardHistory>(uri, 1, 0, "ClipboardHistory",
+                                                    [](QQmlEngine *, QJSEngine *) -> QObject * {
+            return new ClipboardHistory;
         });
     }
 

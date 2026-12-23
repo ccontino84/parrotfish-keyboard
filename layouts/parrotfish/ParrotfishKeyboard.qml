@@ -418,6 +418,11 @@ KeyboardLayout {
     readonly property Item plainHandler: ParrotfishPlainHandler {}
     // Not a child either.
     readonly property Item _fieldKind: FieldKind { field: MInputMethodQuick }
+    readonly property Item _secretField: SecretField {
+        field: MInputMethodQuick
+        kind: parrotfishLayout._fieldKind
+        history: ClipboardHistory
+    }
     // The layout's own handler, served or not (the plain one swipes with it).
     readonly property var ownHandler: model && model.handler ? canvas.layoutModel.inputHandlers[model.handler] : undefined
     // A password, or a field that says only Latin belongs.

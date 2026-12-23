@@ -715,6 +715,7 @@ TestCase {
         id: focused
         property bool hiddenText: false
         property var extensions: ({})
+        property bool active: true
         signal focusTargetChanged(bool activeEditor)
         function hints(h) { extensions = {"maliit-inputmethod-hints": h} }
     }
@@ -757,6 +758,64 @@ TestCase {
         focused.hints(0)
         wait(50)
         verify(fieldKind.password, "shown right after the focus")
+    }
+
+    QtObject { id: clipHistory; property bool secretField: false }
+    Component {
+        id: layoutPart
+        Item {
+            id: part
+            readonly property Item kind: FieldKind { field: focused; settleTime: 30 }
+            readonly property Item secret: SecretField { field: focused; kind: part.kind; history: clipHistory }
+        }
+    }
+
+    // Copied from a password: the layouts loaded before and after it is shown.
+    function test_secretField() {
+        focused.active = true
+        focused.focusTargetChanged(true)
+        focused.hints(0)
+        focused.hiddenText = false
+        wait(50)
+        clipHistory.secretField = false
+        focused.hiddenText = true
+        var first = layoutPart.createObject(null)
+        compare(clipHistory.secretField, true, "loaded in a password")
+        focused.hiddenText = false
+        compare(clipHistory.secretField, true, "shown")
+        var later = layoutPart.createObject(null)
+        focused.active = false
+        compare(clipHistory.secretField, false, "hidden keyboard")
+        focused.active = true
+        compare(clipHistory.secretField, true, "the later one doesn't know: no word from it")
+        focused.focusTargetChanged(true)
+        compare(clipHistory.secretField, false, "another field")
+        focused.hiddenText = true
+        compare(clipHistory.secretField, true, "a password again")
+        focused.hiddenText = false
+        focused.focusTargetChanged(true)
+        first.destroy()
+        later.destroy()
+        wait(50)
+    }
+
+    // The layout that saw the password is unloaded in it (a switch to a far one).
+    function test_secretFieldLeft() {
+        focused.active = true
+        focused.focusTargetChanged(true)
+        focused.hints(0)
+        focused.hiddenText = true
+        var first = layoutPart.createObject(null)
+        first.destroy()
+        wait(0)
+        focused.hiddenText = false
+        var next = layoutPart.createObject(null)
+        compare(clipHistory.secretField, true, "loaded after it: no word from it")
+        focused.focusTargetChanged(true)
+        wait(50)
+        compare(clipHistory.secretField, false, "the next free field")
+        next.destroy()
+        wait(0)
     }
 
     QtObject {

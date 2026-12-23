@@ -13,6 +13,7 @@ pkg_check_modules(EMOJI REQUIRED IMPORTED_TARGET cairo freetype2 harfbuzz fontco
 set(CMAKE_AUTOMOC ON)
 
 add_library(parrotfishkeyboard MODULE
+    src/clipboardhistory.cpp
     src/compositionengine.cpp
     src/datadownload.cpp
     src/downloadjob.cpp
@@ -47,5 +48,5 @@ target_compile_options(parrotfishkeyboard PRIVATE -Wall -Wextra)
 
 install(TARGETS parrotfishkeyboard DESTINATION ${PARROTFISH_QML_DIR}/Parrotfish/Keyboard)
 install(FILES qmldir emoji/emojiutil.js emoji/emoticons.js qml/clock.js qml/fieldtext.js qml/keysettings.js qml/EmojiBarButton.qml qml/BarHint.qml qml/CandidateGrid.qml qml/GridButton.qml qml/FieldWriter.qml
-        qml/DeleteDrag.qml qml/DeleteBar.qml qml/DeleteColumn.qml qml/PredictionItem.qml qml/PredictionDelegate.qml qml/PredictionColumnDelegate.qml qml/MiddleColumn.qml
+        qml/DeleteDrag.qml qml/DeleteBar.qml qml/DeleteColumn.qml qml/PredictionItem.qml qml/PredictionDelegate.qml qml/PredictionColumnDelegate.qml qml/MiddleColumn.qml qml/ClipboardButton.qml
         DESTINATION ${PARROTFISH_QML_DIR}/Parrotfish/Keyboard)

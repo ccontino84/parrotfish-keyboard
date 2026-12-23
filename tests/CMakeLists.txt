@@ -86,6 +86,18 @@ if(PARROTFISH_PLUGIN)
     target_link_libraries(languages-test PRIVATE Qt5::Core)
     add_test(NAME languages COMMAND languages-test)
 endif()
+# The clipboard's history (plugin/src/clipboardhistory.cpp).
+if(PARROTFISH_PLUGIN)
+    find_package(Qt5 REQUIRED COMPONENTS Core Gui)
+    add_executable(clipboardhistory-test unit/clipboardhistory-test.cpp
+                                         ${PROJECT_SOURCE_DIR}/plugin/src/clipboardhistory.cpp
+                                         ${PROJECT_SOURCE_DIR}/plugin/src/clipboardhistory.h)
+    set_target_properties(clipboardhistory-test PROPERTIES AUTOMOC ON)
+    target_include_directories(clipboardhistory-test PRIVATE ${PROJECT_SOURCE_DIR}/plugin/src)
+    target_compile_definitions(clipboardhistory-test PRIVATE QT_NO_CAST_FROM_ASCII)
+    target_link_libraries(clipboardhistory-test PRIVATE Qt5::Core Qt5::Gui)
+    add_test(NAME clipboardhistory COMMAND clipboardhistory-test)
+endif()
 # learning.db (plugin/src/learningstore.cpp).
 if(PARROTFISH_PLUGIN)
     find_package(PkgConfig REQUIRED)

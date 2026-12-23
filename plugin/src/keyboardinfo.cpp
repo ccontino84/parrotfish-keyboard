@@ -10,9 +10,12 @@
 #include "voicepaths.h"
 #include "learningstore.h"
 
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
+#include <QMimeData>
 #include <QRegularExpression>
 #include <QtDebug>
 
@@ -135,6 +138,10 @@ QString KeyboardInfo::diagnostics() const
     g_object_unref(client);
     lines << QString();
     lines << LearningStore(LearningStore::defaultPath(), LearningStore::ReadOnly).summary();
+    // The formats only, never the text: whether an app marks what it copied as secret.
+    const QMimeData *copied = QGuiApplication::clipboard()->mimeData();
+    const QString formats = copied ? copied->formats().join(QStringLiteral(", ")) : QString();
+    lines << QString() << QStringLiteral("clipboard ") + (formats.isEmpty() ? QStringLiteral("-") : formats);
     return lines.join(QLatin1Char('\n'));
 }
 

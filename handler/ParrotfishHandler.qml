@@ -1600,6 +1600,11 @@ InputHandler {
             HorizontalPredictionListView {
                 id: predictionList
 
+                header: ClipboardButton {
+                    bubbleParent: predictionList.parent
+                    onPasteRequested: predictionList.handler.paste(Clipboard.text)
+                }
+
                 visible: !inputHandler.voiceActive && !deleteBar.covering
                          && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)
                 anchors.fill: undefined
@@ -1659,6 +1664,12 @@ InputHandler {
 
             VerticalPredictionListView {
                 id: verticalList
+
+                header: ClipboardButton {
+                    stacked: true
+                    bubbleParent: verticalList.parent
+                    onPasteRequested: verticalList.handler.paste(Clipboard.text)
+                }
 
                 visible: !deleteColumn.covering
                          && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)

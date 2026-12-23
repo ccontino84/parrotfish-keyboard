@@ -4,8 +4,9 @@
 //
 // The Parrotfish layouts' plain handler (handlerchoice.js picks it): Jolla's
 // PasteInputHandler.qml (jolla-keyboard 0.10.4, Jolla Ltd., BSD-3-Clause),
-// which 5.2 doesn't export, plus the emoji button. No recent emoji: most of
-// these fields ask not to be stored (shown passwords, autocomplete off).
+// which 5.2 doesn't export, plus the emoji button and our paste button. No
+// recent emoji: most of these fields ask not to be stored (shown passwords,
+// autocomplete off).
 // Swipe typing where the field allows it (search fields, address bars):
 // the word goes straight in, its others fill the bar until the next key.
 import QtQuick 2.6
@@ -119,6 +120,12 @@ InputHandler {
 
             HorizontalPredictionListView {
                 id: horizontalList
+
+                header: ClipboardButton {
+                    bubbleParent: horizontalList.parent
+                    onPasteRequested: horizontalList.handler.paste(Clipboard.text)
+                }
+
                 anchors.fill: undefined
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: emojiButton.left }
                 clip: true
@@ -144,6 +151,13 @@ InputHandler {
 
             VerticalPredictionListView {
                 id: verticalList
+
+                header: ClipboardButton {
+                    stacked: true
+                    bubbleParent: verticalList.parent
+                    onPasteRequested: verticalList.handler.paste(Clipboard.text)
+                }
+
                 handler: plain
                 model: suggestionModel
                 canRemove: plain._others.length === 0 && !!MInputMethodQuick.extensions.autoFillCanRemove

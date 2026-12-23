@@ -17,3 +17,4 @@ PredictionItem 1.0 PredictionItem.qml
 PredictionDelegate 1.0 PredictionDelegate.qml
 PredictionColumnDelegate 1.0 PredictionColumnDelegate.qml
 MiddleColumn 1.0 MiddleColumn.qml
+ClipboardButton 1.0 ClipboardButton.qml

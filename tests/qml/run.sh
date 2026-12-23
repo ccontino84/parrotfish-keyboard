@@ -4,7 +4,7 @@
 #
 # The QML tests on a PC (ctest: qml): our handler with the engine plugin and
 # the dictionaries of BUILD_DIR, Sailfish OS's modules replaced by the
-# stand-ins in stubs/ (Jolla's InputHandler, maliit, Silica, dconf). Keys
+# stand-ins in stubs/ (Jolla's InputHandler, maliit, Silica, dconf, haptics). Keys
 # are tapped by calling handleKeyClick(); MInputMethodQuick.committedText
 # collects what reached the field. A home of its own: the debug file on
 # (slips.log), a fresh learning.db. Needs qmltestrunner (Qt 5); Qt Quick
@@ -34,7 +34,8 @@ echo "not a dictionary" > "$TMP/home/.local/share/parrotfish-keyboard/dictionari
 sha256sum "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/en.pfd" | cut -c1-64 \
     > "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/en.pfd.sha256"
 sed -e "s|HOMEPATH|$TMP/home|" "$HERE/tst_handler.qml" > "$TMP/tst_handler.qml"
-cp "$HERE/tst_suggestionlist.qml" "$TMP/"
+cp "$HERE/tst_suggestionlist.qml" "$HERE/tst_gestures.qml" "$TMP/"
+ln -s "$SRC/layouts/parrotfish" "$TMP/parrotfish"
 cd "$TMP"
 HOME="$TMP/home" QML_XHR_ALLOW_FILE_READ=1 PARROTFISH_DATA_DIR="$BUILD/data" \
     QML2_IMPORT_PATH="$TMP/imports" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1 \

@@ -195,7 +195,8 @@ find_program(QMLTESTRUNNER NAMES qmltestrunner-qt5 qmltestrunner)
 if(PARROTFISH_PLUGIN AND QMLTESTRUNNER)
     add_test(NAME qml COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/qml/run.sh ${PROJECT_BINARY_DIR})
     add_test(NAME qml-bar COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/qml/run.sh ${PROJECT_BINARY_DIR} tst_suggestionlist.qml)
-    set_tests_properties(qml qml-bar PROPERTIES ENVIRONMENT "QMLTESTRUNNER=${QMLTESTRUNNER}")
+    add_test(NAME qml-gestures COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/qml/run.sh ${PROJECT_BINARY_DIR} tst_gestures.qml)
+    set_tests_properties(qml qml-bar qml-gestures PROPERTIES ENVIRONMENT "QMLTESTRUNNER=${QMLTESTRUNNER}")
 endif()
 
 # The layout's pure parts (arrangements, handler choice): no plugin needed.

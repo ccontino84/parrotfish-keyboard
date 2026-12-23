@@ -23,6 +23,12 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 - *Space before ! ? : ;* is now in *Typing languages*, under French while
   it is on.
 
+### Fixed
+
+- Swiping to another keyboard could stop working until the next key press:
+  after the spacebar's menu with the slide on the spacebar on, or when the system
+  took over a touch that began on Backspace, the spacebar or a letter.
+
 ## 1.6.2 (2026-12-24)
 
 ### Fixed

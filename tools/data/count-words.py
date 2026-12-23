@@ -17,34 +17,13 @@ its count there, and `inner_count` all occurrences not at the start.
 """
 
 import argparse
-import bz2
 import collections
-import re
+import os
 import sys
 
-# Catalan's punt volat joins l·l inside a word (col·legi).
-TOKEN = re.compile(r"[^\W\d_]+(?:(?:['\-]|(?<=[lL])·(?=[lL]))[^\W\d_]+)*'?")
-
-
-def lines(path):
-    opener = bz2.open if path.endswith(".bz2") else open
-    with opener(path, "rt", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            if path.endswith(".tsv") or path.endswith(".tsv.bz2"):
-                parts = line.rstrip("\n").split("\t")
-                if len(parts) < 3:
-                    continue
-                line = parts[2]
-            yield line
-
-
-def read_excluded(paths):
-    """Sentences of the test sets (tests/data), left out of the counts."""
-    out = set()
-    for path in paths:
-        with open(path, encoding="utf-8") as fh:
-            out.update(l.strip() for l in fh if l.strip() and not l.startswith("#"))
-    return out
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import APOSTROPHES, TOKEN, lines, test_sentences  # noqa: E402
 
 
 def main():
@@ -54,15 +33,14 @@ def main():
     ap.add_argument("--exclude", action="append", default=[])
     args = ap.parse_args()
     out, files = args.out, args.files
-    excluded = read_excluded(args.exclude)
+    excluded = test_sentences(args.exclude)
     total = collections.Counter()
     cased = collections.Counter()
     for path in files:
         for line in lines(path):
             if line.strip() in excluded:
                 continue
-            line = line.replace("’", "'").replace("ʼ", "'")
-            for i, t in enumerate(TOKEN.findall(line)):
+            for i, t in enumerate(TOKEN.findall(line.translate(APOSTROPHES))):
                 total[t.lower()] += 1
                 if i > 0:
                     cased[t] += 1

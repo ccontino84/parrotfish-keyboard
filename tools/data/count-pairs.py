@@ -36,35 +36,19 @@ their spelling from the wordlist.
 """
 
 import argparse
-import bz2
 import collections
 import gzip
+import os
 import re
+import sys
 
-# Catalan's punt volat joins l·l inside a word (col·legi).
-TOKEN = re.compile(r"[^\W\d_]+(?:(?:['\-]|(?<=[lL])·(?=[lL]))[^\W\d_]+)*'?")
-# Also the Greek question mark (;, or the ; it normalises to) after a Greek letter.
-SENTENCE_END = re.compile(r"(?:[.!?…]+|(?<=[\u0370-\u03ff\u1f00-\u1fff])[;\u037e])[\"'»”)]*\s+(?=\S)")
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import corpustext  # noqa: E402
+from corpustext import APOSTROPHES, TOKEN, lines, read_list, test_sentences, wordlist_entries  # noqa: E402
 
-
-def lines(path):
-    opener = bz2.open if path.endswith(".bz2") else open
-    with opener(path, "rt", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            if ".tsv" in path:
-                parts = line.rstrip("\n").split("\t")
-                if len(parts) < 3:
-                    continue
-                line = parts[2]
-            yield line
-
-
-def read_list(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return [l.split("#", 1)[0].strip() for l in fh if l.split("#", 1)[0].strip()]
-    except FileNotFoundError:
-        return []
+# Here a ] after the full stop doesn't end the sentence.
+SENTENCE_END = re.compile(corpustext.SENTENCE_END.pattern.replace(r"\]", ""))
 
 
 def main():
@@ -87,13 +71,10 @@ def main():
 
     known = set()
     listed = {}   # the wordlist's spelling of each word
-    with gzip.open(args.wordlist, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            if line.startswith(" word="):
-                fields = dict(kv.split("=", 1) for kv in line.strip().split(","))
-                if fields.get("not_a_word") != "true" and int(fields["f"]) > 0:
-                    known.add(fields["word"].lower())
-                    listed.setdefault(fields["word"].lower(), fields["word"])
+    for e in wordlist_entries(args.wordlist):
+        if not e["not_a_word"] and e["f"] > 0:
+            known.add(e["word"].lower())
+            listed.setdefault(e["word"].lower(), e["word"])
     for line in read_list(args.supplement) + (read_list(args.forms) if args.forms else []):
         known.add(line.split("\t")[0].lower())
     # Current spellings in, old ones out (find-respellings.py, as build-dict.py).
@@ -106,10 +87,7 @@ def main():
     known -= stop
     names = {w.lower() for w in read_list(args.names)} if args.names else set()
 
-    excluded = set()   # test sentences (tests/data), left out of the counts
-    for path in args.exclude:
-        with open(path, encoding="utf-8") as fh:
-            excluded.update(l.strip() for l in fh if l.strip() and not l.startswith("#"))
+    excluded = test_sentences(args.exclude)
 
     unigram = collections.Counter()
     cased = collections.Counter()   # spellings not at a sentence start
@@ -121,8 +99,7 @@ def main():
         for line in lines(path):
             if line.strip() in excluded:
                 continue
-            line = line.replace("’", "'").replace("ʼ", "'")
-            for sentence in SENTENCE_END.split(line):
+            for sentence in SENTENCE_END.split(line.translate(APOSTROPHES)):
                 prev = "<s>"
                 for t in TOKEN.findall(sentence):
                     w = t.lower()

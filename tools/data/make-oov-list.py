@@ -24,49 +24,14 @@ høit); Tatoeba is everyday language (verb forms, new words, names).
 """
 
 import argparse
-import gzip
+import os
 import re
-import unicodedata
+import sys
 
-OWN_LETTERS = "åäöæø"   # with `no-misspellings`
-# Letters without a Unicode decomposition, typed as a plain letter (as
-# build-dict.py).
-BASE_EXTRA = {"ø": "o", "æ": "a", "œ": "o", "ł": "l", "đ": "d", "ς": "σ"}
-
-
-def own_letters(rules):
-    """The letters of their own of a rules file's lines (split): those of
-    `own-letters`, and OWN_LETTERS with `no-misspellings`."""
-    own = "".join("".join(r[1:]) for r in rules if r[0] == "own-letters").lower()
-    return own + (OWN_LETTERS if any(r[0] == "no-misspellings" for r in rules) else "")
-
-
-def fold(word, keep=""):
-    """Lowercase without accents; the letters in `keep` stay as they are."""
-    s = "".join(c if c in keep else BASE_EXTRA.get(c, c) for c in word.lower())
-    s = "".join(c if c in keep else unicodedata.normalize("NFD", c) for c in s)
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return s.replace("ß", "ss")
-
-
-def read_list(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return [l.split("#", 1)[0].strip() for l in fh
-                    if l.split("#", 1)[0].strip()]
-    except FileNotFoundError:
-        return []
-
-
-def read_counts(path):
-    """{lowercase: (count, cased spelling, its count inside sentences)}"""
-    counts = {}
-    with open(path, encoding="utf-8") as fh:
-        for line in fh:
-            parts = line.rstrip("\n").split("\t")
-            counts[parts[0]] = (int(parts[1]), parts[2] if len(parts) > 2 else parts[0],
-                                int(parts[3]) if len(parts) > 3 else 0)
-    return counts
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import (  # noqa: E402
+    BASE_EXTRA, distinct_letters, fold, min_freq, read_counts, read_list, read_rules, wordlist_entries)
 
 
 def main():
@@ -82,33 +47,27 @@ def main():
     ap.add_argument("--min-count", type=int, default=5)
     args = ap.parse_args()
 
-    rules = [l.split() for l in read_list(f"{args.rules_dir}/{args.lang}.rules")]
-    floor = max([int(r[1]) for r in rules if r[0] == "min-freq"] or [0])
-    keep = own_letters(rules)
+    rules = read_rules(args.rules_dir, args.lang)
+    floor = min_freq(rules)
+    keep = distinct_letters(rules)
 
-    known = set()
-    with gzip.open(args.wordlist, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            if line.startswith(" word="):
-                fields = dict(kv.split("=", 1) for kv in line.strip().split(","))
-                if int(fields["f"]) >= floor or fields.get("not_a_word") == "true":
-                    known.add(fields["word"])
+    known = {e["word"] for e in wordlist_entries(args.wordlist) if e["f"] >= floor or e["not_a_word"]}
     for kind, columns in (("supplement", 1), ("forms", 1), ("misspellings", 2),
                           ("manual-misspellings", 2), ("respellings", 2)):
         for line in read_list(f"{args.rules_dir}/{args.lang}.{kind}"):
             known.update(line.split("\t")[:columns])
     lower = {w.lower() for w in known}
-    folded = {fold(w, keep) for w in known}
+    folded = {fold(w, keep, BASE_EXTRA) for w in known}
 
     cv, tat = ({} if args.no_cv else read_counts(args.cv)), read_counts(args.tatoeba)
-    none = (0, "", 0)
+    none = (0, "", 0, 0)
     out, variants = [], 0
     for w in sorted(set(cv) | set(tat), key=lambda k: (-(cv.get(k, none)[0] + tat.get(k, none)[0]), k)):
         a, b = cv.get(w, none), tat.get(w, none)
         if max(a[0], b[0]) < args.min_count or len(w) < 3 or w in lower \
                 or not re.fullmatch(r"[^\W\d_]+", w):
             continue
-        if fold(w, keep) in folded:
+        if fold(w, keep, BASE_EXTRA) in folded:
             variants += 1
             continue
         out.append(a[1] if a[0] and (a[2] >= b[2] or not b[0]) else b[1])

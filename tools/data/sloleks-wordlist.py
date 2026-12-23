@@ -21,12 +21,15 @@ Reading the lexicon (13 GB of XML in the zip) takes several minutes.
 
 import argparse
 import gzip
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
-WORD = re.compile(r"^[^\W\d_]+(?:['-][^\W\d_]+)*$")
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import WORD  # noqa: E402
 
 
 def forms(path):
@@ -64,7 +67,7 @@ def main():
     args = ap.parse_args()
     counts = {}
     for form, count, kept in forms(args.sloleks):
-        if kept and count > 0 and WORD.match(form):
+        if kept and count > 0 and WORD.fullmatch(form):
             counts[form] = max(counts.get(form, 0), count)
     entries = sorted(counts.items(), key=lambda e: (-e[1], e[0]))[:args.top]
     with gzip.open(args.scale, "rt", encoding="utf-8") as fh:

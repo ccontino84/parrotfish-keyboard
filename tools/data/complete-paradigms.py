@@ -31,28 +31,13 @@ reads it. Review a sample of OUT when it changes.
 """
 
 import argparse
-import gzip
 import math
+import os
 import sys
-import unicodedata
 
-
-# build-dict.py's BASE_EXTRA without ø, æ, œ, which these lists never folded.
-STROKE = {"ł": "l", "đ": "d"}
-
-
-def fold(word, own=""):
-    s = "".join(c if c in own else unicodedata.normalize("NFD", STROKE.get(c, c)) for c in word.lower())
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return s.replace("ß", "ss")
-
-
-def read_list(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return [l.split("#", 1)[0].strip() for l in fh if l.split("#", 1)[0].strip()]
-    except FileNotFoundError:
-        return []
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import fit_line, fold, own_letters, read_counts, read_list, read_rules, read_wordlist  # noqa: E402
 
 
 def read_paradigms(path):
@@ -112,39 +97,22 @@ def main():
                      "# No paradigms for this language.\n")
         return
 
-    words = {}
-    with gzip.open(args.wordlist, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            if line.startswith(" word="):
-                fields = dict(kv.split("=", 1) for kv in line.strip().split(","))
-                words[fields["word"]] = max(int(fields["f"]), words.get(fields["word"], 0))
+    words = read_wordlist(args.wordlist, misspellings=True)
     for line in read_list(args.supplement):
         w, f = line.split("\t")[:2]
         words.setdefault(w, int(f))
     known = set(words)
-    own_letters = "".join("".join(l.split()[1:]) for l in read_list(f"{args.rules_dir}/{args.lang}.rules")
-                          if l.split()[0] == "own-letters").lower()
+    own = own_letters(read_rules(args.rules_dir, args.lang))
     folded = {}
     for w in words:
-        folded.setdefault(fold(w, own_letters), set()).add(w)
+        folded.setdefault(fold(w, own), set()).add(w)
     skip = set(read_list(f"{args.rules_dir}/{args.lang}.paradigm-skip"))
 
-    counts = {}
-    with open(args.counts, encoding="utf-8") as fh:
-        for line in fh:
-            w, c = line.rstrip("\n").split("\t")[:2]
-            counts[w] = int(c)
+    counts = {w: c for w, (c, *_) in read_counts(args.counts).items()}
     total = sum(counts.values())
     # Fit f = a + b ln(rate) over words in both, for forms seen in the corpus.
-    xs, ys = [], []
-    for w, f in words.items():
-        c = counts.get(w.lower(), 0)
-        if c > 0 and f > 0:
-            xs.append(math.log(c / total * 1e6))
-            ys.append(f)
-    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
-    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
-    a = my - b * mx
+    a, b = fit_line([(math.log(counts[w.lower()] / total * 1e6), f) for w, f in words.items()
+                     if f > 0 and counts.get(w.lower(), 0) > 0])
 
     generated = {}
     verbs = 0
@@ -176,18 +144,18 @@ def main():
                     others = {join(stem, e, o, spell) for o in group if o is not c
                               for e in o["tenses"].get(tense, [])}
                     attested = {f for f in forms if f in known}
-                    own = {f for f in attested if f not in others}
-                    options.append((len(own), len(attested), c, forms, attested))
+                    unshared = {f for f in attested if f not in others}
+                    options.append((len(unshared), len(attested), c, forms, attested))
                 if not options:
                     continue
                 options.sort(key=lambda o: (o[0], o[1]), reverse=True)
-                own, attested_n, c, forms, attested = options[0]
-                if attested_n < 2 or (len(options) > 1 and own == 0):
+                unshared_n, attested_n, c, forms, attested = options[0]
+                if attested_n < 2 or (len(options) > 1 and unshared_n == 0):
                     continue
                 for f in forms:
                     if f in known or f in skip or f in generated:
                         continue
-                    if folded.get(fold(f, own_letters), set()) - paradigm:
+                    if folded.get(fold(f, own), set()) - paradigm:
                         continue   # an accent variant of another existing word
                     seen = counts.get(f, 0)
                     freq = max(1, min(150, round(a + b * math.log(seen / total * 1e6)))) if seen else 1

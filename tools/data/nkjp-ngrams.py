@@ -18,10 +18,14 @@ left out and `texts` repeats the count.
 
 import collections
 import gzip
+import os
 import re
 import sys
 
-WORD = re.compile(r"[^\W\d_]+(?:['\-][^\W\d_]+)*")
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import WORD  # noqa: E402
+
 EDGE = re.compile(r"^[\W_]*(.*?)([\W_]*)$")
 SENTENCE_END = re.compile(r"[.!?…]")
 

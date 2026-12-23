@@ -27,8 +27,8 @@ foreach(entry el:el ru:ru xx:ru)
         OUTPUT ${out}
         COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/data/build-dict.py
                 ${lang} ${script_dir}/${src}_wordlist.combined ${script_dir} ${out}
-        DEPENDS ${PROJECT_SOURCE_DIR}/tools/data/build-dict.py ${script_dir}/${src}_wordlist.combined
-                ${script_dir}/el.rules ${script_dir}/ru.rules
+        DEPENDS ${PROJECT_SOURCE_DIR}/tools/data/build-dict.py ${PROJECT_SOURCE_DIR}/tools/data/corpustext.py
+                ${script_dir}/${src}_wordlist.combined ${script_dir}/el.rules ${script_dir}/ru.rules
         COMMENT "Building the ${lang} test dictionary"
         VERBATIM)
     list(APPEND script_dicts ${out})
@@ -174,7 +174,7 @@ endif()
 add_test(NAME language-packages COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/ci/test-language-packages.py
          ${PROJECT_SOURCE_DIR})
 
-# The corpus tools (tools/data/corpus-ngrams.py, corpus-forms.py) on made-up archives.
+# The data scripts (tools/data) on made-up archives and lists.
 add_test(NAME corpus-tools COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/test-corpus-tools.py
          ${PROJECT_SOURCE_DIR})
 

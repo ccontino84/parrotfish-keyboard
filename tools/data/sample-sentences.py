@@ -17,23 +17,16 @@ dictionaries were built from.
 """
 
 import argparse
-import bz2
+import os
 import random
 import re
+import sys
+
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import lines  # noqa: E402
 
 MARKUP = re.compile(r"[\d<>\[\]{}#*_|/\\@=+~^$%&]")
-
-
-def lines(path):
-    opener = bz2.open if path.endswith(".bz2") else open
-    with opener(path, "rt", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            if path.endswith(".tsv") or path.endswith(".tsv.bz2"):
-                parts = line.rstrip("\n").split("\t")
-                if len(parts) < 3:
-                    continue
-                line = parts[2]
-            yield line.strip()
 
 
 def main():
@@ -50,7 +43,7 @@ def main():
     seen = set()
     pool = []
     for path in args.files:
-        for s in lines(path):
+        for s in map(str.strip, lines(path)):
             if not s or s in seen or MARKUP.search(s):
                 continue
             if args.min_words <= len(s.split()) <= args.max_words:

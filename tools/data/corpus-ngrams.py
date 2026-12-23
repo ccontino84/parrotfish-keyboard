@@ -45,30 +45,25 @@ import argparse
 import collections
 import hashlib
 import heapq
-import html
 import io
 import os
 import re
 import shutil
 import sys
 import tarfile
-import unicodedata
 
-# Catalan's punt volat joins l·l inside a word (col·legi).
-TOKEN = re.compile(r"[^\W\d_]+(?:(?:['\-]|(?<=[lL])·(?=[lL]))[^\W\d_]+)*'?")
-# Also the Greek question mark after a Greek letter (U+037E, which NFC turns into ;).
-SENTENCE_END = re.compile(r"(?:[.!?…]+|(?<=[\u0370-\u03ff\u1f00-\u1fff])[;\u037e])[\"'»”)\]]*\s+(?=\S)")
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import SENTENCE_END, TOKEN, archive_texts, normalise, test_sentences  # noqa: E402
+
 SPEAKER = re.compile(r"\[[^\]\[:]{1,80}:\s*")
-SUBST = str.maketrans({"’": "'", "ʼ": "'", "‘": "'", "`": "'", "‐": "-", "‑": "-", "ŀ": "l·", "Ŀ": "L·"})
 RUN_TOGETHER = re.compile(r"[a-zäöåšž]{4}[A-ZÄÖÅŠŽ][a-zäöåšž]{3}")
 CUT_SHORT = re.compile(r"-\s")
 DIGITS = re.compile(r"\d+")
 COMMA_BELOW = str.maketrans("şţŞŢ", "șțȘȚ")
-PARLAMINT_TEXT = re.compile(r"/\d{4}/[^/]+\.txt$")
 PARLAMINT_ARCHIVE = re.compile(r"ParlaMint-")
 # Pair counts kept in memory before a sorted part goes to disk (about 2 GB).
 PART_PAIRS = 15_000_000
-TEI_SEGMENT = re.compile(r'<seg [^>]*xml:lang="([^"]+)"[^>]*>(.*?)</seg>', re.S)
 
 
 def other_speeches(path, lang):
@@ -96,39 +91,11 @@ def other_speeches(path, lang):
     return {s for s, name in langs.items() if name not in names}
 
 
-def lines(path, segment_lang=None):
-    """(speech ID or None, text line) of the archive: Leipzig sentences,
-    ParlaMint speeches (with `segment_lang`, its TEI segments in that
-    language instead)."""
-    with tarfile.open(path, "r:gz") as tar:
-        for member in tar:
-            name = member.name
-            if not member.isfile():
-                continue
-            if name.endswith("-sentences.txt"):
-                for raw in io.TextIOWrapper(tar.extractfile(member), encoding="utf-8", errors="replace"):
-                    yield None, raw.rstrip("\n").split("\t")[-1]
-            elif not segment_lang and PARLAMINT_TEXT.search(name):
-                for raw in io.TextIOWrapper(tar.extractfile(member), encoding="utf-8", errors="replace"):
-                    fields = raw.rstrip("\n").split("\t")
-                    yield fields[0], fields[-1]
-            elif segment_lang and re.search(r"\.TEI/\d{4}/[^/]+\.xml$", name):
-                xml = tar.extractfile(member).read().decode("utf-8", errors="replace")
-                for seg_lang, text in TEI_SEGMENT.findall(xml):
-                    if seg_lang == segment_lang:
-                        yield None, html.unescape(text)
-
-
 def texts(path, segment_lang=None, comma_below=False):
-    """(speech ID or None, text) of each line of the archive, NFC, without
-    stress marks."""
-    for speech, line in lines(path, segment_lang):
-        s = unicodedata.normalize("NFC", line.translate(SUBST))
-        if comma_below:
-            s = s.translate(COMMA_BELOW)
-        if not s.isascii():
-            s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-        yield speech, s
+    """archive_texts(), normalised."""
+    for speech, line in archive_texts(path, segment_lang):
+        s = normalise(line)
+        yield speech, s.translate(COMMA_BELOW) if comma_below else s
 
 
 def sentences(archives, excluded, other, stats, speech_lang=None, comma_below=False, other_speeches_only=False,
@@ -251,10 +218,7 @@ def main():
     ap.add_argument("--segment-lang")
     args = ap.parse_args()
 
-    excluded = set()
-    for path in args.exclude:
-        with open(path, encoding="utf-8") as fh:
-            excluded.update(l.strip() for l in fh if l.strip() and not l.startswith("#"))
+    excluded = test_sentences(args.exclude)
     if args.comma_below:
         excluded = {l.translate(COMMA_BELOW) for l in excluded}
     other = set(args.other_words.split(",")) - {""}

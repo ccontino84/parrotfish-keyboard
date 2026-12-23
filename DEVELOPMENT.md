@@ -37,7 +37,7 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 | `tests/unit/` | unit tests (ctest) |
 | `tests/qml/` | PC tests with the plugin: the handlers, the bar, the gestures that start on a key; Sailfish OS's modules replaced by stand-ins, and a clock the tests move on in place of `plugin/qml/clock.js` (ctest `qml`, `qml-bar`, `qml-gestures` and `qml-cjk`); the layout's pure parts, `arrangements.js`, `handlerchoice.js` and `swipeloop.js` (ctest `qml-layout`, no plugin); needs `qmltestrunner` |
 | `tests/settings/` | every settings page on the PC with the plugin and stand-ins for Silica; any QML warning fails it (ctest `settings`, needs `qmltestrunner`, `dbus-run-session` and `dconf`) |
-| `tests/tools/` | the data tools' corpus reading (ctest `corpus-tools`) |
+| `tests/tools/` | the data scripts on made-up archives and lists (ctest `corpus-tools`) |
 | `tests/bench/` | accuracy benchmarks: typos and autocorrect in running text (`sentence-bench`), next words (`nextword-bench`), single words (`typo-bench`), mixed languages (`lang-bench`) |
 
 ## Comments

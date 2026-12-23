@@ -14,7 +14,8 @@ set(PARROTFISH_LANGUAGES en:en_US it:it de:de es:es fr:fr pt_BR:pt_BR pt_PT:pt_P
 # inputs have the same fingerprint copies them instead of building them
 # again (in the SDK's build engine that takes most of the RPM's time).
 # Without prebuilt/, or with another fingerprint, they are built here.
-set(inputs_all ${PROJECT_SOURCE_DIR}/tools/data/build-dict.py)
+set(build_dict ${PROJECT_SOURCE_DIR}/tools/data/build-dict.py ${PROJECT_SOURCE_DIR}/tools/data/corpustext.py)
+set(inputs_all ${build_dict})
 foreach(entry ${PARROTFISH_LANGUAGES})
     string(REPLACE ":" ";" parts ${entry})
     list(GET parts 0 lang)
@@ -89,7 +90,7 @@ foreach(entry ${PARROTFISH_LANGUAGES})
                 ${lang} ${wordlist_${lang}}
                 ${CMAKE_CURRENT_SOURCE_DIR}/rules ${out}
                 --pairs ${CMAKE_CURRENT_SOURCE_DIR}/pairs/${lang}.tsv.gz
-        DEPENDS ${PROJECT_SOURCE_DIR}/tools/data/build-dict.py ${inputs_${lang}}
+        DEPENDS ${build_dict} ${inputs_${lang}}
         COMMENT "Building the ${lang} dictionary"
         VERBATIM)
     list(APPEND dicts ${out})

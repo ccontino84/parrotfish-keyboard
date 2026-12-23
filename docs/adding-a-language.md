@@ -62,7 +62,7 @@ know the language. Building and testing are described in
 Letters that are letters of their own, not accented forms (sv `å ä ö`):
 `no-misspellings` in `xx.rules`, so `har` and `här` both stay words.
 `tools/data/make-oov-list.py` and `find-supplement.py` treat `åäöæø` as
-such letters with it (`OWN_LETTERS`). For other letters with a key of
+such letters with it (`OWN_LETTERS` in `corpustext.py`). For other letters with a key of
 their own that Unicode writes as an accented letter (Russian `й`,
 Ukrainian `ї`, Belarusian `ў`), add `own-letters LETTERS` (`own-letters й`):
 they are then never typed from the plain letter's key as an accent left out

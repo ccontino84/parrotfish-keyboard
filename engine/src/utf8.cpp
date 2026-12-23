@@ -160,7 +160,7 @@ bool isUpper(char32_t c)
 
 char32_t latinBase(char32_t c)
 {
-    // Sorted; generated with unicodedata (NFD) from U+00E0-U+017F, plus BASE_EXTRA's Latin letters (build-dict.py).
+    // Sorted; generated with unicodedata (NFD) from U+00E0-U+017F, plus BASE_EXTRA's Latin letters (corpustext.py).
     static const char32_t accented[] =
         U"àáâãäåæçèéêëìíîïñòóôõöøùúûüýÿāăąćĉċčďđēĕėęěĝğġģĥĩīĭįĵķĺļľłńņňōŏőœŕŗřśŝşšţťũūŭůűųŵŷźżž";
     static const char32_t base[] =

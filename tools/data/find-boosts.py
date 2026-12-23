@@ -39,32 +39,12 @@ build-dict.py sets those frequencies.
 """
 
 import argparse
-import gzip
-import re
+import os
 import sys
 
-# The tokens count-words.py counts.
-TOKEN = re.compile(r"[^\W\d_]+(?:(?:['\-]|(?<=[lL])·(?=[lL]))[^\W\d_]+)*'?")
-
-
-def read_list(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return [l.split("#", 1)[0].strip() for l in fh if l.split("#", 1)[0].strip()]
-    except FileNotFoundError:
-        return []
-
-
-def apply_respellings(words, rules_dir, lang):
-    """The list as build-dict.py makes it with RULES_DIR/LANG.respellings
-    (find-respellings.py): current spellings in, with at least the old
-    one's frequency; old ones out (kind `old`, not `both`)."""
-    for line in read_list(f"{rules_dir}/{lang}.respellings"):
-        old, new, kind = line.split("\t")[:3]
-        f = words.pop(old, 0) if kind == "old" else words.get(old, 0)
-        if f or new in words:
-            words[new] = max(f, words.get(new, 0))
-    return words
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import TOKEN, apply_respellings, min_freq, read_counts, read_list, read_rules, read_wordlist  # noqa: E402
 
 
 def calibrate(words, counts, keys, up_half, down_half):
@@ -112,17 +92,8 @@ def main():
     ap.add_argument("--margin", type=int, default=2)
     args = ap.parse_args()
 
-    words = {}
-    with gzip.open(args.wordlist, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            if line.startswith(" word="):
-                fields = dict(kv.split("=", 1) for kv in line.strip().split(","))
-                if fields.get("not_a_word") == "true" or int(fields["f"]) == 0:
-                    continue
-                words[fields["word"]] = max(int(fields["f"]), words.get(fields["word"], 0))
-    for line in read_list(f"{args.rules_dir}/{args.lang}.rules"):
-        if line.split()[0] == "min-freq":
-            words = {w: f for w, f in words.items() if f >= int(line.split()[1])}
+    floor = max(1, min_freq(read_rules(args.rules_dir, args.lang)))
+    words = {w: f for w, f in read_wordlist(args.wordlist).items() if f >= floor}
     for line in read_list(args.supplement):
         w, f = line.split("\t")[:2]
         words.setdefault(w, int(f))
@@ -132,17 +103,15 @@ def main():
 
     names = {w.lower() for w in read_list(f"{args.rules_dir}/{args.lang}.stop")}
     counts = {}
-    with open(args.tatoeba, encoding="utf-8") as fh:
-        for line in fh:
-            w, c, cased, cased_count, inner = line.rstrip("\n").split("\t")[:5]
-            c, cased_count, inner = int(c), int(cased_count), int(inner)
-            if w in names:
-                lower = cased_count if cased == w else inner - cased_count
-                c, cased = (round(c * lower / inner) if inner else 0), w
-            counts[w] = (c, cased)
+    for w, (c, cased, cased_count, inner) in read_counts(args.tatoeba).items():
+        if w in names:
+            lower = cased_count if cased == w else inner - cased_count
+            c, cased = (round(c * lower / inner) if inner else 0), w
+        counts[w] = (c, cased)
     total = sum(c for c, _ in counts.values())
 
     keys = {w.lower() for w in words} - stop
+    # Only what count-words.py sees as one token.
     keys = [k for k in keys if TOKEN.fullmatch(k)]
     moved = calibrate(words, counts, keys, args.up_half, args.down_half)
     out = sorted(((w, new, f"f {f} tatoeba {c} target {t:.0f}") for w, (f, new, c, t) in moved.items()

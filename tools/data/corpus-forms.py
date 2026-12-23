@@ -45,49 +45,23 @@ of the wordlist's f on ln(count) over the words in both. OUT lists
 """
 
 import argparse
-import gzip
 import math
-import re
+import os
 import sys
-import unicodedata
+
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import (  # noqa: E402
+    STRETCHED, accents, fit_line, in_lowercase, letters_setting, own_letters, read_list, read_rules, read_wordlist, respell_rules, strip_accents)
 
 CAPITAL_SHARE = 0.7
-# build-dict.py's BASE_EXTRA without ø, æ, œ, which these lists never folded.
-STROKE = {"ł": "l", "đ": "d"}
-STRETCHED = re.compile(r"([^\W\d_])\1\1")
 
 
 def fit(listed, counts):
     """(base, slope) of the least-squares line f = base + slope ln(count)
     over the words with both, and the number of those words."""
     pts = [(math.log(counts[w][0]), f) for w, f in listed.items() if f > 0 and counts.get(w, (0,))[0] >= 5]
-    mx = sum(x for x, _ in pts) / len(pts)
-    my = sum(y for _, y in pts) / len(pts)
-    slope = sum((x - mx) * (y - my) for x, y in pts) / sum((x - mx) ** 2 for x, _ in pts)
-    return my - slope * mx, slope, len(pts)
-
-
-def fold(word, own=""):
-    """`word` without marks; the letters of `own` (own-letters) stay."""
-    s = "".join(c if c in own else unicodedata.normalize("NFD", STROKE.get(c, c)) for c in word.lower())
-    return "".join(c for c in s if unicodedata.category(c) != "Mn")
-
-
-def marks(word, own=""):
-    return sum(1 for a, b in zip(word.lower(), fold(word, own)) if a != b)
-
-
-def read_wordlist(path):
-    """{lowercase word: highest f} of an AOSP wordlist."""
-    words = {}
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            if line.startswith(" word="):
-                fields = dict(kv.split("=", 1) for kv in line.strip().split(","))
-                if fields.get("not_a_word") != "true":
-                    w = fields["word"].lower()
-                    words[w] = max(words.get(w, 0), int(fields["f"]))
-    return words
+    return *fit_line(pts), len(pts)
 
 
 def read_other_text(path):
@@ -98,27 +72,6 @@ def read_other_text(path):
             w, c = line.rstrip("\n").split("\t")[:2]
             counts[w] = int(c)
     return counts, sum(counts.values())
-
-
-def respellings(path):
-    """[(pattern, replacement)] of the `respell` rules of a rules file
-    whose old spelling is out of use (not `both`)."""
-    rules = []
-    for line in read_list(path):
-        parts = line.split()
-        if parts[0] == "respell" and len(parts) < 3:
-            sys.exit(f"{path}: bad respell rule {line!r}")
-        if parts[0] == "respell" and "both" not in parts[3:]:
-            rules.append((re.compile(parts[1]), parts[2]))
-    return rules
-
-
-def read_list(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return [l.split("#", 1)[0].strip() for l in fh if l.split("#", 1)[0].strip()]
-    except FileNotFoundError:
-        return []
 
 
 def main():
@@ -143,31 +96,32 @@ def main():
         for line in fh:
             w, c, inner, cap, spelling = line.rstrip("\n").split("\t")
             counts[w] = (int(c), int(inner), int(cap), spelling)
-    listed = read_wordlist(args.wordlist)
+    listed = in_lowercase(read_wordlist(args.wordlist))
     known = set(listed)
     known |= {l.split("\t")[0].lower() for l in read_list(f"{args.rules_dir}/{args.lang}.supplement")}
     known |= {w.lower() for w in read_list(f"{args.rules_dir}/supplement.stop")}
     foreign = set()
     for path in args.other:
-        foreign |= {w for w, f in read_wordlist(path).items() if f >= args.other_freq}
+        foreign |= {w for w, f in in_lowercase(read_wordlist(path)).items() if f >= args.other_freq}
 
-    rules = [l.split() for l in read_list(f"{args.rules_dir}/{args.lang}.rules")]
-    own = "".join("".join(r[1:]) for r in rules if r[0] == "own-letters").lower()
-    letters = next((set("".join(r[1:]).lower()) for r in rules if r[0] == "letters"), None)
+    rules = read_rules(args.rules_dir, args.lang)
+    own = own_letters(rules)
+    letters = letters_setting(rules, "letters")
     commonest = {}   # folded spelling: (count, word), over the corpus
     for w, (c, *_rest) in counts.items():
-        k = fold(w, own)
+        k = strip_accents(w, own)
         if k not in commonest or (c, w) > commonest[k]:
             commonest[k] = (c, w)
 
-    old = respellings(f"{args.rules_dir}/{args.lang}.rules")
+    # The old spellings out of use.
+    old = [(p, r) for p, r, flags in respell_rules(rules) if "both" not in flags]
     other_text, other_total = read_other_text(args.other_text) if args.other_text else ({}, 0)
     total = sum(c for c, *_rest in counts.values())
 
     def unwanted(w, c):
         """Rules 5, 7-9: another language's word, a plainer or an old spelling."""
-        top = commonest[fold(w, own)][1]
-        return (w in foreign or (top != w and marks(top, own) > marks(w, own))
+        top = commonest[strip_accents(w, own)][1]
+        return (w in foreign or (top != w and accents(top, own) > accents(w, own))
                 or any(p.sub(r, w) in known for p, r in old)
                 or bool(other_total) and other_text.get(w, 0) / other_total > args.other_ratio * c / total)
 

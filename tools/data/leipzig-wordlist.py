@@ -52,12 +52,14 @@ import argparse
 import collections
 import gzip
 import hashlib
-import html
-import io
+import os
 import re
 import sys
-import tarfile
-import unicodedata
+
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import (  # noqa: E402
+    SENTENCE_END, STRETCHED, WORD, archive_texts, normalise, test_sentences, wordlist_entries)
 
 LANGS = {
     "uk": {"description": "Українська",
@@ -82,36 +84,19 @@ LANGS = {
            "not_foreign": {"sa", "ans", "plus", "para", "este", "esta", "estos"}},
 }
 
-# Catalan's punt volat joins l·l inside a word (col·legi).
-TOKEN = re.compile(r"[^\W\d_]+(?:(?:['-]|(?<=[lL])·(?=[lL]))[^\W\d_]+)*")
 # A capital after these (or at the start) may just start a sentence or quote.
 OPENER = re.compile(r"[.!?:;«\"“„…—–-]")
-SUBST = str.maketrans({"’": "'", "ʼ": "'", "‘": "'", "`": "'", "‐": "-", "‑": "-", "ŀ": "l·", "Ŀ": "L·"})
 # Roman numerals: in Cyrillic letters (ХХІ століття) or Latin ones (segle XXI).
 ROMAN = {"cyrillic": re.compile(r"^[ІХ]+$"),
          "latin": re.compile(r"^X{0,3}(?:IX|IV|V?I{0,3})$")}
-STRETCHED = re.compile(r"([^\W\d_])\1\1")
-# ParlaMint's TEI speech segments, split into sentences (as corpus-ngrams.py).
-TEI_SEGMENT = re.compile(r'<seg [^>]*xml:lang="([^"]+)"[^>]*>(.*?)</seg>', re.S)
-SENTENCE_END = re.compile(r"[.!?…]+[\"'»”)\]]*\s+(?=\S)")
 
 
 def texts(paths, lang):
     """The sentences of the archives: Leipzig's, those of ParlaMint's TEI
     segments in `lang`."""
     for path in paths:
-        with tarfile.open(path, "r:gz") as tar:
-            for m in tar:
-                if not m.isfile():
-                    continue
-                if m.name.endswith("-sentences.txt"):
-                    for raw in io.TextIOWrapper(tar.extractfile(m), encoding="utf-8", errors="replace"):
-                        yield raw.rstrip("\n").split("\t", 1)[-1]
-                elif re.search(r"\.TEI/\d{4}/[^/]+\.xml$", m.name):
-                    xml = tar.extractfile(m).read().decode("utf-8", errors="replace")
-                    for seg_lang, text in TEI_SEGMENT.findall(xml):
-                        if seg_lang == lang:
-                            yield from SENTENCE_END.split(html.unescape(text))
+        for speech, text in archive_texts(path, lang):
+            yield from [text] if speech is None else SENTENCE_END.split(text)
 
 
 def sentences(paths, lang, other, excluded, stats):
@@ -119,15 +104,13 @@ def sentences(paths, lang, other, excluded, stats):
     those in the other language (stats["other"]) skipped."""
     seen = set()
     for s in texts(paths, lang):
-        s = unicodedata.normalize("NFC", s.translate(SUBST))
-        if not s.isascii():
-            s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+        s = normalise(s)
         h = hashlib.blake2b(s.encode(), digest_size=8).digest()
         if h in seen or s.strip() in excluded:
             continue
         seen.add(h)
         if other:
-            words = TOKEN.findall(s)
+            words = WORD.findall(s)
             if sum(w.lower() in other for w in words) >= max(2, 0.15 * len(words)):
                 stats["other"] += 1
                 continue
@@ -140,7 +123,7 @@ def count(paths, lang, other, excluded, stats):
     counts = collections.defaultdict(lambda: [0, 0])
     for s in sentences(paths, lang, other, excluded, stats):
         end = 0
-        for m in TOKEN.finditer(s):
+        for m in WORD.finditer(s):
             c = counts[m.group()]
             c[0] += 1
             if end and not OPENER.search(s, end, m.start()):
@@ -183,9 +166,7 @@ def choose(counts, lang, acronym_min):
 
 def ranks(path):
     """{lowercase word: rank} of an AOSP list, by frequency."""
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        found = re.findall(r"^ word=([^,]+),f=(\d+)", fh.read(), re.M)
-    found.sort(key=lambda e: -int(e[1]))
+    found = sorted(((e["word"], e["f"]) for e in wordlist_entries(path)), key=lambda e: -e[1])
     out = {}
     for i, (w, _) in enumerate(found):
         out.setdefault(w.lower(), i + 1)
@@ -209,10 +190,7 @@ def main():
     ap.add_argument("--exclude", action="append", default=[])
     args = ap.parse_args()
     other = set(args.other_words.split(",")) - {""}
-    excluded = set()
-    for path in args.exclude:
-        with open(path, encoding="utf-8") as fh:
-            excluded.update(l.strip() for l in fh if l.strip() and not l.startswith("#"))
+    excluded = test_sentences(args.exclude)
     stats = collections.Counter()
     words = choose(count(args.corpora, args.lang, other, excluded, stats), args.lang, args.acronym_min)
     entries = sorted(((w, n, a) for w, (n, a) in words.items() if n >= args.min_count),

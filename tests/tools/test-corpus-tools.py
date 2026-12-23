@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: 2026 ccontino84
 # SPDX-License-Identifier: LGPL-2.1-or-later
 #
-# tools/data/corpus-ngrams.py and corpus-forms.py on small made-up
-# archives: test-corpus-tools.py SOURCE_DIR
+# The data scripts (tools/data) on small made-up archives and lists:
+# test-corpus-tools.py SOURCE_DIR
 import gzip
 import importlib.util
 import io
@@ -17,6 +17,9 @@ import unittest
 
 SOURCE = pathlib.Path(sys.argv.pop(1))
 TOOLS = SOURCE / "tools" / "data"
+sys.path.insert(0, str(TOOLS))
+import corpustext  # noqa: E402
+
 ROOT = """<teiCorpus><teiHeader><profileDesc><langUsage>
 <language ident="nb" xml:lang="nb">Norsk bokmål</language>
 <language ident="nb" xml:lang="en">Norwegian bokmål</language>
@@ -34,6 +37,14 @@ def archive(path, files):
             tar.addfile(info, io.BytesIO(data))
 
 
+def wordlist(path, words):
+    """An AOSP wordlist of {word: f}."""
+    with gzip.open(path, "wt", encoding="utf-8") as fh:
+        fh.write("dictionary=main:xx\n")
+        for w, f in words.items():
+            fh.write(f" word={w},f={f},flags=,originalFreq={f}\n")
+
+
 def words(path):
     with open(path, encoding="utf-8") as fh:
         return {l.split("\t")[0]: int(l.split("\t")[1]) for l in fh}
@@ -42,6 +53,40 @@ def words(path):
 def pairs(path):
     with open(path, encoding="utf-8") as fh:
         return {l.split("\t")[0] for l in list(fh)[1:]}
+
+
+class CorpusText(unittest.TestCase):
+    def test_words(self):
+        self.assertEqual(corpustext.TOKEN.findall("Un po' d'acqua, col·legi, a·b 3 x-y_"),
+                         ["Un", "po'", "d'acqua", "col·legi", "a", "b", "x-y"])
+        self.assertEqual(corpustext.WORD.findall("un po' d'acqua"), ["un", "po", "d'acqua"])
+
+    def test_sentence_end(self):
+        split = corpustext.SENTENCE_END.split
+        self.assertEqual(split("Τι κάνεις; Καλά."), ["Τι κάνεις", "Καλά."])
+        self.assertEqual(split("One; two. (Three!) Four"), ["One; two", "(Three", "Four"])
+
+    def test_normalise(self):
+        self.assertEqual(corpustext.normalise("мʼясо за\u0301мок coŀlegi e\u0301"), "м'ясо замок col·legi é")
+
+    def test_fold(self):
+        self.assertEqual(corpustext.fold("Świętą Łódź øre Straße"), "swieta lodz øre strasse")
+        self.assertEqual(corpustext.fold("Øre œuf", strokes=corpustext.BASE_EXTRA), "ore ouf")
+        self.assertEqual(corpustext.fold("свой её", own="й"), "свой ее")
+        self.assertEqual(corpustext.strip_accents("Großé"), "große")
+
+    def test_rules(self):
+        with tempfile.TemporaryDirectory() as d:
+            pathlib.Path(d, "xx.rules").write_text(
+                "# comment\nown-letters Й   # letters\nno-misspellings\nmin-freq 40\nrespell ôo oo always\n", encoding="utf-8")
+            rules = corpustext.read_rules(d, "xx")
+            self.assertEqual(corpustext.read_rules(d, "yy"), [])
+        self.assertEqual(corpustext.own_letters(rules), "й")
+        self.assertEqual(corpustext.distinct_letters(rules), "й" + corpustext.OWN_LETTERS)
+        self.assertIsNone(corpustext.letters_setting(rules, "letters"))
+        self.assertEqual(corpustext.min_freq(rules), 40)
+        (pattern, new, flags), = corpustext.respell_rules(rules)
+        self.assertEqual((pattern.sub(new, "enjôo"), flags), ("enjoo", {"always"}))
 
 
 class CorpusNgrams(unittest.TestCase):
@@ -105,10 +150,7 @@ class CorpusForms(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = pathlib.Path(self.tmp.name)
-        with gzip.open(self.dir / "list.gz", "wt", encoding="utf-8") as fh:
-            fh.write("dictionary=main:xx\n")
-            for w, f in (("râu", 150), ("casa", 200), ("mare", 120), ("ikke", 180)):
-                fh.write(f" word={w},f={f},flags=,originalFreq={f}\n")
+        wordlist(self.dir / "list.gz", {"râu": 150, "casa": 200, "mare": 120, "ikke": 180})
         (self.dir / "rules").mkdir()
         (self.dir / "rules" / "xx.rules").write_text(
             "respell (?<=[a-zăâîșț])î(?=[a-zăâîșț]) â lower list\n", encoding="utf-8")
@@ -137,6 +179,80 @@ class CorpusForms(unittest.TestCase):
         (self.dir / "other.tsv").write_text("ikkje\t5000\nikke\t20\nvegen\t30\nbyane\t2000\ncasa\t10\n", encoding="utf-8")
         found = self.forms("--other-text", self.dir / "other.tsv")
         self.assertEqual(found & {"ikkje", "byane", "vegen"}, {"vegen"})
+
+
+class LeipzigWordlist(unittest.TestCase):
+    """leipzig-wordlist.py ca, from a Leipzig archive and a ParlaMint one."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = pathlib.Path(self.tmp.name)
+        # Different sentences: a repeated one counts once.
+        fill = ["El col·legi", "La feina d'Europa", "Va dir Barcelona", "Un cotxe soooo gran"]
+        tests = [f"Una frase secreta {chr(97 + i)}b." for i in range(6)]
+        text = [f"{s} de {chr(97 + i)}{chr(97 + j)}b." for s in fill for i in range(3) for j in range(4)]
+        archive(self.dir / "cat_news.tar.gz",
+                {"cat_news/cat_news-sentences.txt": "".join(f"{i}\t{s}\n" for i, s in enumerate(
+                    text + ["Una pàgina repetida."] * 9 + tests))})
+        seg = "".join(f'<seg xml:id="s{i}" xml:lang="{lang}">{s}</seg>' for i, (lang, s) in enumerate(
+            [("ca", f"Moció aprovada {chr(97 + i)}q. Moltes gràcies.") for i in range(6)]
+            + [("es", f"Moción aprobada {chr(97 + i)}q.") for i in range(6)]))
+        archive(self.dir / "ParlaMint-ES-CT.tgz",
+                {"ParlaMint-ES-CT.TEI/2020/d.xml": f"<TEI>{seg}</TEI>",
+                 "ParlaMint-ES-CT.txt/2020/d.txt": "".join(f"u{i}\tTextpla {chr(97 + i)}.\n" for i in range(9))})
+        wordlist(self.dir / "scale.gz", {f"w{f}": f for f in range(200, 100, -1)})
+        (self.dir / "test.txt").write_text("\n".join(tests), encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def made(self):
+        out = self.dir / "ca.gz"
+        subprocess.run([sys.executable, "-I", str(TOOLS / "leipzig-wordlist.py"), "ca", str(self.dir / "scale.gz"),
+                        str(out), str(self.dir / "cat_news.tar.gz"), str(self.dir / "ParlaMint-ES-CT.tgz"),
+                        "--exclude", str(self.dir / "test.txt")], check=True, capture_output=True)
+        return corpustext.read_wordlist(str(out))
+
+    def test_words(self):
+        found = self.made()
+        self.assertLessEqual({"col·legi", "d'Europa", "Barcelona", "feina", "moció"}, set(found))
+        # Stretched; in another language's segments; in ParlaMint's plain text;
+        # in test sentences; in repeated sentences (also within segments).
+        self.assertFalse({"soooo", "aprobada", "textpla", "secreta", "repetida", "gràcies"} & set(found))
+
+    def test_frequencies_by_rank(self):
+        found = self.made()
+        self.assertEqual(max(found, key=found.get), "de")
+        self.assertEqual(found["de"], 200)
+
+
+class CountPairs(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = pathlib.Path(self.tmp.name)
+        wordlist(self.dir / "list.gz", {"том": 100, "первый": 150, "и": 200, "знает": 120})
+        (self.dir / "xx.supplement").write_text("", encoding="utf-8")
+        (self.dir / "xx.stop").write_text("том\n", encoding="utf-8")
+        (self.dir / "text.txt").write_text("Первый том и Том знает.\n" * 3, encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def rows(self, *args):
+        out = self.dir / "xx.tsv.gz"
+        subprocess.run([sys.executable, "-I", str(TOOLS / "count-pairs.py"), str(out), str(self.dir / "list.gz"),
+                        str(self.dir / "xx.supplement"), str(self.dir), str(self.dir / "text.txt"), *map(str, args)],
+                       check=True, capture_output=True)
+        with gzip.open(out, "rt", encoding="utf-8") as fh:
+            return {tuple(l.split("\t")[:2]) for l in fh}
+
+    def test_names(self):
+        self.assertIn(("и", "том"), self.rows())
+        found = self.rows("--names", self.dir / "xx.stop")
+        self.assertIn(("первый", "том"), found)      # the word stays
+        self.assertNotIn(("и", "том"), found)        # the name goes
+        self.assertNotIn(("и", "знает"), found)      # no pair across it
+        self.assertNotIn(("том", "знает"), found)
 
 
 if __name__ == "__main__":

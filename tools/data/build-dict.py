@@ -22,9 +22,14 @@ import argparse
 import collections
 import gzip
 import math
+import os
 import struct
 import sys
-import unicodedata
+
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import (  # noqa: E402
+    BASE_EXTRA, letters_setting, min_freq, own_letters, read_list, read_rules, strip_accents)
 
 FORMAT_VERSION = 5
 MAGIC = b"PFDICT\0\0"
@@ -65,22 +70,10 @@ LETTER_ORDER = 4        # 3 letters of context (5: no better, three times the si
 LETTER_MIN_COUNT = 2
 
 
-# Letters with no Unicode decomposition that are typed as a plain letter
-# when the keyboard lacks them or the writer skips them (Danish/Norwegian
-# ø, æ; French œ; Polish ł, Croatian đ); a Greek final sigma typed inside a
-# word is a slip for σ.
-BASE_EXTRA = {"ø": "o", "æ": "a", "œ": "o", "ł": "l", "đ": "d", "ς": "σ"}
-
-
 def base_char(c, own=""):
     """Lowercase base letter of one character, for accent-free matching.
     The letters in `own` (lowercase) are their own base."""
-    if c.lower() in own:
-        return c.lower()
-    if c.lower() in BASE_EXTRA:
-        return BASE_EXTRA[c.lower()]
-    d = unicodedata.normalize("NFD", c.lower())
-    b = "".join(x for x in d if unicodedata.category(x) != "Mn")
+    b = strip_accents(c, own, BASE_EXTRA)
     return b if len(b) == 1 else c.lower()
 
 
@@ -120,15 +113,6 @@ def parse_aosp(path):
                     if not last["attrs"] & ATTR_MISSPELLING:
                         last["attrs"] |= ATTR_SHORTCUT
     return words
-
-
-def read_list(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return [l.split("#", 1)[0].strip() for l in fh
-                    if l.split("#", 1)[0].strip()]
-    except FileNotFoundError:
-        return []
 
 
 def add_supplement(words, path, letters=None):
@@ -235,51 +219,31 @@ def add_shorthands(words, path):
     return added
 
 
-def read_rules(path):
-    """Rules file: `INPUT OUTPUT [final]` per line, e.g. `ae ä` or `e' è final`."""
+def spelling_rules(lines, path):
+    """The `INPUT OUTPUT [final]` lines of a rules file, e.g. `ae ä` or
+    `e' è final`."""
     rules = []
-    for line in read_list(path):
-        parts = line.split()
+    for parts in lines:
         if parts[0] in ("paradigm", "paradigm-plain", "only-marks", "no-misspellings",
                         "capitalised-nouns", "min-freq", "one-source", "supplement-min-total", "suffix", "compound",
                         "final-apostrophe", "respell", "respell-accent", "own-letters", "letters", "both-spellings"):
             continue   # settings for the generators (min-freq; suffix, compound, capitalised-nouns: also main())
         flags = RULE_FINAL if "final" in parts[2:] else 0
         if not 1 <= len(parts[0]) <= 3 or len(parts[1]) != 1:
-            sys.exit(f"{path}: bad rule {line!r}")
+            sys.exit(f"{path}: bad rule {' '.join(parts)!r}")
         rules.append((parts[0], parts[1], flags))
     return rules
 
 
-def word_parts(path):
+def word_parts(rules):
     """The `suffix`, `compound` and `capitalised-nouns` lines of a rules
     file, for the engine (dictformat.h: Header::wordParts), or "" if none."""
-    return "\n".join(" ".join(line.split()) for line in read_list(path)
-                     if line.split()[0] in ("suffix", "compound", "capitalised-nouns"))
-
-
-def letters_setting(path, name):
-    """The letters of a `NAME LETTERS...` setting of a rules file, in
-    lowercase, or None if it has none."""
-    for line in read_list(path):
-        parts = line.split()
-        if parts[0] == name:
-            return "".join(parts[1:]).lower()
-    return None
+    return "\n".join(" ".join(r) for r in rules if r[0] in ("suffix", "compound", "capitalised-nouns"))
 
 
 def of_letters(word, letters):
     """Whether every letter of `word` (in lowercase) is in `letters`."""
     return all(c.lower() in letters for c in word if c.isalpha())
-
-
-def min_freq(path):
-    """The `min-freq N` setting of a rules file, or 0."""
-    for line in read_list(path):
-        parts = line.split()
-        if parts[0] == "min-freq":
-            return int(parts[1])
-    return 0
 
 
 def read_pairs(path, words, order):
@@ -523,17 +487,17 @@ def main():
         sys.exit("--letter-order: 1 to 5")
 
     words = parse_aosp(args.wordlist)
-    rules_path = f"{args.rules_dir}/{args.lang}.rules"
+    settings = read_rules(args.rules_dir, args.lang)
     # `min-freq N` in LANG.rules drops the rare entries of a list padded
     # with generated forms (ro); the supplement adds back those in use.
-    floor = min_freq(rules_path)
+    floor = min_freq(settings)
     dropped = 0
     if floor:
         for w in [w for w, e in words.items() if e["f"] < floor and not e["attrs"] & ATTR_MISSPELLING]:
             del words[w]
             dropped += 1
-    own = letters_setting(rules_path, "own-letters") or ""
-    letters = letters_setting(rules_path, "letters")
+    own = own_letters(settings)
+    letters = letters_setting(settings, "letters")
     foreign = 0
     if letters is not None:
         letters = set(letters)
@@ -549,7 +513,7 @@ def main():
     raised, lowered = apply_boosts(words, f"{args.rules_dir}/{args.lang}.boost")
     lowercase = add_lowercase(words, f"{args.rules_dir}/{args.lang}.lowercase")
     shorthands = add_shorthands(words, f"{args.rules_dir}/{args.lang}.shorthands")
-    rules = read_rules(f"{args.rules_dir}/{args.lang}.rules")
+    rules = spelling_rules(settings, f"{args.rules_dir}/{args.lang}.rules")
 
     root, order = build_trie(words)
 
@@ -582,7 +546,7 @@ def main():
                 target = add_string(e["target"]) if e["target"] else 0xFFFFFFFF
                 attrs.append((n.index, e["attrs"], target))
 
-    parts = word_parts(f"{args.rules_dir}/{args.lang}.rules")
+    parts = word_parts(settings)
     parts_ref = add_string(parts) + 1 if parts else 0
 
     if len(order) >= 1 << 30:

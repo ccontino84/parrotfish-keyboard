@@ -34,19 +34,14 @@ reads it. Review the diff of OUT when it changes.
 """
 
 import argparse
-import gzip
+import os
 import sys
 import unicodedata
 
-
-# build-dict.py's BASE_EXTRA without ø, æ, œ, which these lists never folded.
-STROKE = {"ł": "l", "đ": "d"}
-
-
-def fold(word, own=""):
-    s = "".join(c if c in own else unicodedata.normalize("NFD", STROKE.get(c, c)) for c in word.lower())
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return s.replace("ß", "ss")
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import (  # noqa: E402
+    STROKE, apply_respellings, fold, min_freq, own_letters, read_counts, read_list, read_rules, read_wordlist)
 
 
 def plain_form_of(word, accented, own=""):
@@ -57,41 +52,6 @@ def plain_form_of(word, accented, own=""):
                 for c in word.lower() if c not in own for m in unicodedata.normalize("NFD", c))
     return not marks and "ß" not in word.lower() \
         and not any(c in STROKE and c != a for c, a in zip(word.lower(), accented.lower()))
-
-
-def read_list(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return [l.split("#", 1)[0].strip() for l in fh
-                    if l.split("#", 1)[0].strip()]
-    except FileNotFoundError:
-        return []
-
-
-def apply_respellings(words, rules_dir, lang):
-    """The list as build-dict.py makes it with RULES_DIR/LANG.respellings
-    (find-respellings.py): current spellings in, with at least the old
-    one's frequency; old ones out (kind `old`, not `both`)."""
-    for line in read_list(f"{rules_dir}/{lang}.respellings"):
-        old, new, kind = line.split("\t")[:3]
-        f = words.pop(old, 0) if kind == "old" else words.get(old, 0)
-        if f or new in words:
-            words[new] = max(f, words.get(new, 0))
-    return words
-
-
-def read_wordlist(path):
-    words = {}
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            if not line.startswith(" word="):
-                continue
-            fields = dict(kv.split("=", 1) for kv in line.strip().split(","))
-            if fields.get("not_a_word") == "true":
-                continue
-            w, f = fields["word"], int(fields["f"])
-            words[w] = max(f, words.get(w, 0))
-    return words
 
 
 def main():
@@ -106,25 +66,17 @@ def main():
     ap.add_argument("--ratio", type=float, default=30.0)
     args = ap.parse_args()
 
-    words = read_wordlist(args.wordlist)
-    lower = {w.lower() for w in words}
-    counts = {}
-    with open(args.counts, encoding="utf-8") as fh:
-        for line in fh:
-            w, c = line.rstrip("\n").split("\t")[:2]
-            counts[w] = int(c)
+    counts = {w: c for w, (c, *_) in read_counts(args.counts).items()}
 
     # `paradigm ò are` : a plain form X+o is real if X+are is a known word.
     paradigms = []
     plain_paradigms = []
     only_marks = None
     marking = True
-    own = ""
-    for line in read_list(f"{args.rules_dir}/{args.lang}.rules"):
-        parts = line.split()
-        if parts[0] == "own-letters":
-            own += "".join(parts[1:]).lower()
-        elif parts[0] == "paradigm":
+    rules = read_rules(args.rules_dir, args.lang)
+    own = own_letters(rules)
+    for parts in rules:
+        if parts[0] == "paradigm":
             paradigms.append((parts[1], parts[2:]))
         elif parts[0] == "paradigm-plain":
             plain_paradigms.append((parts[1], parts[2:]))
@@ -132,9 +84,8 @@ def main():
             marking = False
         elif parts[0] == "only-marks":
             only_marks = set("".join(parts[1:]))
-        elif parts[0] == "min-freq":
-            # build-dict.py leaves rarer entries out
-            words = {w: f for w, f in words.items() if f >= int(parts[1])}
+    floor = min_freq(rules)
+    words = {w: f for w, f in read_wordlist(args.wordlist).items() if f >= floor}
     # Old spellings are misspellings of the current ones already.
     words = apply_respellings(words, args.rules_dir, args.lang)
     lower = {w.lower() for w in words}

@@ -51,21 +51,15 @@ changes.
 """
 
 import argparse
-import gzip
+import os
 import re
 import sys
 import unicodedata
 
-
-# build-dict.py's BASE_EXTRA without ø, æ, œ, which these lists never folded.
-STROKE = {"ł": "l", "đ": "d"}
-
-
-def fold(word, own=""):
-    """Lowercase, without accents (but on the letters of `own`), ß as ss."""
-    s = "".join(c if c in own else unicodedata.normalize("NFD", STROKE.get(c, c)) for c in word.lower())
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return s.replace("ß", "ss")
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import (  # noqa: E402
+    fold, min_freq, own_letters, read_counts, read_list, read_rules, respell_rules, wordlist_entries)
 
 
 def marks(word, own=""):
@@ -76,49 +70,21 @@ def marks(word, own=""):
         + word.count("ß")
 
 
-def read_list(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return [l.split("#", 1)[0].strip() for l in fh
-                    if l.split("#", 1)[0].strip()]
-    except FileNotFoundError:
-        return []
-
-
-def read_wordlist(path):
-    """{word: f}, without the list's own misspellings."""
+def wordlist(path, floor):
+    """{word: f} from `floor` up, without the list's own misspellings, and
+    those."""
     words, missp = {}, set()
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            if line.startswith(" word="):
-                fields = dict(kv.split("=", 1) for kv in line.strip().split(","))
-                if fields.get("not_a_word") == "true":
-                    missp.add(fields["word"])
-                    continue
-                words[fields["word"]] = max(int(fields["f"]), words.get(fields["word"], 0))
-    return {w: f for w, f in words.items() if w not in missp}, missp
+    for e in wordlist_entries(path):
+        if e["not_a_word"]:
+            missp.add(e["word"])
+        else:
+            words[e["word"]] = max(e["f"], words.get(e["word"], 0))
+    return {w: f for w, f in words.items() if w not in missp and f >= floor}, missp
 
 
-def read_rules(path):
-    """[(compiled pattern, replacement, flags)] from the `respell` lines,
-    the `min-freq` floor, the `respell-accent` rules and the letters of
-    `own-letters` (letters of their own, not accented ones)."""
-    rules, floor, accents, own = [], 0, [], ""
-    for line in read_list(path):
-        parts = line.split()
-        if parts[0] == "respell-accent":
-            if len(parts) != 3:
-                sys.exit(f"{path}: bad respell-accent rule {line!r}")
-            accents.append((re.compile(f"(?:{parts[1]})"), re.compile(parts[2])))
-        elif parts[0] == "respell":
-            if len(parts) < 3:
-                sys.exit(f"{path}: bad respell rule {line!r}")
-            rules.append((re.compile(parts[1]), parts[2], set(parts[3:])))
-        elif parts[0] == "min-freq":
-            floor = int(parts[1])
-        elif parts[0] == "own-letters":
-            own += "".join(parts[1:]).lower()
-    return rules, floor, accents, own
+def accent_rules(rules):
+    """[(compiled suffixes, compiled pattern)] of the `respell-accent` lines."""
+    return [(re.compile(f"(?:{r[1]})"), re.compile(r[2])) for r in rules if r[0] == "respell-accent"]
 
 
 def respell(rules, word, in_list, both):
@@ -149,19 +115,15 @@ def main():
     ap.add_argument("-v", "--verbose", action="store_true", help="print the candidates left out")
     args = ap.parse_args()
 
-    rules, floor, accents, own = read_rules(f"{args.rules_dir}/{args.lang}.rules")
-    words, missp = read_wordlist(args.wordlist)
-    words = {w: f for w, f in words.items() if f >= floor}
+    settings = read_rules(args.rules_dir, args.lang)
+    rules, accents, own = respell_rules(settings), accent_rules(settings), own_letters(settings)
+    words, missp = wordlist(args.wordlist, min_freq(settings))
     missp |= {l.split("\t")[0] for l in read_list(f"{args.rules_dir}/{args.lang}.manual-misspellings")}
     keep = set(read_list(f"{args.rules_dir}/{args.lang}.keep"))
     lower = {}
     for w in words:
         lower.setdefault(w.lower(), []).append(w)
-    counts = {}
-    with open(args.counts, encoding="utf-8") as fh:
-        for line in fh:
-            parts = line.rstrip("\n").split("\t")
-            counts[parts[0]] = (int(parts[1]), parts[2] if len(parts) > 2 else parts[0])
+    counts = {w: (c, cased) for w, (c, cased, *_) in read_counts(args.counts).items()}
 
     def count(w):
         return counts.get(w.lower(), (0,))[0]

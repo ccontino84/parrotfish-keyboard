@@ -58,75 +58,16 @@ of AOSP frequency on log(count) over words found in both. OUT lists
 """
 
 import argparse
-import gzip
 import math
+import os
 import sys
-import unicodedata
 
-
-OWN_LETTERS = "åäöæø"   # with `no-misspellings`
-
-
-def own_letters(rules):
-    """The letters of their own of a rules file's lines (split): those of
-    `own-letters`, and OWN_LETTERS with `no-misspellings`."""
-    own = "".join("".join(r[1:]) for r in rules if r[0] == "own-letters").lower()
-    return own + (OWN_LETTERS if any(r[0] == "no-misspellings" for r in rules) else "")
-
-
-# build-dict.py's BASE_EXTRA without ø, æ, œ, which these lists never folded.
-STROKE = {"ł": "l", "đ": "d"}
-
-
-def fold(word, keep=""):
-    """Lowercase without accents; the letters in `keep` stay as they are."""
-    s = "".join(c if c in keep else unicodedata.normalize("NFD", STROKE.get(c, c)) for c in word.lower())
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return s.replace("ß", "ss")
-
+# python3 -I leaves this folder out of sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corpustext import (  # noqa: E402
+    apply_respellings, distinct_letters, fit_line, fold, has_setting, in_lowercase, letters_setting, min_freq, number_setting, read_counts, read_list, read_rules, read_wordlist)
 
 FINAL_APOSTROPHE_MIN = 20   # occurrences in each source of a word ending in '
-
-
-def read_list(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return [l.split("#", 1)[0].strip() for l in fh
-                    if l.split("#", 1)[0].strip()]
-    except FileNotFoundError:
-        return []
-
-
-def apply_respellings(words, rules_dir, lang):
-    """The list as build-dict.py makes it with RULES_DIR/LANG.respellings
-    (find-respellings.py): current spellings in, with at least the old
-    one's frequency; old ones out (kind `old`, not `both`)."""
-    for line in read_list(f"{rules_dir}/{lang}.respellings"):
-        old, new, kind = line.split("\t")[:3]
-        f = words.pop(old, 0) if kind == "old" else words.get(old, 0)
-        if f or new in words:
-            words[new] = max(f, words.get(new, 0))
-    return words
-
-
-def read_wordlist(path):
-    words = {}
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            if line.startswith(" word="):
-                fields = dict(kv.split("=", 1) for kv in line.strip().split(","))
-                w = fields["word"]
-                words[w] = max(int(fields["f"]), words.get(w, 0))
-    return words
-
-
-def read_counts(path):
-    counts = {}
-    with open(path, encoding="utf-8") as fh:
-        for line in fh:
-            w, c, cased, cc, inner = line.rstrip("\n").split("\t")
-            counts[w] = (int(c), cased, int(cc), int(inner))
-    return counts
 
 
 def main():
@@ -147,37 +88,33 @@ def main():
     ap.add_argument("--max-freq", type=int, default=170)
     args = ap.parse_args()
 
-    rules = [l.split() for l in read_list(f"{args.rules_dir}/{args.lang}.rules")]
-    capitalised_nouns = any(r[0] == "capitalised-nouns" for r in rules)
-    one_source = max([int(r[1]) for r in rules if r[0] == "one-source"] or [0])
-    for r in rules:
-        if r[0] == "supplement-min-total":
-            args.min_total = int(r[1])
+    rules = read_rules(args.rules_dir, args.lang)
+    capitalised_nouns = has_setting(rules, "capitalised-nouns")
+    one_source = number_setting(rules, "one-source")
+    min_total = number_setting(rules, "supplement-min-total", args.min_total)
     # `one-source N tatoeba`: only Tatoeba may be the one source (Spanish
     # déjame, cuéntame: conversation, rare in Common Voice's read text,
     # whose own words are encyclopaedic: demersal, óblast).
     tatoeba_only = any(r[0] == "one-source" and "tatoeba" in r[2:] for r in rules)
-    keep = own_letters(rules)
+    keep = distinct_letters(rules)
     # `both-spellings ё`: a mark written or left out at will (Russian еще,
     # ещё): a spelling without it is a word too, not a variant to skip.
-    variant_keep = keep + "".join("".join(r[1:]) for r in rules if r[0] == "both-spellings").lower()
+    variant_keep = keep + (letters_setting(rules, "both-spellings") or "")
     # Words ending in an apostrophe (Italian po', mo'): elsewhere a final
     # apostrophe is a closing quote or a plural possessive (dogs').
-    final_apostrophe = any(r[0] == "final-apostrophe" for r in rules)
+    final_apostrophe = has_setting(rules, "final-apostrophe")
     # The vowel a final apostrophe stands for (perche' for perché), from
     # the rules: such a form is a misspelling, not a word.
     accent_rules = [(r[0][:-1], r[1]) for r in rules
                     if len(r) >= 2 and len(r[0]) == 2 and r[0].endswith("'") and len(r[1]) == 1]
     # Entries below `min-freq` are left out of the dictionary (build-dict.py):
     # here they count as missing.
-    floor = max([int(r[1]) for r in rules if r[0] == "min-freq"] or [0])
-    words = {w: f for w, f in read_wordlist(args.wordlist).items() if f >= floor}
+    floor = min_freq(rules)
+    words = {w: f for w, f in read_wordlist(args.wordlist, misspellings=True).items() if f >= floor}
     # Old spellings (idéias) are misspellings of their current forms
     # (ideias), which count as in the list.
     words = apply_respellings(words, args.rules_dir, args.lang)
-    lower = {}
-    for w, f in words.items():
-        lower[w.lower()] = max(f, lower.get(w.lower(), 0))
+    lower = in_lowercase(words)
     folded = {}
     for w in words:
         folded.setdefault(fold(w, variant_keep), set()).add(w.lower())
@@ -188,7 +125,7 @@ def main():
     others = {}   # word -> [(list f, count in its text or None)]
     for i, path in enumerate(args.other):
         used = read_counts(args.other_counts[i]) if args.other_counts else {}
-        for w, f in read_wordlist(path).items():
+        for w, f in read_wordlist(path, misspellings=True).items():
             c = used.get(w.lower(), (0,))[0] if args.other_counts else None
             others.setdefault(w.lower(), []).append((f, c))
     stop = {w.lower() for w in read_list(f"{args.rules_dir}/supplement.stop")}
@@ -211,16 +148,8 @@ def main():
 
     def fit(rate):
         """f = a + b * ln(rate) over words in both the wordlist and the corpora."""
-        xs, ys = [], []
-        for w, f in lower.items():
-            r = rate(w)
-            if r > 0 and f > 0:
-                xs.append(math.log(r))
-                ys.append(f)
-        n = len(xs)
-        mx, my = sum(xs) / n, sum(ys) / n
-        b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
-        return my - b * mx, b, n
+        points = [(math.log(rate(w)), f) for w, f in lower.items() if f > 0 and rate(w) > 0]
+        return *fit_line(points), len(points)
 
     a, b, n = fit(rate)
     a1, b1, n1 = fit(rate_one) if one_source else (0, 0, 0)
@@ -241,7 +170,7 @@ def main():
     for w in (set(cv) | set(tat)) if one_source else (set(cv) & set(tat)):
         c1, cased1, cc1, inner1 = cv.get(w, none)
         c2, cased2, cc2, inner2 = tat.get(w, none)
-        both = c1 >= args.min_each and c2 >= args.min_each and c1 + c2 >= args.min_total
+        both = c1 >= args.min_each and c2 >= args.min_each and c1 + c2 >= min_total
         if tatoeba_only and commonest.get(fold(w, keep), (0, ""))[1] == w:
             c_one = spellings[fold(w, keep)]
         else:

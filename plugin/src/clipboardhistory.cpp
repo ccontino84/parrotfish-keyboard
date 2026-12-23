@@ -8,6 +8,9 @@
 #include <QGuiApplication>
 #include <QMimeData>
 #include <QVariantMap>
+#include <sys/stat.h>
+#include <time.h>
+#include <utime.h>
 
 namespace {
 
@@ -30,13 +33,29 @@ QString markPath()
     return dir.isEmpty() ? QString() : QFile::decodeName(dir) + QStringLiteral("/parrotfish-clipboard-secret");
 }
 
+// Goes on while the phone sleeps.
+qint64 bootTime()
+{
+    timespec t;
+    clock_gettime(CLOCK_BOOTTIME, &t);
+    return qint64(t.tv_sec) * 1000 + t.tv_nsec / 1000000;
+}
+
 } // namespace
 
-ClipboardHistory::ClipboardHistory(QObject *parent)
+ClipboardHistory::ClipboardHistory(QObject *parent, int secretTime)
     : QObject(parent)
+    , m_secretTime(secretTime)
+    , m_now(bootTime())
     , m_clipboard(QGuiApplication::clipboard())
 {
-    m_marked = m_leftSecret = !markPath().isEmpty() && QFile::exists(markPath());
+    struct stat mark;
+    if (!markPath().isEmpty() && stat(QFile::encodeName(markPath()).constData(), &mark) == 0) {
+        const qint64 age = qMax<qint64>(0, qint64(time(nullptr)) - mark.st_mtime) * 1000;
+        m_marked = m_leftSecret = qMax<qint64>(1, m_now + m_secretTime - age);
+    }
+    m_tick.setInterval(qMin(1000, m_secretTime / 10));
+    connect(&m_tick, &QTimer::timeout, this, &ClipboardHistory::tick);
     connect(this, &ClipboardHistory::changed, this, &ClipboardHistory::keepMark);
     connect(m_clipboard, &QClipboard::dataChanged, this, &ClipboardHistory::clipboardChanged);
     clipboardChanged();
@@ -44,7 +63,12 @@ ClipboardHistory::ClipboardHistory(QObject *parent)
 
 QString ClipboardHistory::preview() const
 {
-    return m_onClipboard ? label(m_items.first().text, m_items.first().secret) : QString();
+    return m_onClipboard && !m_lapsed ? label(m_items.first().text, m_items.first().secret) : QString();
+}
+
+qreal ClipboardHistory::until() const
+{
+    return m_onClipboard && !m_lapsed ? m_items.first().until : 0;
 }
 
 QVariantList ClipboardHistory::older() const
@@ -54,6 +78,7 @@ QVariantList ClipboardHistory::older() const
         QVariantMap entry;
         entry.insert(QStringLiteral("id"), m_items.at(i).id);
         entry.insert(QStringLiteral("label"), label(m_items.at(i).text, m_items.at(i).secret));
+        entry.insert(QStringLiteral("until"), qreal(m_items.at(i).until));
         out << entry;
     }
     return out;
@@ -79,9 +104,12 @@ int ClipboardHistory::indexOf(int id) const
 QString ClipboardHistory::use(int id)
 {
     const int index = indexOf(id);
-    if (index < 0)
+    if (index < 0 || (index == 0 && m_lapsed))
         return QString();
     m_items.move(index, 0);
+    if (m_lapsed)
+        m_items.removeAt(1);
+    m_lapsed = false;
     m_onClipboard = true;
     m_reused = true;
     const QString text = m_items.first().text;
@@ -102,7 +130,7 @@ void ClipboardHistory::remove(int id)
 void ClipboardHistory::clear()
 {
     m_items.clear();
-    m_onClipboard = false;
+    m_onClipboard = m_lapsed = false;
     emit changed();
     m_clipboard->clear();
 }
@@ -110,18 +138,54 @@ void ClipboardHistory::clear()
 void ClipboardHistory::copied(const QString &text, bool secret)
 {
     for (int i = 0; i < m_items.size(); ++i) {
-        if (m_items.at(i).text == text) {
-            secret = secret || m_items.at(i).secret;
+        if (m_items.at(i).text == text && m_items.at(i).secret == secret) {
             m_items.removeAt(i);
+            m_lapsed = m_lapsed && i > 0;
             break;
         }
     }
-    m_items.prepend({ text, secret, m_nextId++ });
+    dropLapsed();
+    m_now = bootTime();
+    m_items.prepend({ text, secret, m_nextId++, !secret ? 0 : m_leftSecret ? m_leftSecret : m_now + m_secretTime });
     while (m_items.size() > MaxItems)
         m_items.removeLast();
     m_onClipboard = true;
     m_reused = false;
+    if (secret && !m_tick.isActive())
+        m_tick.start();
     emit changed();
+    tick();
+}
+
+void ClipboardHistory::dropLapsed()
+{
+    if (m_lapsed)
+        m_items.removeFirst();
+    m_lapsed = false;
+}
+
+void ClipboardHistory::tick()
+{
+    m_now = bootTime();
+    bool gone = false, left = false;
+    for (int i = m_items.size() - 1; i >= (m_lapsed ? 1 : 0); --i) {
+        if (!m_items.at(i).secret)
+            continue;
+        if (m_items.at(i).until > m_now) {
+            left = true;
+            continue;
+        }
+        gone = true;
+        if (i == 0 && m_onClipboard)
+            m_lapsed = true;
+        else
+            m_items.removeAt(i);
+    }
+    if (!left)
+        m_tick.stop();
+    emit ticked();
+    if (gone)
+        emit changed();
 }
 
 void ClipboardHistory::cleared()
@@ -129,26 +193,36 @@ void ClipboardHistory::cleared()
     if (!m_onClipboard)
         return;
     m_items.removeFirst();
-    m_onClipboard = false;
+    m_onClipboard = m_lapsed = false;
     emit changed();
 }
 
 void ClipboardHistory::otherData()
 {
-    if (!m_onClipboard)
+    if (!m_onClipboard) {
+        keepMark();   // the last process's secret isn't there any more
         return;
+    }
+    dropLapsed();
     m_onClipboard = false;
     emit changed();
 }
 
 void ClipboardHistory::keepMark()
 {
-    m_leftSecret = false;
-    const bool secret = m_onClipboard && m_items.first().secret;
-    if (secret == m_marked || markPath().isEmpty())
+    m_leftSecret = 0;
+    const qint64 until = m_onClipboard ? m_items.first().until : 0;
+    if (until == m_marked || markPath().isEmpty())
         return;
     QFile mark(markPath());
-    m_marked = secret ? mark.open(QIODevice::WriteOnly) : !mark.remove();
+    m_marked = until;
+    if (!until) {
+        mark.remove();
+    } else if (mark.open(QIODevice::WriteOnly)) {
+        utimbuf copied;
+        copied.actime = copied.modtime = time(nullptr) - (bootTime() + m_secretTime - until) / 1000;
+        utime(QFile::encodeName(markPath()).constData(), &copied);
+    }
 }
 
 void ClipboardHistory::clipboardChanged()
@@ -156,9 +230,11 @@ void ClipboardHistory::clipboardChanged()
     const QMimeData *data = m_clipboard->mimeData();
     const QString text = data ? data->text() : QString();
     if (!text.isEmpty()) {
-        // Wayland repeats a change: no new copy, not made secret by the field.
-        if (!m_onClipboard || text != m_items.first().text)
-            copied(text, m_secretField || m_leftSecret);
+        const bool same = m_onClipboard && text == m_items.first().text;
+        // The same again: another copy, a secret's time starts again; after
+        // use() taken for Wayland's echo. The field doesn't make it a secret.
+        if (!same || (m_items.first().secret && (!m_reused || m_lapsed)))
+            copied(text, same || m_secretField || m_leftSecret);
         return;
     }
     // Emptied: no formats, or an empty text (Wayland sends both, in turn).

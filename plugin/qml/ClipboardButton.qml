@@ -5,8 +5,8 @@
 // The paste button at the start of the bar: Jolla's PasteButtonBase.qml,
 // PasteButton.qml and PasteButtonVertical.qml (jolla-keyboard, Jolla Ltd.,
 // BSD-3-Clause). Changes: the text from ClipboardHistory (dots for a
-// secret); the bubble clears the older entries too; its parent is the
-// host's, whose list clips.
+// secret, with its time); the bubble clears the older entries too; its
+// parent is the host's, whose list clips.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import com.jolla.keyboard 1.0
@@ -56,6 +56,8 @@ BackgroundItem {
             buttonPressEffect.play()
         }
     }
+
+    SecretTime { stacked: button.stacked; until: ClipboardHistory.until }
 
     Row {
         id: row

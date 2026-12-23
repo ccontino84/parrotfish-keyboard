@@ -34,7 +34,10 @@ What it adds to Jolla's keyboard:
   its emoji.
 - **Clipboard history.** Pull the suggestion bar to the right for the last
   ten texts you copied: tap one to paste it, long-press it to remove it.
-  Text copied from a password field shows as dots.
+  Text copied from a password field shows as dots and leaves the bar after
+  a minute. Other copies of a password are ordinary text: from a field
+  that shows it (the eye button) once you have left it or in the browser,
+  and from most password managers, whose mark Sailfish OS doesn't pass on.
 - **Voice input,** recognised on the phone (aarch64): hold the spacebar and lift the finger on the microphone. The
   text appears as you speak, phrase by phrase, and is typed when you tap ✓.
   Tap or drag over words and say the replacement; undo takes back the last

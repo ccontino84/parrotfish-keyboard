@@ -5,21 +5,29 @@
 
 #include <QList>
 #include <QObject>
+#include <QTimer>
 #include <QVariantList>
 
 class QClipboard;
 
 // The last texts copied, newest first, in memory only (the keyboard process
 // sees every copy, also while it is hidden). A text copied from a password
-// field (secretField) is a secret: its label is dots, and it stays one when
-// it is copied again elsewhere.
+// field (secretField) is a secret: its label is dots, and it goes a minute
+// after the copy (from here only: the clipboard keeps it). While it is on the
+// clipboard, it stays one when it is copied again elsewhere; later that is an
+// entry of its own: a word's dots would tell that it is a password somewhere.
 class ClipboardHistory : public QObject
 {
     Q_OBJECT
     // The text on the clipboard now, on one line; dots for a secret; "": none.
     Q_PROPERTY(QString preview READ preview NOTIFY changed)
-    // The other texts: [{ "id": a number that stays; "label": as preview }].
+    // When preview goes, on now's clock; 0: it stays.
+    Q_PROPERTY(qreal until READ until NOTIFY changed)
+    // The other texts: [{ "id": a number that stays; "label", "until": as above }].
     Q_PROPERTY(QVariantList older READ older NOTIFY changed)
+    // In ms, each second while there is a secret.
+    Q_PROPERTY(qreal now READ now NOTIFY ticked)
+    Q_PROPERTY(int secretTime READ secretTime CONSTANT)
     // The clipboard's text is an older one, put back by use().
     Q_PROPERTY(bool reused READ reused NOTIFY changed)
     // The focused field is, or was during this focus, a password field.
@@ -28,12 +36,16 @@ class ClipboardHistory : public QObject
 public:
     static const int MaxItems = 10;
     static const int MaxLabel = 300;
+    static const int SecretTime = 60000;
 
     // On the application's clipboard.
-    explicit ClipboardHistory(QObject *parent = nullptr);
+    explicit ClipboardHistory(QObject *parent = nullptr, int secretTime = SecretTime);
 
     QString preview() const;
+    qreal until() const;
     QVariantList older() const;
+    qreal now() const { return m_now; }
+    int secretTime() const { return m_secretTime; }
     bool reused() const { return m_onClipboard && m_reused; }
     bool secretField() const { return m_secretField; }
     void setSecretField(bool on);
@@ -46,13 +58,17 @@ public:
 
 signals:
     void changed();
+    void ticked();
     void secretFieldChanged();
 
 private:
     void clipboardChanged();
     // Whether the clipboard's text is a secret, for the next keyboard process,
-    // which finds the text only: an empty file, nothing of the text.
+    // which finds the text only: an empty file, nothing of the text, as old as
+    // the copy.
     void keepMark();
+    void tick();        // the time goes on: secrets past theirs go
+    void dropLapsed();  // before another text or none is the clipboard's
     void copied(const QString &text, bool secret);
     void cleared();     // by an app: password managers clear what they copied
     void otherData();   // an image: the texts stay
@@ -63,13 +79,19 @@ private:
         QString text;
         bool secret;
         int id;
+        qint64 until;   // a secret's end
     };
     QList<Item> m_items;
     int m_nextId = 1;
     bool m_onClipboard = false;   // m_items.first() is the clipboard's text
+    // It is a secret past its time: kept, unseen, to know it when it is copied again.
+    bool m_lapsed = false;
     bool m_reused = false;
     bool m_secretField = false;
-    bool m_marked = false;       // the mark is there
-    bool m_leftSecret = false;   // it was at the start: the first text is one
+    qint64 m_marked = 0;       // the mark's secret's end; 0: no mark
+    qint64 m_leftSecret = 0;   // as it was at the start: the first text's
+    const int m_secretTime;
+    qint64 m_now;
+    QTimer m_tick;
     QClipboard *m_clipboard;
 };

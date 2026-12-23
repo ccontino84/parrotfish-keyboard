@@ -400,6 +400,38 @@ Item {
             compare(ClipboardHistory.preview, "")
         }
 
+        function times(list) {
+            var found = []
+            function search(item) {
+                if (item.until !== undefined && item.label === undefined && item.visible)
+                    found.push(item)
+                for (var i = 0; i < item.children.length; ++i)
+                    search(item.children[i])
+            }
+            search(clipboard(list))
+            return found
+        }
+        function test_secretTime() {
+            copy("one")
+            compare(times(bar).length, 0, "a plain text: no time")
+            ClipboardHistory.secretField = true
+            copy("hunter2")
+            ClipboardHistory.secretField = false
+            compare(times(bar).length, 1)
+            compare(times(column).length, 1)
+            var left = times(bar)[0], full = left.width
+            verify(full > button(bar).width * 0.95 && full <= button(bar).width, "nearly full: " + full)
+            tryVerify(function() { return left.width < full - 1 }, 3000, "it runs out")
+            keyboard.expandedPaste = false
+            tryVerify(function() { return left.visible && left.width > 0 && left.width < 100 }, 1000, "the icon alone")
+            copy("three")
+            pull(bar, 300, 500)
+            compare(times(bar).length, 1, "the older one keeps it")
+            var entry = label(bar, "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022").parent
+            compare(times(bar)[0].parent, entry)
+            verify(times(bar)[0].width > entry.width * 0.8 && times(bar)[0].width < entry.width)
+        }
+
         function test_pasteDisabled() {
             copy("one"); copy("two")
             keyboard._pasteDisabled = true

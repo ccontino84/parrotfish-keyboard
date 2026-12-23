@@ -70,7 +70,7 @@ Item {
 
                 // Oldest first.
                 readonly property var item: items._older[items._older.length - 1 - index]
-                                            || ({ "id": -1, "label": "" })
+                                            || ({ "id": -1, "label": "", "until": 0 })
                 readonly property bool removable: items.held === entry
                 property real removeWidth: removable ? Theme.itemSizeExtraSmall : 0
                 Behavior on removeWidth { NumberAnimation { duration: 100 } }
@@ -85,6 +85,8 @@ Item {
                         items._paste(item.id)
                 }
                 onPressAndHold: items.held = removable ? null : entry
+
+                SecretTime { stacked: items.stacked; until: entry.item.until }
 
                 Label {
                     id: label

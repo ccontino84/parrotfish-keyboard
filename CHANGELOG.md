@@ -17,7 +17,9 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 
 ### Improved
 
-- A text copied from a password field shows as dots in the bar.
+- A text copied from a password field shows as dots in the bar, and leaves
+  the bar after a minute: its background runs out. An app's own *Paste*
+  still has it.
 - Chinese can be switched off in *Typing languages*, as every other
   language: *Auto (拼音)* then types the letters as they are.
 - *Space before ! ? : ;* is now in *Typing languages*, under French while

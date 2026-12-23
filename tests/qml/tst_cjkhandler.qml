@@ -36,6 +36,7 @@ Item {
             function emojiUsed(emoji) { used = emoji }
         }
         property bool chineseOverrideForEnter: false
+        property bool expandedPaste: true
         readonly property real currentLayoutHeight: 360
         property bool portraitMode: true
         ParrotfishCjkHandler { id: handler; active: true }

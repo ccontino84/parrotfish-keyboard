@@ -62,6 +62,13 @@
     </message>
 </context>
 <context>
+    <name>ClipboardButton</name>
+    <message>
+        <source>Clear history</source>
+        <translation>Rensa historik</translation>
+    </message>
+</context>
+<context>
     <name>DeleteDrag</name>
     <message>
         <source>Drag to delete words</source>

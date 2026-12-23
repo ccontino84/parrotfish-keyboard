@@ -9,11 +9,11 @@
 # collects what reached the field. A home of its own: the debug file on
 # (slips.log), a fresh learning.db. Needs qmltestrunner (Qt 5); Qt Quick
 # draws in software, so no OpenGL is needed (CI containers have none).
-# usage: tests/qml/run.sh BUILD_DIR
+# usage: tests/qml/run.sh BUILD_DIR [TEST.qml]   (default: tst_handler.qml)
 set -eo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$(dirname "$(dirname "$HERE")")
-BUILD=$(cd "${1:?usage: run.sh BUILD_DIR}" && pwd)
+BUILD=$(cd "${1:?usage: run.sh BUILD_DIR [TEST.qml]}" && pwd)
 RUNNER=${QMLTESTRUNNER:-$(command -v qmltestrunner-qt5 || command -v qmltestrunner)}
 
 TMP=$(mktemp -d)
@@ -34,7 +34,8 @@ echo "not a dictionary" > "$TMP/home/.local/share/parrotfish-keyboard/dictionari
 sha256sum "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/en.pfd" | cut -c1-64 \
     > "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/en.pfd.sha256"
 sed -e "s|HOMEPATH|$TMP/home|" "$HERE/tst_handler.qml" > "$TMP/tst_handler.qml"
+cp "$HERE/tst_suggestionlist.qml" "$TMP/"
 cd "$TMP"
 HOME="$TMP/home" QML_XHR_ALLOW_FILE_READ=1 PARROTFISH_DATA_DIR="$BUILD/data" \
     QML2_IMPORT_PATH="$TMP/imports" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1 \
-    timeout 120 "$RUNNER" -input tst_handler.qml
+    timeout 120 "$RUNNER" -input "${2:-tst_handler.qml}"

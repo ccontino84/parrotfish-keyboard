@@ -361,6 +361,7 @@ InputHandler {
     function handleKeyClick() {
         try {
             deleteDrag.stop()
+            keyboard.expandedPaste = false
             return _handleKey()
         } catch (e) {
             console.warn("parrotfish: " + e)
@@ -438,18 +439,11 @@ InputHandler {
                 text: inputHandler._problemHint
             }
 
-            HorizontalPredictionListView {
+            SuggestionList {
                 id: candidateList
 
-                header: ClipboardButton {
-                    bubbleParent: candidateList.parent
-                    onPasteRequested: candidateList.handler.paste(Clipboard.text)
-                }
-
-                anchors.fill: undefined
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: gridButton.left }
                 visible: !deleteBar.covering
-                clip: true
                 handler: inputHandler
                 model: engine
                 delegate: PredictionDelegate { candidates: true; highlightFirst: engine.composing }
@@ -493,16 +487,10 @@ InputHandler {
                 onClicked: inputHandler.gridOpen = true
             }
 
-            VerticalPredictionListView {
+            SuggestionList {
                 id: verticalList
+                stacked: true
 
-                header: ClipboardButton {
-                    stacked: true
-                    bubbleParent: verticalList.parent
-                    onPasteRequested: verticalList.handler.paste(Clipboard.text)
-                }
-
-                anchors.fill: undefined
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: verticalGridButton.top }
                 visible: !deleteColumn.covering
                 handler: inputHandler

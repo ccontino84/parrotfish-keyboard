@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ccontino84
 // SPDX-License-Identifier: BSD-3-Clause AND LGPL-2.1-or-later
 //
-// A suggestion in the split landscape's middle column of both handlers: the
+// A suggestion in the split landscape's middle column of the handlers: the
 // delegate of Jolla's VerticalPredictionListView.qml (jolla-keyboard, Jolla
 // Ltd., BSD-3-Clause); its height is the user's (a landscape key's).
 // Changes: a divider; `candidates` (PredictionItem) larger.
@@ -12,21 +12,19 @@ import Sailfish.Silica 1.0
 PredictionItem {
     id: delegate
 
-    width: parent.width
+    width: list ? list.width : 0
 
-    Rectangle {
+    BarDivider {
         visible: model.index > 0
-        width: Math.round(delegate.width / 2)
-        height: Math.max(1, Math.round(Theme.pixelRatio))
+        stacked: true
         anchors.horizontalCenter: parent.horizontalCenter
         color: label.color
-        opacity: 0.3
     }
 
     Label {
         id: label
 
-        width: delegate.width - list._buttonMargin
+        width: delegate.width - list.buttonMargin
         height: delegate.height
         text: list.handler.formatText(model.text)
         highlighted: delegate.labelHighlighted

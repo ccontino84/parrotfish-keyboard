@@ -264,7 +264,7 @@ InputHandler {
         deleteDrag.stop()
         inputHandler._ownChange()
         inputHandler.commit(inputHandler.preedit)
-        MInputMethodQuick.sendCommit(Clipboard.text)
+        MInputMethodQuick.sendCommit(text)
         inputHandler._awaitingReport = false
     }
 
@@ -1597,24 +1597,16 @@ InputHandler {
                 text: inputHandler._dictionaryHint
             }
 
-            HorizontalPredictionListView {
+            SuggestionList {
                 id: predictionList
-
-                header: ClipboardButton {
-                    bubbleParent: predictionList.parent
-                    onPasteRequested: predictionList.handler.paste(Clipboard.text)
-                }
 
                 visible: !inputHandler.voiceActive && !deleteBar.covering
                          && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)
-                anchors.fill: undefined
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: emojiButton.left }
-                clip: true
                 handler: inputHandler
                 model: inputHandler.showApplicationSuggestions ? suggestionModel: predictionEngine
                 canRemove: inputHandler.showApplicationSuggestions
                            && !!MInputMethodQuick.extensions.autoFillCanRemove
-                delegate: PredictionDelegate {}
 
                 Connections {
                     target: predictionEngine
@@ -1662,22 +1654,17 @@ InputHandler {
                 text: inputHandler._dictionaryHint
             }
 
-            VerticalPredictionListView {
+            SuggestionList {
                 id: verticalList
+                stacked: true
 
-                header: ClipboardButton {
-                    stacked: true
-                    bubbleParent: verticalList.parent
-                    onPasteRequested: verticalList.handler.paste(Clipboard.text)
-                }
-
+                anchors.fill: parent
                 visible: !deleteColumn.covering
                          && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)
                 handler: inputHandler
                 model: inputHandler.showApplicationSuggestions ? suggestionModel: predictionEngine
                 canRemove: inputHandler.showApplicationSuggestions
                         && !!MInputMethodQuick.extensions.autoFillCanRemove
-                delegate: PredictionColumnDelegate { height: geometry.keyHeightLandscape }
 
                 Connections {
                     target: predictionEngine

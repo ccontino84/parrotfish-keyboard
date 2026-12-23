@@ -4,9 +4,9 @@
 //
 // The Parrotfish layouts' plain handler (handlerchoice.js picks it): Jolla's
 // PasteInputHandler.qml (jolla-keyboard 0.10.4, Jolla Ltd., BSD-3-Clause),
-// which 5.2 doesn't export, plus the emoji button and our paste button. No
-// recent emoji: most of these fields ask not to be stored (shown passwords,
-// autocomplete off).
+// which 5.2 doesn't export, plus the emoji button and our suggestion
+// list. No recent emoji: most of these fields ask not to be stored (shown
+// passwords, autocomplete off).
 // Swipe typing where the field allows it (search fields, address bars):
 // the word goes straight in, its others fill the bar until the next key.
 import QtQuick 2.6
@@ -103,10 +103,7 @@ InputHandler {
     }
     // We're using an unused key modifier flag as a back channel.
     onRemove: MInputMethodQuick.sendKey(Qt.Key_Delete, 0x80000000, text)
-    onPaste: {
-        if (keyboard.pasteEnabled)
-            MInputMethodQuick.sendCommit(Clipboard.text)
-    }
+    onPaste: MInputMethodQuick.sendCommit(text)
 
     topItem: Component {
         TopItem {
@@ -118,23 +115,19 @@ InputHandler {
                 onToggleRequested: keyboard.layout.emojiView = !keyboard.layout.emojiView
             }
 
-            HorizontalPredictionListView {
+            SuggestionList {
                 id: horizontalList
 
-                header: ClipboardButton {
-                    bubbleParent: horizontalList.parent
-                    onPasteRequested: horizontalList.handler.paste(Clipboard.text)
-                }
-
-                anchors.fill: undefined
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: emojiButton.left }
-                clip: true
                 handler: plain
                 model: suggestionModel
                 canRemove: plain._others.length === 0 && !!MInputMethodQuick.extensions.autoFillCanRemove
                 Connections {
                     target: suggestionModel
-                    onStringsChanged: horizontalList.showRemoveButton = false
+                    onStringsChanged: {
+                        horizontalList.showRemoveButton = false
+                        horizontalList.predictionsChanged()
+                    }
                 }
                 Connections {
                     target: plain
@@ -149,21 +142,20 @@ InputHandler {
         MiddleColumn {
             layout: keyboard.layout
 
-            VerticalPredictionListView {
+            SuggestionList {
                 id: verticalList
+                stacked: true
 
-                header: ClipboardButton {
-                    stacked: true
-                    bubbleParent: verticalList.parent
-                    onPasteRequested: verticalList.handler.paste(Clipboard.text)
-                }
-
+                anchors.fill: parent
                 handler: plain
                 model: suggestionModel
                 canRemove: plain._others.length === 0 && !!MInputMethodQuick.extensions.autoFillCanRemove
                 Connections {
                     target: suggestionModel
-                    onStringsChanged: verticalList.showRemoveButton = false
+                    onStringsChanged: {
+                        verticalList.showRemoveButton = false
+                        verticalList.predictionsChanged()
+                    }
                 }
                 Connections {
                     target: plain

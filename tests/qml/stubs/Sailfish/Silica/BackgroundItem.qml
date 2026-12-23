@@ -3,4 +3,5 @@ import QtQuick 2.15
 MouseArea {
     property bool highlighted: pressed
     property bool down: pressed
+    property QtObject palette: QtObject { property color primaryColor: "white"; property color secondaryColor: "gray" }
 }

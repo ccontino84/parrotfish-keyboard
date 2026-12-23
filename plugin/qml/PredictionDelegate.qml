@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ccontino84
 // SPDX-License-Identifier: BSD-3-Clause AND LGPL-2.1-or-later
 //
-// A suggestion in the bar of both handlers: the delegate of Jolla's
+// A suggestion in the handlers' bar: the delegate of Jolla's
 // HorizontalPredictionListView.qml (jolla-keyboard, Jolla Ltd.,
 // BSD-3-Clause). Changes: a divider; `candidates` (PredictionItem) larger
 // and not shortened.
@@ -12,17 +12,14 @@ import Sailfish.Silica 1.0
 PredictionItem {
     id: delegate
 
-    width: Theme.paddingLarge + label.width + list._buttonMargin
+    width: Theme.paddingLarge + label.width + list.buttonMargin
     height: list.height
     clip: list.canRemove
 
-    Rectangle {
+    BarDivider {
         visible: model.index > 0
-        width: Math.max(1, Math.round(Theme.pixelRatio))
-        height: Math.round(delegate.height / 2)
         anchors.verticalCenter: parent.verticalCenter
         color: label.color
-        opacity: 0.3
     }
 
     Label {
@@ -30,8 +27,8 @@ PredictionItem {
 
         x: Theme.paddingLarge
         width: delegate.candidates ? implicitWidth
-                                   : Math.min(implicitWidth, list._maximumLabelWidth + Theme.paddingLarge
-                                                             - list._buttonMargin)
+                                   : Math.min(implicitWidth, list.maximumLabelWidth + Theme.paddingLarge
+                                                             - list.buttonMargin)
         height: delegate.height
         text: list.handler.formatText(model.text)
         highlighted: delegate.labelHighlighted

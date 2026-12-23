@@ -14,7 +14,10 @@ DeleteDrag 1.0 DeleteDrag.qml
 DeleteBar 1.0 DeleteBar.qml
 DeleteColumn 1.0 DeleteColumn.qml
 PredictionItem 1.0 PredictionItem.qml
+BarDivider 1.0 BarDivider.qml
 PredictionDelegate 1.0 PredictionDelegate.qml
 PredictionColumnDelegate 1.0 PredictionColumnDelegate.qml
 MiddleColumn 1.0 MiddleColumn.qml
 ClipboardButton 1.0 ClipboardButton.qml
+ClipboardItems 1.0 ClipboardItems.qml
+SuggestionList 1.0 SuggestionList.qml

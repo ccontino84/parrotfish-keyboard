@@ -32,6 +32,9 @@ What it adds to Jolla's keyboard:
   panel, with your recent emoji first, skin tones and gender forms on long
   press, in colour. Type an emoticon such as `:-)` and the button offers
   its emoji.
+- **Clipboard history.** Pull the suggestion bar to the right for the last
+  ten texts you copied: tap one to paste it, long-press it to remove it.
+  Text copied from a password field shows as dots.
 - **Voice input,** recognised on the phone (aarch64): hold the spacebar and lift the finger on the microphone. The
   text appears as you speak, phrase by phrase, and is typed when you tap ✓.
   Tap or drag over words and say the replacement; undo takes back the last
@@ -170,7 +173,8 @@ rm -r ~/.local/share/parrotfish-keyboard
   own that can't use the network.
   Learned words are stored only on the phone. *Clear all learned data*, in
   the settings, removes them. Recent emoji are kept with the settings; a
-  long press in the panel removes one.
+  long press in the panel removes one. The clipboard history is kept only
+  in memory.
 - **No system file is changed.** Parrotfish adds its own layouts, handler
   and settings to the stock keyboard. Jolla's own layouts are left as they
   are.

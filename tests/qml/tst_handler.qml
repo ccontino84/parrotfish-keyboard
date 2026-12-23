@@ -415,7 +415,7 @@ Item {
             var view = Qt.createQmlObject('import QtQuick 2.15; import Parrotfish.Keyboard 1.0; ListView {'
                 + ' width: 300; height: 40; orientation: ListView.Horizontal;'
                 + ' property var picked: []; property bool canRemove: false; property bool showRemoveButton: false;'
-                + ' property real _buttonMargin: 10; property real _maximumLabelWidth: 280;'
+                + ' property real buttonMargin: 10; property real maximumLabelWidth: 280;'
                 + ' property QtObject handler: QtObject {'
                 + '   function select(text, index) { view.picked = view.picked.concat([text]) }'
                 + '   function formatText(text) { return text } }'
@@ -2386,6 +2386,16 @@ Item {
             plain.select("ecosia.org", 0)
             compare(MInputMethodQuick.commits, [[-4, 4, undefined]])
             compare(MInputMethodQuick.committedText, "ecosia.org")
+        }
+
+        // The text of the signal, an older entry's too.
+        function test_pasteOlder() {
+            MInputMethodQuick.committedText = ""
+            plainHandler.paste("older")
+            compare(MInputMethodQuick.committedText, "older")
+            MInputMethodQuick.committedText = ""
+            handler.paste("older")
+            compare(MInputMethodQuick.committedText, "older")
         }
 
         // The emoji button follows the layout: none where it allows no emoji

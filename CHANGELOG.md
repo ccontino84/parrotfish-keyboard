@@ -7,6 +7,14 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 
 ## 1.7.0 (unreleased)
 
+### New
+
+- **Clipboard history.** The last ten texts you copied are to the left of
+  the paste button: pull the bar to the right, tap one to paste it,
+  long-press it to remove it. A small arrow at the edge shows that there
+  are more; long-press the button to clear them all. They are kept in
+  memory only.
+
 ### Improved
 
 - A text copied from a password field shows as dots in the bar.

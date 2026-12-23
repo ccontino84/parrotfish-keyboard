@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QMimeData>
+#include <QVariantMap>
 
 namespace {
 
@@ -46,12 +47,64 @@ QString ClipboardHistory::preview() const
     return m_onClipboard ? label(m_items.first().text, m_items.first().secret) : QString();
 }
 
+QVariantList ClipboardHistory::older() const
+{
+    QVariantList out;
+    for (int i = m_onClipboard ? 1 : 0; i < m_items.size(); ++i) {
+        QVariantMap entry;
+        entry.insert(QStringLiteral("id"), m_items.at(i).id);
+        entry.insert(QStringLiteral("label"), label(m_items.at(i).text, m_items.at(i).secret));
+        out << entry;
+    }
+    return out;
+}
+
 void ClipboardHistory::setSecretField(bool on)
 {
     if (m_secretField == on)
         return;
     m_secretField = on;
     emit secretFieldChanged();
+}
+
+int ClipboardHistory::indexOf(int id) const
+{
+    for (int i = 0; i < m_items.size(); ++i) {
+        if (m_items.at(i).id == id)
+            return i;
+    }
+    return -1;
+}
+
+QString ClipboardHistory::use(int id)
+{
+    const int index = indexOf(id);
+    if (index < 0)
+        return QString();
+    m_items.move(index, 0);
+    m_onClipboard = true;
+    m_reused = true;
+    const QString text = m_items.first().text;
+    emit changed();
+    m_clipboard->setText(text);
+    return text;
+}
+
+void ClipboardHistory::remove(int id)
+{
+    const int index = indexOf(id);
+    if (index < 0 || (index == 0 && m_onClipboard))
+        return;
+    m_items.removeAt(index);
+    emit changed();
+}
+
+void ClipboardHistory::clear()
+{
+    m_items.clear();
+    m_onClipboard = false;
+    emit changed();
+    m_clipboard->clear();
 }
 
 void ClipboardHistory::copied(const QString &text, bool secret)
@@ -63,10 +116,11 @@ void ClipboardHistory::copied(const QString &text, bool secret)
             break;
         }
     }
-    m_items.prepend({ text, secret });
+    m_items.prepend({ text, secret, m_nextId++ });
     while (m_items.size() > MaxItems)
         m_items.removeLast();
     m_onClipboard = true;
+    m_reused = false;
     emit changed();
 }
 

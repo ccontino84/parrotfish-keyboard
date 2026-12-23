@@ -5,7 +5,8 @@
 // The paste button at the start of the bar: Jolla's PasteButtonBase.qml,
 // PasteButton.qml and PasteButtonVertical.qml (jolla-keyboard, Jolla Ltd.,
 // BSD-3-Clause). Changes: the text from ClipboardHistory (dots for a
-// secret); the bubble's parent is the host's, whose list clips.
+// secret); the bubble clears the older entries too; its parent is the
+// host's, whose list clips.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import com.jolla.keyboard 1.0
@@ -17,21 +18,22 @@ BackgroundItem {
     property bool stacked   // landscape's column: the icon first, centred
     property alias bubbleParent: bubble.parent
 
+    property bool available
+    property int older   // entries before it
+    // Along the bar.
+    readonly property real length: !available ? 0 : stacked ? geometry.keyHeightLandscape
+                                   : _expanded ? row.width + 2 * Theme.paddingMedium : iconLength
+    readonly property real iconLength: icon.width + Theme.paddingMedium
+
     signal pasteRequested()
 
-    readonly property bool _expanded: stacked || keyboard.expandedPaste
+    readonly property bool _expanded: ClipboardHistory.preview !== "" && (stacked || keyboard.expandedPaste)
 
-    visible: keyboard.pasteEnabled
-    width: stacked ? (parent ? parent.width : 0) : !visible ? 0
-           : _expanded ? row.width + 2 * Theme.paddingMedium : icon.width + Theme.paddingMedium
-    height: stacked ? (visible ? geometry.keyHeightLandscape : 0) : parent ? parent.height : 0
+    visible: available
     preventStealing: bubble.visible
     highlighted: down || bubble.visible
 
-    onClicked: {
-        pasteRequested()
-        keyboard.expandedPaste = false
-    }
+    onClicked: pasteRequested()
     onPressAndHold: {
         bubble.place()
         bubble.visible = true
@@ -39,7 +41,7 @@ BackgroundItem {
     }
     onReleased: {
         if (bubble.visible && bubble.selected)
-            Clipboard.text = ""
+            ClipboardHistory.clear()
         bubble.visible = false
     }
     onCanceled: bubble.visible = false
@@ -71,6 +73,7 @@ BackgroundItem {
         }
 
         Label {
+            id: label
             visible: button._expanded
             height: parent.height
             width: Math.min(button.stacked ? button.width - icon.width : Screen.width / 2, implicitWidth)
@@ -107,7 +110,7 @@ BackgroundItem {
             anchors.centerIn: parent
             font.bold: bubble.selected
             color: bubble.selected ? button.palette.primaryColor : button.palette.secondaryColor
-            text: qsTrId("text_input-la-clear_clipboard")
+            text: button.older > 0 ? qsTr("Clear history") : qsTrId("text_input-la-clear_clipboard")
         }
     }
 }

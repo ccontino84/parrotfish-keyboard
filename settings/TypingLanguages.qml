@@ -23,8 +23,9 @@ QtObject {
     }
     // Their names in one line, Chinese's too; "" for none.
     readonly property string names: {
+        var ready = ChineseData.ready
         var separator = qsTr(", ", "list separator")
-        return ChineseData.withChinese(Languages.names(codes, separator), _layouts.value, separator)
+        return ChineseData.withChinese(Languages.names(codes, separator), _languages.value, _layouts.value, separator)
     }
     // The alphabets of the Parrotfish layouts that are on; none on: all.
     readonly property var scriptsOn: Languages.scriptsOn(_layouts.value)
@@ -43,6 +44,9 @@ QtObject {
     }
     function setOn(code, on) {
         _languages.value = Languages.switched(_languages.value, code, on)
+    }
+    function setScriptOn(script, on) {
+        _languages.value = Languages.scriptSwitched(_languages.value, script, on)
     }
 
     readonly property ConfigurationValue _languages: ConfigurationValue {

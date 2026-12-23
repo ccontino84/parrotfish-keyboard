@@ -47,11 +47,16 @@ sha256sum "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/de.pfd" | cut
 cp "$SRC/data/chinese.json" "$TMP/data/"
 mkdir -p "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/zh-Hans"
 export PARROTFISH_CJK_HELPER=/bin/true
+export PARROTFISH_TEST_CHINESE="$TMP/home/.local/share/parrotfish-keyboard/dictionaries/zh-Hans"
+# A downloader that only leaves the version file: chinese DIR.
+printf '#!/bin/sh\nmkdir -p "$2" && echo chinese-test > "$2/version"\n' > "$TMP/downloader"
+chmod +x "$TMP/downloader"
+export PARROTFISH_DOWNLOADER="$TMP/downloader"
 # What the Chinese helper would have learned: its count.
 mkdir -p "$TMP/home/.local/share/parrotfish-keyboard/learning-zh-Hans"
 echo 3 > "$TMP/home/.local/share/parrotfish-keyboard/learning-zh-Hans/count"
 cp -r "$SRC/settings" "$TMP/settings"
-cp "$HERE/tst_settings.qml" "$SRC/layouts/parrotfish/arrangements.js" "$TMP/settings/"
+cp "$HERE/tst_settings.qml" "$HERE/tst_chinesedownload.qml" "$SRC/layouts/parrotfish/arrangements.js" "$TMP/settings/"
 cd "$TMP/settings"
 export HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/home/.config" XDG_RUNTIME_DIR="$TMP/run"
 mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
@@ -60,7 +65,7 @@ export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGI
 dbus-run-session -- bash -c '
     set -eo pipefail
     dconf write /apps/parrotfish-keyboard/autocorrect "'"'"'normal'"'"'"
-    dconf write /apps/parrotfish-keyboard/languages "'"'"'en it'"'"'"
+    dconf write /apps/parrotfish-keyboard/languages "'"'"'en it -Hans'"'"'"
     dconf write /apps/parrotfish-keyboard/number-row false
     dconf write /apps/parrotfish-keyboard/sticky-key "'"'"'@'"'"'"
     dconf write /apps/parrotfish-keyboard/key-tuning "'"'"'dwell=300'"'"'"
@@ -72,6 +77,15 @@ dbus-run-session -- bash -c '
     # cannot see it): clearing Chinese again, alone, then reading the key.
     echo 3 > "$HOME/.local/share/parrotfish-keyboard/learning-zh-Hans/count"
     timeout 60 "$RUNNER" -input tst_settings.qml Settings::test_learnedChinese 2>&1 | tee -a "$TMP/log"
+    # New pinyin data turns Chinese on, an update leaves it as it is.
+    for want in "en" "en -Hans"; do
+        dconf write /apps/parrotfish-keyboard/languages "'"'"'en -Hans'"'"'"
+        timeout 60 "$RUNNER" -input tst_chinesedownload.qml 2>&1 | tee -a "$TMP/log"
+        got=$(dconf read /apps/parrotfish-keyboard/languages | tr -d "\047")
+        if [ "$got" != "$want" ]; then echo "FAIL!  : after a pinyin download: languages \"$got\", not \"$want\""; exit 1; fi
+        echo "PASS   : after a pinyin download: languages \"$got\""
+        echo "chinese-0" > "$PARROTFISH_TEST_CHINESE/version"
+    done
     change=$(dconf read /apps/parrotfish-keyboard/learning-changed)
     case "$change" in
         *\"clear\":\"zh-Hans\"*) echo "PASS   : the keyboard is told (learning-changed $change)" ;;

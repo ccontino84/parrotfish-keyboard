@@ -72,7 +72,8 @@ public:
     // The installed languages of every script's layouts (typing() of each),
     // only the scripts of `layouts` (Jolla's enabled_layouts) if given.
     Q_INVOKABLE QStringList typingAll(const QString &value, const QVariant &layouts = QVariant()) const;
-    // The scripts of the Parrotfish layouts among `layouts`; none: all.
+    // The scripts of the Parrotfish layouts among `layouts` (Hans too: the
+    // pinyin layout's, which has no language here); none: all.
     Q_INVOKABLE QStringList scriptsOn(const QVariant &layouts) const;
     // The installed ones of `codes`.
     Q_INVOKABLE QStringList installedOf(const QStringList &codes) const;
@@ -91,9 +92,15 @@ public:
     Q_INVOKABLE QString script(const QString &code) const;
     // Their names, separated by `separator`.
     Q_INVOKABLE QString names(const QStringList &codes, const QString &separator = QStringLiteral(", ")) const;
+    // The codes in the value that aren't installed (their package was removed).
+    QStringList notInstalled(const QString &value) const;
     // The value with `code` on or off: its script's typing languages
-    // (typing()) with it or without it, "-SCRIPT" if none is left.
+    // (typing()) with it or without it, "-SCRIPT" if none is left. As it
+    // is for a code not listed.
     Q_INVOKABLE QString switched(const QString &value, const QString &code, bool on) const;
+    // The value with a script turned off, or on again (Hans: Chinese, which
+    // has no language here).
+    Q_INVOKABLE QString scriptSwitched(const QString &value, const QString &script, bool on) const;
     // The value without `code` (its dictionary deleted): its script back to
     // the default if it was the only one chosen.
     QString without(const QString &value, const QString &code) const;

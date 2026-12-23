@@ -34,7 +34,7 @@ public:
     qint64 received() const { return m_job.received(); }
     qint64 total() const { return m_job.total(); }
 
-    Q_INVOKABLE void download();
+    Q_INVOKABLE virtual void download();
     // Stops the download; what was received is kept for the next one.
     Q_INVOKABLE void cancel();
     // Deletes the downloaded data and any partial download.

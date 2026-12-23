@@ -25,6 +25,12 @@ inline QString code()
     return QStringLiteral("zh-Hans");
 }
 
+// Its script in the languages setting (Languages::isOff) and scriptsOn.
+inline QString script()
+{
+    return QStringLiteral("Hans");
+}
+
 inline QString name()
 {
     return QStringLiteral("中文 (简体)");

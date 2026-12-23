@@ -32,10 +32,15 @@ public:
     QString name() const;
     QString code() const;
 
-    // Chinese is typed with these keyboards (enabled_layouts) and its data is there.
-    Q_INVOKABLE bool typedWith(const QVariant &layouts) const;
+    // New data (not an update) turns Chinese on, as a new language.
+    void download() override;
+
+    // Chinese is typed: on in the languages setting (`value`) and with these
+    // keyboards (enabled_layouts), and its data is there.
+    Q_INVOKABLE bool typedWith(const QString &value, const QVariant &layouts) const;
     // The typing languages' names (Languages.names), Chinese's added if typedWith.
-    Q_INVOKABLE QString withChinese(const QString &names, const QVariant &layouts, const QString &separator) const;
+    Q_INVOKABLE QString withChinese(const QString &names, const QString &value, const QVariant &layouts,
+                                    const QString &separator) const;
 
 signals:
     // With changed(): Qt 5.6's moc takes no NOTIFY signal from a base class.
@@ -45,4 +50,7 @@ protected:
     QStringList downloaderArguments() const override;
     // The download only, never the package's.
     void removeFiles() override;
+
+private:
+    bool m_new = false;   // the download is the first
 };

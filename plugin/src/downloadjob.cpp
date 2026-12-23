@@ -15,7 +15,8 @@ DownloadJob::~DownloadJob()
 
 QString DownloadJob::program()
 {
-    return QStringLiteral(PARROTFISH_LIBEXEC_DIR "/parrotfish-download");
+    const QString test = QString::fromLocal8Bit(qgetenv("PARROTFISH_DOWNLOADER"));
+    return !test.isEmpty() ? test : QStringLiteral(PARROTFISH_LIBEXEC_DIR "/parrotfish-download");
 }
 
 void DownloadJob::start(const QStringList &arguments)

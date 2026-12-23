@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 ccontino84
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
-#include "dconfwrite.h"
+#include "dconfkeys.h"
 
 #include "chinesedata.h"
 
@@ -19,9 +19,19 @@ ChineseData::ChineseData(QObject *parent)
 {
     connect(this, &DataDownload::changed, this, &ChineseData::filesChanged);
     connect(&m_job, &DownloadJob::finished, this, [this](bool ok) {
-        if (ok)
-            tellKeyboardDictionariesChanged();
+        if (!ok)
+            return;
+        if (m_new)
+            writeDconfString(LanguagesKey, Languages::instance().scriptSwitched(readDconfString(LanguagesKey),
+                                                                                CjkPaths::script(), true));
+        tellKeyboardDictionariesChanged();
     });
+}
+
+void ChineseData::download()
+{
+    m_new = !ready();
+    DataDownload::download();
 }
 
 bool ChineseData::installed() const
@@ -70,14 +80,17 @@ QString ChineseData::code() const
     return CjkPaths::code();
 }
 
-bool ChineseData::typedWith(const QVariant &layouts) const
+bool ChineseData::typedWith(const QString &value, const QVariant &layouts) const
 {
-    return ready() && Languages::instance().scriptsOn(layouts).contains(QStringLiteral("Hans"));
+    const Languages &languages = Languages::instance();
+    return ready() && !languages.isOff(value, CjkPaths::script())
+           && languages.scriptsOn(layouts).contains(CjkPaths::script());
 }
 
-QString ChineseData::withChinese(const QString &names, const QVariant &layouts, const QString &separator) const
+QString ChineseData::withChinese(const QString &names, const QString &value, const QVariant &layouts,
+                                 const QString &separator) const
 {
-    if (!typedWith(layouts))
+    if (!typedWith(value, layouts))
         return names;
     return names.isEmpty() ? name() : names + separator + name();
 }

@@ -362,6 +362,7 @@ TestCase {
     // The handlers as their names; a field's hints over free text with prediction.
     function field(changes) {
         var f = {"own": "own", "plain": "plain", "paste": "paste", "ownWithoutPrediction": false, "latinOnly": false,
+                 "off": false,
                  "freeText": true, "password": false, "prediction": true}
         for (var p in changes)
             f[p] = changes[p]
@@ -381,6 +382,7 @@ TestCase {
             {"tag": "Chinese: password", "f": {"ownWithoutPrediction": true, "password": true}, "want": "plain"},
             {"tag": "Chinese: URL", "f": {"ownWithoutPrediction": true, "freeText": false}, "want": "plain"},
             {"tag": "Chinese: Latin only", "f": {"ownWithoutPrediction": true, "latinOnly": true}, "want": "plain"},
+            {"tag": "Chinese off", "f": {"ownWithoutPrediction": true, "off": true}, "want": "plain"},
             {"tag": "Latin: the hints don't matter", "f": {"latinOnly": true}, "want": "own"}
         ]
     }

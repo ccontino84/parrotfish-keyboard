@@ -8,12 +8,28 @@
 #include <QDateTime>
 #include <QString>
 
+// The typing languages (Languages).
+const char *const LanguagesKey = "/apps/parrotfish-keyboard/languages";
 // The keyboard watches it: dictionaries or the pinyin data were downloaded
 // or deleted.
 const char *const DictionariesChangedKey = "/apps/parrotfish-keyboard/dictionaries-changed";
 // The keyboard watches it too: the learned data changed (a
 // LearningStore change).
 const char *const LearningChangedKey = "/apps/parrotfish-keyboard/learning-changed";
+
+// "" if unset.
+inline QString readDconfString(const char *key)
+{
+    DConfClient *client = dconf_client_new();
+    GVariant *v = dconf_client_read(client, key);
+    QString out;
+    if (v && g_variant_is_of_type(v, G_VARIANT_TYPE_STRING))
+        out = QString::fromUtf8(g_variant_get_string(v, nullptr));
+    if (v)
+        g_variant_unref(v);
+    g_object_unref(client);
+    return out;
+}
 
 inline void writeDconfString(const char *key, const QString &value)
 {

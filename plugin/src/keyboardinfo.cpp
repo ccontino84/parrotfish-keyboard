@@ -120,10 +120,7 @@ QString KeyboardInfo::diagnostics() const
         if (key == QLatin1String("languages")) {
             // Codes kept after their package was removed.
             Languages::instance().refresh();
-            QStringList missing;
-            for (const QString &code : value.split(QLatin1Char(' ')))
-                if (!code.isEmpty() && !Languages::instance().isInstalled(code))
-                    missing << code;
+            const QStringList missing = Languages::instance().notInstalled(value);
             if (!missing.isEmpty())
                 line += QStringLiteral(" (no dictionary: ") + missing.join(QLatin1Char(' ')) + QLatin1Char(')');
         }

@@ -6,13 +6,13 @@
 // own (the layout's, or none), plain (the layout's plainHandler, or
 // none), paste (Jolla's paste handler); freeText: the field's content
 // type is free text; password: hidden, or shown since; prediction: the
-// field allows it;
+// field allows it; off: the own one's language is off (Chinese);
 // ownWithoutPrediction: the own one composes (Chinese), with or without
 // prediction, except where only Latin belongs (latinOnly()).
 function choose(f) {
     if (!f.own)
         return f.paste
-    var ownServes = f.ownWithoutPrediction ? !f.latinOnly : f.prediction
+    var ownServes = !f.off && (f.ownWithoutPrediction ? !f.latinOnly : f.prediction)
     if (f.freeText && !f.password && ownServes)
         return f.own
     return f.plain ? f.plain : f.paste

@@ -41,6 +41,9 @@ KeyboardLayout {
     // Its script (Latn, Cyrl, Grek; Hans: Chinese, converted by the CJK
     // handler): the typing languages of this layout.
     readonly property string script: Arrangements.scriptOf(arrangementKey)
+    // Chinese is typed: not turned off in the settings, which leaves the same
+    // keys, their letters typed as they are.
+    readonly property bool chineseOn: script === "Hans" && !Languages.isOff(languagesConfig.value, script)
     // The typing language whose own rows are shown (uk.qml's, bg.qml's on the Cyrillic layout), or "".
     readonly property string _variant: script !== "Latn" ? Arrangements.variantOf(arrangementKey, groupLanguage) : ""
     on_VariantChanged: if (_numpadKeys.length > 0) _buildNumpad()   // its numpad menus (numpadMenu)
@@ -231,7 +234,7 @@ KeyboardLayout {
     // Jolla's keyboard has no switch for automatic capitals: off, its
     // autocaps is set back to false while this layout is in use.
     readonly property bool automaticCapitals: autocapsConfig.value !== false && autocapsConfig.value !== "false"
-                                              && script !== "Hans"
+                                              && !chineseOn
     readonly property bool layoutInUse: typeof keyboard !== "undefined" && keyboard.layout === parrotfishLayout
     onAutomaticCapitalsChanged: _updateAutocaps()
     onLayoutInUseChanged: {
@@ -435,6 +438,7 @@ KeyboardLayout {
         return HandlerChoice.choose({"own": own, "plain": plainHandler,
                                      "paste": keyboard.pasteInputHandler,
                                      "ownWithoutPrediction": !!(own && own.composesWithoutPrediction),
+                                     "off": script === "Hans" && !chineseOn,
                                      "latinOnly": _fieldKind.latinOnly,
                                      "freeText": MInputMethodQuick.contentType === Maliit.FreeTextContentType,
                                      "password": _fieldKind.password,

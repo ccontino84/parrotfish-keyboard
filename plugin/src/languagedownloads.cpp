@@ -1,32 +1,13 @@
 // SPDX-FileCopyrightText: 2026 ccontino84
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
-#include "dconfwrite.h"
+#include "dconfkeys.h"
 
 #include "languagedownloads.h"
 
 #include "languages.h"
 
 #include <QFile>
-
-namespace {
-
-const char *const LanguagesKey = "/apps/parrotfish-keyboard/languages";
-
-QString readString(const char *key)
-{
-    DConfClient *client = dconf_client_new();
-    GVariant *v = dconf_client_read(client, key);
-    QString out;
-    if (v && g_variant_is_of_type(v, G_VARIANT_TYPE_STRING))
-        out = QString::fromUtf8(g_variant_get_string(v, nullptr));
-    if (v)
-        g_variant_unref(v);
-    g_object_unref(client);
-    return out;
-}
-
-} // namespace
 
 LanguageDownloads::LanguageDownloads(QObject *parent)
     : QObject(parent)
@@ -119,7 +100,7 @@ void LanguageDownloads::changedFiles(const QString &code, bool wasInstalled)
     Languages &languages = Languages::instance();
     languages.refresh();
     const bool installed = languages.isInstalled(code);
-    const QString value = readString(LanguagesKey);
+    const QString value = readDconfString(LanguagesKey);
     if (installed && !wasInstalled)
         writeDconfString(LanguagesKey, languages.switched(value, code, true));   // a new language: on
     else if (!installed && wasInstalled)

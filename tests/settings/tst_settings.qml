@@ -156,6 +156,12 @@ Item {
             compare(Languages.switched("-Latn -Cyrl", "ru", true), "ru -Latn", "other scripts' marks kept")
             compare(Languages.switched("", "it", true), "en it", "from the default")
             compare(Languages.switched("en", "ru", false), "en -Cyrl", "off: no default comes back")
+            compare(Languages.scriptSwitched("en it", "Hans", false), "en it -Hans")
+            compare(Languages.scriptSwitched("", "Hans", false), "-Hans")
+            compare(Languages.scriptSwitched("en -Hans -Cyrl", "Hans", true), "en -Cyrl", "on again")
+            compare(Languages.typing("-Hans").join(" "), "en", "Latin keeps its default")
+            compare(Languages.switched("en -Hans", "it", true), "en it -Hans", "its mark kept")
+            compare(Languages.switched("ru", "zh-Hans", true), "ru", "not in the list: nothing")
             verify(Languages.isOff("en -Cyrl", "Cyrl") && !Languages.isOff("en -Cyrl", "Latn"))
             compare(Languages.typing("en -Cyrl", "Cyrl").join(" "), "", "off: none")
             compare(Languages.selected("-Latn").join(" "), "", "off: not the default")
@@ -168,6 +174,7 @@ Item {
             compare(Languages.scriptsOn(["parrotfish_greek.qml", "parrotfish.qml", "parrotfish_qwertz.qml"]), ["Grek", "Latn"])
             compare(Languages.scriptsOn(["parrotfish_pinyin.qml", "en.qml"]), ["Hans"], "pinyin alone: no Latin layout on")
             compare(Languages.scriptsOn(["parrotfish.qml", "parrotfish_jcuken.qml"]), ["Latn", "Cyrl"])
+            verify(Languages.scriptsOn(["en.qml"]).indexOf("Hans") >= 0, "no Parrotfish layout: all, pinyin too")
             compare(Languages.menuLetters(["de", "it"]), "äöüßàèéìòù")
             compare(Languages.punctuation(["es"]).period, "¡!.?¿")
             compare(Languages.punctuation(["en"]).comma, ":,;—")
@@ -613,11 +620,36 @@ Item {
             verify(find(p, function(i) { return i.code === "zh-Hans" && i.removeData !== undefined
                                                 && i.get === undefined }) !== null, "the installed row")
             verify(p.updateBytes >= ChineseData.downloadSize, p.updateBytes)
+
+            // Its switch; the Typing summary leaves it out when off.
+            var chinese = row(p, "zh-Hans")
+            var t = load("ParrotfishTyping.qml")
+            var layouts = {"/sailfish/text_input/enabled_layouts": ["parrotfish.qml", "parrotfish_pinyin.qml"]}
+            Dconf.values = layouts
+            verify(chinese.on)
+            compare(byLabel(t, "Typing languages").value, "English, 中文 (简体)")
+            chinese.clicked(null)
+            compare(Dconf.values["/apps/parrotfish-keyboard/languages"], "-Hans")
+            verify(!chinese.on)
+            compare(byLabel(t, "Typing languages").value, "English")
+            row(p, "it").clicked(null)
+            compare(Dconf.values["/apps/parrotfish-keyboard/languages"], "en it -Hans", "another language: still off")
+            chinese.clicked(null)
+            compare(Dconf.values["/apps/parrotfish-keyboard/languages"], "en it")
+            verify(chinese.on)
+            Dconf.values = {"/sailfish/text_input/enabled_layouts": ["parrotfish.qml"]}
+            verify(!chinese.on, "its layout off")
+            chinese.clicked(null)
+            compare(Dconf.values["/apps/parrotfish-keyboard/languages"], undefined, "nothing happens")
+            Dconf.values = {}
+            compare(byLabel(t, "Typing languages").value, "English, 中文 (简体)", "layouts unread: all count as on")
             p.destroy()
             var stamp = Qt.createQmlObject("import Nemo.Configuration 1.0; ConfigurationValue {"
                 + " key: '/apps/parrotfish-keyboard/dictionaries-changed'; defaultValue: '' }", root)
             ChineseData.remove()
             verify(!ChineseData.ready, "deleted")
+            compare(byLabel(t, "Typing languages").value, "English", "deleted: out of the summary at once")
+            t.destroy()
             stamp.value = undefined
             stamp.destroy()
         }
@@ -658,6 +690,7 @@ Item {
                 "import Parrotfish.Keyboard 1.0; KeyboardInfo {}", root)})
             verify(p.text.indexOf("Parrotfish dev") === 0, p.text)
             verify(p.text.indexOf("\nautocorrect normal\n") >= 0, p.text)
+            verify(p.text.indexOf("\nlanguages en it -Hans\n") >= 0, "a mark isn't a missing language: " + p.text)
             verify(p.text.indexOf("\nnumber-row false\n") >= 0, p.text)
             verify(p.text.indexOf("\nenabled_layouts ") >= 0, p.text)
             verify(p.text.indexOf("\nkey-fill -\n") >= 0, p.text)

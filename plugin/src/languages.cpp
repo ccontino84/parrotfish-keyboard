@@ -23,6 +23,12 @@ QString record(const QString &path, bool *exists)
     return QString::fromLatin1(f.read(64)).toLower();
 }
 
+// In the languages value: the script is turned off.
+QString offMark(const QString &script)
+{
+    return QLatin1Char('-') + script;
+}
+
 } // namespace
 
 Languages::Languages(QObject *parent)
@@ -160,7 +166,7 @@ QStringList Languages::typing(const QString &value, const QString &script) const
 
 bool Languages::isOff(const QString &value, const QString &script) const
 {
-    return value.split(QLatin1Char(' ')).contains(QLatin1Char('-') + script);
+    return value.split(QLatin1Char(' ')).contains(offMark(script));
 }
 
 QStringList Languages::scriptsOn(const QVariant &layouts) const
@@ -179,9 +185,9 @@ QStringList Languages::scriptsOn(const QVariant &layouts) const
             scripts << script;
     }
     if (scripts.isEmpty())
-        for (const Language &l : m_languages)
-            if (!scripts.contains(l.script))
-                scripts << l.script;
+        for (const QString &script : scriptOf)
+            if (!scripts.contains(script))
+                scripts << script;
     return scripts;
 }
 
@@ -308,10 +314,21 @@ QString Languages::names(const QStringList &codes, const QString &separator) con
     return out.join(separator);
 }
 
+QStringList Languages::notInstalled(const QString &value) const
+{
+    QStringList out;
+    for (const QString &code : value.split(QLatin1Char(' ')))
+        if (!code.isEmpty() && !code.startsWith(QLatin1Char('-')) && !isInstalled(code))
+            out << code;
+    return out;
+}
+
 QString Languages::switched(const QString &value, const QString &code, bool on) const
 {
+    if (!find(code))
+        return value;
     const QString of = script(code);
-    const QString mark = QLatin1Char('-') + of;
+    const QString mark = offMark(of);
     QStringList codes = typing(value, of);
     codes.removeAll(code);
     if (on)
@@ -329,6 +346,17 @@ QString Languages::switched(const QString &value, const QString &code, bool on) 
     if (codes.isEmpty())
         out << mark;
     return out.join(QLatin1Char(' '));
+}
+
+QString Languages::scriptSwitched(const QString &value, const QString &script, bool on) const
+{
+    const QString mark = offMark(script);
+    QStringList parts = value.split(QLatin1Char(' '));
+    parts.removeAll(QString());
+    parts.removeAll(mark);
+    if (!on)
+        parts << mark;
+    return parts.join(QLatin1Char(' '));
 }
 
 QString Languages::without(const QString &value, const QString &code) const

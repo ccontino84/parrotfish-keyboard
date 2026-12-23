@@ -50,7 +50,7 @@ Page {
     readonly property bool anyPackaged: _count("packaged", true) > 0
     // The pinyin data (Chinese input installed), not part of Languages.
     readonly property bool chineseToGet: ChineseData.installed && !ChineseData.ready
-    readonly property bool pinyinOn: typing.scriptsOn.indexOf("Hans") >= 0 || !typing.layoutsKnown
+    readonly property bool pinyinOn: typing.scriptsOn.indexOf("Hans") >= 0
     readonly property int updateCount: _count("update", true) + (ChineseData.update ? 1 : 0)
     readonly property real updateBytes: {
         var n = ChineseData.update ? ChineseData.downloadSize : 0
@@ -277,11 +277,12 @@ Page {
                 visible: ChineseData.installed && ChineseData.ready
                 code: ChineseData.code
                 name: ChineseData.name
-                on: true
+                on: layoutOn && !typing.isOff("Hans")
                 layoutOn: page.pinyinOn
                 packaged: ChineseData.packaged
                 downloaded: ChineseData.downloaded
                 note: page.chineseNote
+                onToggled: typing.setScriptOn("Hans", !on)
                 onRemoved: ChineseData.remove()
             }
 

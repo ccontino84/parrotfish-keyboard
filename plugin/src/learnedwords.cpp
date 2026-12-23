@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 ccontino84
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
-#include "dconfwrite.h"
+#include "dconfkeys.h"
 #include "learnedwords.h"
 #include "learnedkey.h"
 #include "cjkpaths.h"

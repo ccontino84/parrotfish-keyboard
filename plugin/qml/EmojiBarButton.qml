@@ -33,6 +33,7 @@ BackgroundItem {
     onPressAndHold: toggleRequested()
 
     Rectangle {
+        id: frame
         anchors.centerIn: parent
         width: Math.round(parent.height * 0.8)
         height: width
@@ -43,6 +44,7 @@ BackgroundItem {
     }
 
     Icon {
+        id: keys
         anchors.centerIn: parent
         visible: button.open
         source: "image://theme/icon-m-keyboard"
@@ -50,6 +52,7 @@ BackgroundItem {
     }
 
     Image {
+        id: image
         anchors.centerIn: parent
         visible: !button.open
         readonly property int side: Math.round(parent.height * 0.55)

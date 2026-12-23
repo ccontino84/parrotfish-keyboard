@@ -119,6 +119,7 @@ InputHandler {
                 id: horizontalList
 
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: emojiButton.left }
+                endArrow: true
                 handler: plain
                 model: suggestionModel
                 canRemove: plain._others.length === 0 && !!MInputMethodQuick.extensions.autoFillCanRemove

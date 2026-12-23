@@ -1603,6 +1603,7 @@ InputHandler {
                 visible: !inputHandler.voiceActive && !deleteBar.covering
                          && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: emojiButton.left }
+                endArrow: true
                 handler: inputHandler
                 model: inputHandler.showApplicationSuggestions ? suggestionModel: predictionEngine
                 canRemove: inputHandler.showApplicationSuggestions

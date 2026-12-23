@@ -13,9 +13,6 @@ Item {
 
     property bool stacked
     property alias bubbleParent: button.bubbleParent
-    // The part in sight, along the bar.
-    property real shownFrom: 0
-    property real shownTo: length
     property Item held   // the entry that shows the remove button
     readonly property real olderLength: stacked ? _older.length * geometry.keyHeightLandscape : older.width
     readonly property alias buttonLength: button.length
@@ -41,20 +38,6 @@ Item {
     // An entry goes when it is used: not from its own handlers.
     function _paste(id) {
         pasteRequested(ClipboardHistory.use(id))
-    }
-
-    // Sets the clipboard apart from the suggestions; only the part in sight,
-    // so that the bar's edge doesn't cut its corners off.
-    Rectangle {
-        readonly property real start: Math.max(0, items.shownFrom)
-        readonly property real extent: Math.max(0, Math.min(items.length, items.shownTo) - start)
-
-        x: items.stacked ? 0 : start
-        y: items.stacked ? start : Theme.paddingSmall
-        width: items.stacked ? items.width : extent
-        height: items.stacked ? extent : items.height - 2 * Theme.paddingSmall
-        radius: geometry.keyRadius
-        color: Theme.rgba(Theme.primaryColor, 0.06)
     }
 
     Grid {

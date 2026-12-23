@@ -15,6 +15,7 @@ DeleteBar 1.0 DeleteBar.qml
 DeleteColumn 1.0 DeleteColumn.qml
 PredictionItem 1.0 PredictionItem.qml
 BarDivider 1.0 BarDivider.qml
+BarArrow 1.0 BarArrow.qml
 PredictionDelegate 1.0 PredictionDelegate.qml
 PredictionColumnDelegate 1.0 PredictionColumnDelegate.qml
 MiddleColumn 1.0 MiddleColumn.qml

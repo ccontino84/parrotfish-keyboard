@@ -47,6 +47,7 @@ Item {
         id: bar
         anchors { left: parent.left; right: parent.right; rightMargin: 180 }
         y: 400; height: 140
+        endArrow: true
         handler: handler
         model: words
     }
@@ -109,6 +110,9 @@ Item {
             return find(root, function(i) {
                 return i.rotation === own && i.source !== undefined && String(i.source).indexOf("icon-s-arrow") !== -1
             })
+        }
+        function cutterOf(list) {
+            return clipboard(list).parent.parent
         }
         // Where the paste button starts, in the list.
         function buttonAt(list) {
@@ -206,7 +210,13 @@ Item {
             copy("two"); copy("three")
             wait(200)
             compare(arrow(list).visible, true)
-            compare(bar.x, Theme.paddingLarge, "room for it")
+            compare(bar.x, 0, "no room taken")
+            var at = arrow(list).mapToItem(root, 0, 0)
+            list.stacked ? list.contentY -= 30 : list.contentX -= 30
+            wait(200)
+            compare(arrow(list).visible, true, "still more")
+            compare(arrow(list).mapToItem(root, 0, 0), at, "in its place")
+            list.toRest()
             for (var i = 0; i < 3; ++i)
                 pull(list, 60, 300)
             compare(arrow(list).visible, false, "the oldest in sight")
@@ -215,6 +225,55 @@ Item {
             list.toRest()
             wait(200)
             compare(arrow(list).visible, true)
+        }
+
+        // The texts end at the arrow, at rest the button goes up to the edge.
+        function test_cutAtTheArrow() {
+            copy("one"); copy("two"); copy("three")
+            suggest(["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa"])
+            var cutter = cutterOf(bar), end = arrow(bar).width
+            compare(cutter.mapToItem(bar, 0, 0).x, 0, "at rest")
+            bar._resting = false   // as a drag
+            var positions = [bar.contentX - 40, bar.contentX + 60, 100]
+            for (var i = 0; i < positions.length; ++i) {
+                bar.contentX = positions[i]
+                wait(150)
+                compare(arrow(bar).visible, true)
+                compare(cutter.clip, true)
+                compare(Math.round(cutter.mapToItem(bar, 0, 0).x), end)
+            }
+            bar.contentX = -clipboard(bar).length
+            compare(cutter.mapToItem(bar, 0, 0).x, 0, "the oldest in sight")
+            compare(Math.round(clipboard(bar).mapToItem(bar, 0, 0).x), 0)
+        }
+
+        function test_endArrow() {
+            var width = bar.width
+            suggest(["alpha"])
+            wait(200)
+            var a = find(root, function(i) { return i.rotation === -90 && i.x > column.width })   // not the column's
+            compare(a.visible, false, "all in sight")
+            var many = []
+            for (var i = 0; i < 20; ++i)
+                many.push("word" + i)
+            suggest(many)
+            wait(200)
+            compare(a.visible, true)
+            compare(bar.width, width, "no room taken")
+            compare(a.x + a.width, bar.x + bar.width, "at its end")
+            var cutter = cutterOf(bar)
+            compare(cutter.clip, true)
+            compare(cutter.mapToItem(root, cutter.width, 0).x, a.x, "the texts end there")
+            for (i = 0; i < 20 && a.visible; ++i)
+                pull(bar, 700, -600)
+            compare(a.visible, false, "the last in sight")
+            bar.toRest()
+            wait(200)
+            compare(a.visible, true)
+            bar.endArrow = false
+            wait(200)
+            compare(a.visible, false, "none wanted")
+            bar.endArrow = true
         }
 
         // The clipboard's text comes and stays, the older ones don't.
@@ -243,7 +302,7 @@ Item {
         function test_panelInSight() {
             copy("one"); copy("two"); copy("three")
             suggest(["alpha", "beta"])
-            var panel = find(clipboard(bar), function(i) { return i.radius > 0 && i.color.a < 0.1 })
+            var panel = find(bar.contentItem, function(i) { return i.radius > 0 && i.color.a < 0.1 })
             var at = function() { return Math.round(panel.mapToItem(bar, 0, 0).x) }
             compare(at(), 0, "older entries out of sight")
             compare(Math.round(panel.width), Math.round(button(bar).width))

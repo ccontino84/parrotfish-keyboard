@@ -22,11 +22,14 @@ BackgroundItem {
     property int older   // entries before it
     // Along the bar.
     readonly property real length: !available ? 0 : stacked ? geometry.keyHeightLandscape
-                                   : _expanded ? row.width + 2 * Theme.paddingMedium : iconLength
+                                   : _expanded ? row.width + 2 * Theme.paddingMedium + (_arrowRoom ? Theme.paddingMedium : 0)
+                                   : iconLength
     readonly property real iconLength: icon.width + Theme.paddingMedium
 
     signal pasteRequested()
 
+    // For the list's arrow at the edge: the icon has it in its own margin, the text needs some.
+    readonly property bool _arrowRoom: older > 0 && !stacked
     readonly property bool _expanded: ClipboardHistory.preview !== "" && (stacked || keyboard.expandedPaste)
 
     visible: available
@@ -64,7 +67,7 @@ BackgroundItem {
 
         height: parent.height
         anchors.right: button.stacked ? undefined : parent.right
-        anchors.rightMargin: Theme.paddingMedium
+        anchors.rightMargin: button._arrowRoom ? Theme.paddingSmall : Theme.paddingMedium
         anchors.horizontalCenter: button.stacked ? parent.horizontalCenter : undefined
         layoutDirection: button.stacked ? Qt.LeftToRight : Qt.RightToLeft
 

@@ -21,6 +21,7 @@ SilicaFlickable {
     property bool stacked
     property Item handler
     property bool canRemove
+    property bool endArrow   // to the suggestions out of sight; the column cuts its last row instead
     property alias model: list.model
     property alias delegate: list.delegate
     property alias count: list.count
@@ -37,8 +38,13 @@ SilicaFlickable {
         return _pastButton ? Math.max(button, Math.min(0, _suggestions - _size)) : button
     }
     readonly property bool _more: clipboard.olderLength > 0
-    // The oldest entry's text, after its padding, is out of sight.
-    readonly property bool _olderHidden: _more && _position + (stacked ? topMargin : leftMargin) > Theme.paddingLarge
+    // The oldest entry's text, after its padding, is out of sight or at the arrow.
+    readonly property bool _olderHidden: _more && _position + clipboard.length
+                                         > Theme.paddingLarge - (stacked ? 0 : olderArrow.width)
+    // What scrolls ends at the bar's arrows; at rest the paste button has room for the first.
+    readonly property real _cut: _olderHidden && !stacked && Math.abs(_position - _rest) >= 1 ? olderArrow.width : 0
+    readonly property bool _moreHidden: endArrow && _position + _size < _suggestions - Theme.paddingLarge + moreArrow.width
+    readonly property real _endCut: _moreHidden ? moreArrow.width : 0
     // The column hides the paste button once the suggestions change, as Jolla's.
     property bool _pastButton: false
     property bool _resting: true
@@ -68,8 +74,6 @@ SilicaFlickable {
         slide.restart()
     }
 
-    // Room for the arrow.
-    anchors.leftMargin: _more && !stacked ? Theme.paddingLarge : 0
     clip: true
     flickableDirection: stacked ? Flickable.VerticalFlick : Flickable.HorizontalFlick
     // Stopped at the oldest entry, a pull would be the keyboard's: another
@@ -128,81 +132,114 @@ SilicaFlickable {
             keyboard.expandedPaste = false
     }
 
-    // Older entries that way.
-    Icon {
+    // Older entries.
+    BarArrow {
+        id: olderArrow
         parent: view.parent
-        x: view.stacked ? (view.width - width) / 2 : (view.anchors.leftMargin - width) / 2
+        x: view.stacked ? (view.width - width) / 2 : 0
         y: view.stacked ? 0 : (view.height - height) / 2
         z: 1
-        width: Math.round(Theme.iconSizeSmall * 0.6)
-        height: width
         rotation: view.stacked ? 180 : 90
-        source: "image://theme/icon-s-arrow"
-        color: Theme.secondaryColor
         visible: view.visible && opacity > 0
-        opacity: view._olderHidden ? 1 : 0
-        Behavior on opacity { FadeAnimation { duration: 100 } }
+        shown: view._olderHidden
     }
 
-    ClipboardItems {
-        id: clipboard
-
-        x: view.stacked ? 0 : -width
-        y: view.stacked ? -height : 0
-        width: view.stacked ? view.width : length
-        height: view.stacked ? length : view.height
-        stacked: view.stacked
-        shownFrom: view._position + length
-        shownTo: shownFrom + view._size
-        bubbleParent: view.parent
-        onPasteRequested: {
-            view.handler.paste(text)
-            keyboard.expandedPaste = false
-            view.toRest()
-        }
-        // As many as fit beside the button; expandedPaste: the next key ends it.
-        onOlderRequested: {
-            keyboard.expandedPaste = true
-            view._slideTo(Math.max(-(view.stacked ? height : width), -view._size))
-        }
+    // More suggestions.
+    BarArrow {
+        id: moreArrow
+        parent: view.parent
+        x: view.x + view.width - width
+        y: (view.height - height) / 2
+        z: 1
+        rotation: -90
+        visible: view.visible && opacity > 0
+        shown: view._moreHidden
     }
 
-    ListView {
-        id: list
+    // Sets the clipboard apart from the suggestions; only the part in sight,
+    // so that the bar's edge doesn't cut its corners off.
+    Rectangle {
+        readonly property real start: Math.max(-clipboard.length, view._position)
+        readonly property real extent: Math.max(0, Math.min(0, view._position + view._size) - start)
 
-        // What the delegates use.
-        readonly property Item handler: view.handler
-        readonly property bool canRemove: view.canRemove
-        property bool showRemoveButton
-        property real buttonMargin: showRemoveButton ? Theme.itemSizeExtraSmall : stacked ? 0 : Theme.paddingLarge
-        readonly property bool stacked: view.stacked
-        readonly property real maximumLabelWidth: view.width - 2 * Theme.paddingLarge
+        x: view.stacked ? 0 : start
+        y: view.stacked ? start : Theme.paddingSmall
+        width: view.stacked ? view.width : extent
+        height: view.stacked ? extent : view.height - 2 * Theme.paddingSmall
+        radius: geometry.keyRadius
+        color: Theme.rgba(Theme.primaryColor, 0.06)
+    }
 
-        Behavior on buttonMargin { NumberAnimation { duration: 100 } }
+    Item {
+        id: cutter
 
-        // The Flickable scrolls; up to where it is, for the ListView to make
-        // no more delegates than that.
-        width: stacked ? view.width : _reach(contentWidth)
-        height: stacked ? _reach(contentHeight) : view.height
-        function _reach(content) {
-            return Math.max(view._size, Math.min(content, view._position + view._size))
-        }
-        interactive: false
-        orientation: stacked ? ListView.Vertical : ListView.Horizontal
-        currentIndex: -1
-        highlightFollowsCurrentItem: false
-        delegate: stacked ? columnDelegate : barDelegate
+        x: clip ? view._position + view._cut : 0
+        width: view.width - view._cut - view._endCut
+        height: view.height
+        clip: view._cut + view._endCut > 0
 
-        onCanRemoveChanged: if (!canRemove) showRemoveButton = false
-        onShowRemoveButtonChanged: if (!showRemoveButton) currentIndex = -1
-        // The one held stays in sight as they all grow.
-        onButtonMarginChanged: {
-            if (stacked || !showRemoveButton || !currentItem)
-                return
-            var hidden = currentItem.x + currentItem.width - (view.contentX + view.width)
-            if (hidden > 0) {
-                view._resting = false
-                view.contentX += hidden
+        Item {
+            x: -cutter.x
+
+            ClipboardItems {
+                id: clipboard
+
+                x: view.stacked ? 0 : -width
+                y: view.stacked ? -height : 0
+                width: view.stacked ? view.width : length
+                height: view.stacked ? length : view.height
+                stacked: view.stacked
+                bubbleParent: view.parent
+                onPasteRequested: {
+                    view.handler.paste(text)
+                    keyboard.expandedPaste = false
+                    view.toRest()
+                }
+                // As many as fit beside the button; expandedPaste: the next key ends it.
+                onOlderRequested: {
+                    keyboard.expandedPaste = true
+                    view._slideTo(Math.max(-(view.stacked ? height : width), -view._size))
+                }
+            }
+
+            ListView {
+                id: list
+
+                // What the delegates use.
+                readonly property Item handler: view.handler
+                readonly property bool canRemove: view.canRemove
+                property bool showRemoveButton
+                property real buttonMargin: showRemoveButton ? Theme.itemSizeExtraSmall : stacked ? 0 : Theme.paddingLarge
+                readonly property bool stacked: view.stacked
+                readonly property real maximumLabelWidth: view.width - 2 * Theme.paddingLarge
+
+                Behavior on buttonMargin { NumberAnimation { duration: 100 } }
+
+                // The Flickable scrolls; up to where it is, for the ListView to make
+                // no more delegates than that.
+                width: stacked ? view.width : _reach(contentWidth)
+                height: stacked ? _reach(contentHeight) : view.height
+                function _reach(content) {
+                    return Math.max(view._size, Math.min(content, view._position + view._size))
+                }
+                interactive: false
+                orientation: stacked ? ListView.Vertical : ListView.Horizontal
+                currentIndex: -1
+                highlightFollowsCurrentItem: false
+                delegate: stacked ? columnDelegate : barDelegate
+
+                onCanRemoveChanged: if (!canRemove) showRemoveButton = false
+                onShowRemoveButtonChanged: if (!showRemoveButton) currentIndex = -1
+                // The one held stays in sight as they all grow.
+                onButtonMarginChanged: {
+                    if (stacked || !showRemoveButton || !currentItem)
+                        return
+                    var hidden = currentItem.x + currentItem.width - (view.contentX + view.width)
+                    if (hidden > 0) {
+                        view._resting = false
+                        view.contentX += hidden
+                    }
+                }
             }
         }
     }

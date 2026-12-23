@@ -5,12 +5,12 @@
 // between keyboards.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import Nemo.Configuration 1.0
+import Parrotfish.Keyboard 1.0
 
 Page {
     id: page
 
-    SettingFlag { id: swipeTyping; name: "swipe-typing" }
+    SwipeSettings { id: swipes }
 
     SilicaFlickable {
         anchors.fill: parent
@@ -50,22 +50,14 @@ Page {
                 description: qsTr("Hold past an end of the spacebar: the cursor goes on at the slide's speed")
             }
 
-            // dconf swipe: "normal" or "off" (anything else: on). Off while
-            // swipe typing (the Typing page) is on, whatever the key says.
             TextSwitch {
                 automaticCheck: false
-                enabled: !swipeTyping.on
+                enabled: !swipes.typing
                 text: qsTr("Swipe to switch keyboards")
-                description: swipeTyping.on ? qsTr("Off while swipe typing is on (Typing page)")
-                                            : qsTr("Long-press the spacebar to switch too")
-                checked: swipeConfig.value !== "off" && !swipeTyping.on
-                onClicked: swipeConfig.value = swipeConfig.value === "off" ? "normal" : "off"
-
-                ConfigurationValue {
-                    id: swipeConfig
-                    key: "/apps/parrotfish-keyboard/swipe"
-                    defaultValue: "normal"
-                }
+                description: swipes.typing ? qsTr("Off while swipe typing is on (Typing page)")
+                                           : qsTr("Long-press the spacebar to switch too")
+                checked: swipes.switching
+                onClicked: swipes.setSwitching(!swipes.switching)
             }
         }
 

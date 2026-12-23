@@ -21,3 +21,4 @@ MiddleColumn 1.0 MiddleColumn.qml
 ClipboardButton 1.0 ClipboardButton.qml
 ClipboardItems 1.0 ClipboardItems.qml
 SuggestionList 1.0 SuggestionList.qml
+SwipeSettings 1.0 SwipeSettings.qml

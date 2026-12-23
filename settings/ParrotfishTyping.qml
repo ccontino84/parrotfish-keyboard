@@ -10,6 +10,7 @@ Page {
     id: page
 
     TypingLanguages { id: typing }
+    SwipeSettings { id: swipes }
 
     LearnedWords {
         id: learnedWords
@@ -83,8 +84,10 @@ Page {
                 onClicked: pageStack.animatorPush(Qt.resolvedUrl("ParrotfishTypingAids.qml"))
             }
 
-            SettingSwitch {
-                key: "swipe-typing"
+            TextSwitch {
+                automaticCheck: false
+                checked: swipes.typing
+                onClicked: swipes.setTyping(!swipes.typing)
                 text: qsTr("Swipe over the letters to type")
                 description: qsTr("Needs a typing language; swiping then no longer switches keyboards")
             }

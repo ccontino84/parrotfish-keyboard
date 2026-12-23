@@ -262,8 +262,7 @@ KeyboardLayout {
         if (typeof keyboard === "undefined")
             return 0
         var ours = keyboard.layout && keyboard.layout.arrangementKey !== undefined
-        return ours && (swipeConfig.value === "off" || swipeTyping) ? Math.max(keyboard.width, keyboard.height)
-                                                                    : _jollaDragThreshold
+        return ours && !swipes.switching ? Math.max(keyboard.width, keyboard.height) : _jollaDragThreshold
     }
     readonly property real _jollaDragThreshold: Theme.startDragDistance * 2   // jolla-keyboard.qml's
     on_DragThresholdChanged: _applyDragThreshold()
@@ -275,11 +274,7 @@ KeyboardLayout {
         if (typeof keyboard !== "undefined" && (!keyboard.layout || keyboard.layout === parrotfishLayout))
             keyboard.dragThreshold = _jollaDragThreshold
     }
-    ConfigurationValue {
-        id: swipeConfig
-        key: "/apps/parrotfish-keyboard/swipe"   // normal, off (anything else: normal)
-        defaultValue: "normal"
-    }
+    SwipeSettings { id: swipes }
     // Greek ends a question with ; which Jolla's automatic capitals don't
     // know: checked after Jolla's (KeyboardBase.applyAutocaps).
     Timer {
@@ -696,14 +691,8 @@ KeyboardLayout {
     // Swipe typing: nothing of it exists while it is off. No height, as above.
     Loader {
         z: 9
-        active: parrotfishLayout.swipeTyping && parrotfishLayout.layoutInUse && parrotfishLayout._rowsShown
+        active: swipes.typing && parrotfishLayout.layoutInUse && parrotfishLayout._rowsShown
         sourceComponent: SwipeTyping { layout: parrotfishLayout }
-    }
-    readonly property bool swipeTyping: swipeTypingConfig.value === true || swipeTypingConfig.value === "true"
-    ConfigurationValue {
-        id: swipeTypingConfig
-        key: "/apps/parrotfish-keyboard/swipe-typing"   // false (the default), true
-        defaultValue: false
     }
 
     Connections {

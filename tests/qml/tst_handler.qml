@@ -424,6 +424,43 @@ Item {
                              "/apps/parrotfish-keyboard/autocorrect": "normal" }
         }
 
+        // The letters stay as typed until Space or a pick; the language keys'
+        // letters among them.
+        function test_telexField() {
+            Dconf.values = { "/apps/parrotfish-keyboard/languages": "vi",
+                             "/apps/parrotfish-keyboard/autocorrect": "normal" }
+            context("tôi ")
+            MInputMethodQuick.insertsCommits = true
+            type("vaanx")
+            compare(handler.preedit, "vaanx")
+            compare(bar().split(" ")[0], "vẫn")
+            type(" ")
+            compare(MInputMethodQuick.surroundingText, "tôi vẫn ")
+            backspace()
+            compare(MInputMethodQuick.surroundingText, "tôi vaanx ", "Backspace: the letters again")
+            backspace()
+            compare(handler.preedit, "vaanx", "and into the word")
+            type("s")
+            compare(bar().split(" ")[0], "vấn", "the last tone counts")
+            handler.reset()
+            MInputMethodQuick.insertsCommits = false
+            context("tôi ")
+            compare(type("đươngf vânx "), "đường vẫn ", "language keys, the tones in Telex")
+            context("tôi ")
+            swipe("nguoi")
+            compare(handler.preedit, "người", "a swipe: the likeliest word of these letters")
+            handler.reset()
+            Dconf.values = { "/apps/parrotfish-keyboard/languages": "vi",
+                             "/apps/parrotfish-keyboard/autocorrect": "off" }
+            context("tôi ")
+            compare(type("vaanx "), "vaanx ", "autocorrect off: only the bar writes it")
+            type("vaanx")
+            compare(bar().split(" ")[0], "vẫn")
+            handler.reset()
+            Dconf.values = { "/apps/parrotfish-keyboard/languages": "en",
+                             "/apps/parrotfish-keyboard/autocorrect": "normal" }
+        }
+
         // The bar's delegate (both handlers): a tap picks; a long press picks a
         // Chinese candidate (on release), not a word (Jolla's: it would show
         // the remove button where removing is allowed).

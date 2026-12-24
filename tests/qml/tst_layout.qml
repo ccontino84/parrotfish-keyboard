@@ -313,6 +313,57 @@ TestCase {
         compare(Arr.keysShown("greek", [], "", "", ""), {"language": "", "switchTo": ""})
     }
 
+    // Every letter of the Latin languages' menus and keys (data/rules, put
+    // together by run-layout.sh) is on a key's long press, in all arrangements
+    // (but ß on AZERTY).
+    function test_languageLetters() {
+        var file = new XMLHttpRequest()
+        file.open("GET", Qt.resolvedUrl("languages.txt"), false)
+        file.send()
+        var letters = {}, languages = file.responseText.split("name ").slice(1)
+        verify(languages.length > 20)
+        for (var i = 0; i < languages.length; ++i) {
+            if (/^script /m.test(languages[i]))
+                continue
+            var found = languages[i].match(/^(menu-letters|extra-keys|single-key) .*/mg) || []
+            for (var j = 0; j < found.length; ++j)
+                found[j].split(" ").slice(1).join("").replace("-", "").split("").forEach(function(c) { letters[c] = true })
+        }
+        verify(letters["ư"] && letters["ß"])
+        ;["qwerty", "qwertz", "azerty"].forEach(function(name) {
+            var menus = "", shifted = ""
+            Arr.arrangements[name].rows.forEach(function(row) {
+                row.keys.forEach(function(k) { menus += k.c + (k.a || ""); shifted += k.s + (k.A || "") })
+            })
+            for (var c in letters) {
+                verify(menus.indexOf(c) >= 0 || (name === "azerty" && c === "ß"), name + ": " + c)
+                verify(c === "ß" || shifted.indexOf(c.toUpperCase()) >= 0, name + ": " + c.toUpperCase())
+            }
+        })
+    }
+
+    // Nine cells are the widest long-press menu a portrait screen holds; A's
+    // ten run a little over its edge.
+    function test_menuWidth_data() {
+        return [{"tag": "none installed", "letters": null}, {"tag": "en", "letters": ""},
+                {"tag": "vi", "letters": "êôưđơâă"}, {"tag": "fi vi", "letters": "äöêôưđơâă"},
+                {"tag": "ro", "letters": "ășîțâ"}]
+    }
+    function test_menuWidth(data) {
+        ;["qwerty", "qwertz", "azerty"].forEach(function(name) {
+            Arr.arrangements[name].rows.forEach(function(row) {
+                row.keys.forEach(function(k) {
+                    var m = Arr.accentMenus(k.a || "", k.A || "", data.letters, k.c)
+                    var most = k.c === "a" ? 10 : 9
+                    verify(m.a.length <= most, name + " " + k.c + ": " + m.a)
+                    verify(m.more.length + 1 <= most, name + " " + k.c + ": " + m.more)   // and the arrow back
+                    var shown = (m.a + m.more).indexOf("ơ") >= 0
+                    compare(shown, k.c === "o" && data.letters !== null && data.letters.indexOf("ơ") >= 0)
+                })
+            })
+        })
+    }
+
     function test_accentMenus() {
         var e = arrangement("qwerty", {}).rows[0].keys[2]
         compare(Arr.accentMenus(e.a, e.A, "èé", "e"),

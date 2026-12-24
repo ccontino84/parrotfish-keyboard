@@ -24,8 +24,8 @@
 // whose symbol view is it.qml's with en.qml's `; M's second-page ~ is ×.
 // AZERTY: the apostrophe (the sticky key) takes ç's place after N, ç goes to
 // C's long press; ' on B and " on C's second page (÷ dropped). All Latin:
-// more accents, from Jolla's da/fr/pt/ro and pl/cs/sl layouts, Catalan's ·
-// on L. ЙЦУКЕН: the sticky key in place of the bottom row's - (ru) or '
+// more accents, from Jolla's da/fr/pt/ro and pl/cs/sl layouts, Vietnamese's
+// ơ and ư, Catalan's · on L. ЙЦУКЕН: the sticky key in place of the bottom row's - (ru) or '
 // (uk), the other language's letters on long press (ы: і, і: ы; э є, ъ ї,
 // г ґ, е ё; и ѝ), a key switching between the languages (a 12th in row 2; ґ
 // then on г's long press); ЯВЕРТЪ as its Bulgarian rows, ѝ also on и's
@@ -132,9 +132,9 @@ var arrangements = {
             {"c": "r", "s": "R", "y": "4", "y2": "¥", "a": "rř", "A": "RŘ"},
             {"c": "t", "s": "T", "y": "5", "y2": "₹", "a": "tþțť", "A": "TÞȚŤ"},
             {"c": "y", "s": "Y", "y": "6", "y2": "%", "a": "ýy¥", "A": "ÝY¥"},
-            {"c": "u", "s": "U", "y": "7", "y2": "<", "a": "űûùuúüů", "A": "ŰÛÙUÚÜŮ"},
+            {"c": "u", "s": "U", "y": "7", "y2": "<", "a": "űûùuúüůư", "A": "ŰÛÙUÚÜŮƯ"},
             {"c": "i", "s": "I", "y": "8", "y2": ">", "a": "îïìií", "A": "ÎÏÌIÍ"},
-            {"c": "o", "s": "O", "y": "9", "y2": "[", "a": "őøöôòoóõœ", "A": "ŐØÖÔÒOÓÕŒ"},
+            {"c": "o", "s": "O", "y": "9", "y2": "[", "a": "őøöôòoóõœơ", "A": "ŐØÖÔÒOÓÕŒƠ"},
             {"c": "p", "s": "P", "y": "0", "y2": "]"}
         ] },
         { "split": 5, "keys": [
@@ -167,9 +167,9 @@ var arrangements = {
             {"c": "r", "s": "R", "y": "4", "y2": "¥", "a": "rř", "A": "RŘ"},
             {"c": "t", "s": "T", "y": "5", "y2": "₹", "a": "tțť", "A": "TȚŤ"},
             {"c": "z", "s": "Z", "y": "6", "y2": "¤", "a": "zżźž", "A": "ZŻŹŽ"},
-            {"c": "u", "s": "U", "y": "7", "y2": "<", "a": "üùuúûů", "A": "ÜÙUÚÛŮ"},
+            {"c": "u", "s": "U", "y": "7", "y2": "<", "a": "üùuúûůư", "A": "ÜÙUÚÛŮƯ"},
             {"c": "i", "s": "I", "y": "8", "y2": ">", "a": "îïiìí", "A": "ÎÏIÌÍ"},
-            {"c": "o", "s": "O", "y": "9", "y2": "[", "a": "öòóôõoøœ", "A": "ÖÒÓÔÕOØŒ"},
+            {"c": "o", "s": "O", "y": "9", "y2": "[", "a": "öòóôõoøœơ", "A": "ÖÒÓÔÕOØŒƠ"},
             {"c": "p", "s": "P", "y": "0", "y2": "]"},
             {"c": "ü", "s": "Ü", "y": "%", "y2": "‰", "fit": true, "slot": 0}
         ] },
@@ -207,9 +207,9 @@ var arrangements = {
             {"c": "r", "s": "R", "y": "4", "y2": "¥", "a": "rř", "A": "RŘ"},
             {"c": "t", "s": "T", "y": "5", "y2": "₹", "a": "tþțť", "A": "TÞȚŤ"},
             {"c": "y", "s": "Y", "y": "6", "y2": "%", "a": "ýy¥", "A": "ÝY¥"},
-            {"c": "u", "s": "U", "y": "7", "y2": "<", "a": "üûuùúů", "A": "ÜÛUÙÚŮ"},
+            {"c": "u", "s": "U", "y": "7", "y2": "<", "a": "üûuùúůư", "A": "ÜÛUÙÚŮƯ"},
             {"c": "i", "s": "I", "y": "8", "y2": ">", "a": "íìîiï", "A": "ÍÌÎIÏ"},
-            {"c": "o", "s": "O", "y": "9", "y2": "[", "a": "øöòóôoœõ", "A": "ØÖÒÓÔOŒÕ"},
+            {"c": "o", "s": "O", "y": "9", "y2": "[", "a": "øöòóôoœõơ", "A": "ØÖÒÓÔOŒÕƠ"},
             {"c": "p", "s": "P", "y": "0", "y2": "]"}
         ] },
         { "split": 5, "keys": [
@@ -1095,6 +1095,16 @@ var back = "\u22ee"   // ⋮, drawn as ‹ (with a key's other letters)
 // more, moreShifted}; the other letters go behind `more`. `letters` null:
 // all in the menu.
 function accentMenus(a, A, letters, plain) {
+    // Vietnamese's only for a typing language that writes them: with ơ, O's
+    // letters are wider than the screen.
+    var written = function(accents) {
+        return accents.split("").filter(function(c) {
+            var lower = c.toLowerCase()
+            return (lower !== "ơ" && lower !== "ư") || (letters !== null && letters.indexOf(lower) >= 0)
+        }).join("")
+    }
+    a = written(a)
+    A = written(A)
     if (letters === null)
         return {"a": a, "A": A, "more": "", "moreShifted": ""}
     var own = plain ? plain.toLowerCase() : ""

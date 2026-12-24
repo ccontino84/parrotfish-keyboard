@@ -7,6 +7,7 @@
 #include "parrotfish/languagetracker.h"
 #include "parrotfish/learned.h"
 #include "parrotfish/swipe.h"
+#include "parrotfish/telex.h"
 
 #include <memory>
 #include <unordered_map>
@@ -112,6 +113,20 @@ struct EngineParams {
     // An uncertain tap takes the touch-down key only if that makes the word
     // this many nats more likely than the lift key.
     double tapSwitchMargin = 2.0;
+    // Telex (telex.h): what each mark or tone typed that a word lacks costs
+    // it (nats), and each of its own not typed; telexBare when none was
+    // typed at all. For a user who leaves the tones out (Engine::typedAs)
+    // the last two are 0 and a mark not typed costs telexMissingLoose; a word
+    // is then also changed into a likelier one with the same letters.
+    double telexWrong = 6.0, telexMissing = 4.0, telexMissingTone = 4.0, telexBare = 0.6;
+    double telexMissingLoose = 1.0;
+    // Letters that are a word as they are (English has) become the word they
+    // spell in Telex if that is this many nats likelier.
+    double telexWordMargin = 2.0;
+    double telexOtherMargin = 6.0;   // the same for a word of another language
+    // How fast the share of words with a tone that were typed with one
+    // follows the user.
+    double telexHabitStep = 0.3;
     // Weight of the previous word when ranking corrections: P(word) is
     // pairWeight × P(word | previous word) + (1 - pairWeight) × P(word),
     // from the starting word-pair data (interpolated word-pair model).
@@ -250,6 +265,7 @@ struct Searched {
     bool sentenceStart = true;
     std::u32string prev;             // the previous word, if any
     size_t textWords = 0;            // words in the text before
+    bool tonesLeftOut = false;       // Vietnamese: the user types no tones (Engine::typedAs)
     // One candidate, its spellings in all languages merged (probEqual: with
     // all languages equally likely).
     struct Merged {
@@ -324,6 +340,10 @@ public:
     // `initial` is clearly better.
     char32_t resolveTap(const std::u32string &word, char32_t lifted, char32_t initial) const;
 
+    // `word` was committed where `typed` was typed: shows whether the user
+    // types the tones in Telex. Kept while the engine lives; at first they do.
+    void typedAs(const std::u32string &typed, const std::u32string &word);
+
     const LanguageTracker &tracker() const { return m_tracker; }
 
     // What the user typed (learned.h), not owned; null: nothing learned is
@@ -358,8 +378,32 @@ private:
     void typedWordStatus(Searched &out) const;
     void searchLanguages(Searched &out, bool capital) const;
     // The previous word and the learned data (useContext: the previous
-    // word is used; else only the learned data).
-    void addContext(size_t dict, const Searched &out, std::vector<Candidate> &cands, bool useContext) const;
+    // word is used; else only the learned data), for the taps `taps`.
+    void addContext(size_t dict, const Searched &out, const std::vector<Tap> &taps, std::vector<Candidate> &cands,
+                    bool useContext) const;
+    // The candidates of a Telex language: `cands`, the search's for the taps
+    // as they are, and the words of the letters read, by their marks. With
+    // addContext.
+    std::vector<Candidate> searchTelex(size_t dict, const Searched &out, const telex::Reading &reading, double bound,
+                                       std::vector<Candidate> cands, bool useContext) const;
+    // Costs a candidate by its plain letters' taps and its marks.
+    void costByMarks(size_t dict, const std::vector<Tap> &plain, const telex::Spelling &typed, Candidate &c) const;
+    double marksCost(const telex::Spelling &typed, const telex::Difference &marks) const;
+    // A dictionary word as a candidate, without the cost of its taps.
+    Candidate wordCandidate(size_t dict, const std::u32string &word, uint32_t node, double weight) const;
+    // Of the languages `languages` (bits) one reads `typed` as Telex for
+    // `word`, letter by letter; `marks`: the difference.
+    bool readsAs(const std::u32string &typed, const std::u32string &word, uint32_t languages,
+                 telex::Difference *marks) const;
+    // The words with the letters `typed`, read as Telex, and their marks
+    // against those typed; `prefix`: also what words begin with. None if the
+    // dictionary isn't a Telex language's.
+    struct TelexForm {
+        Dictionary::Form form;
+        telex::Difference marks;
+    };
+    std::vector<TelexForm> telexForms(size_t dict, const std::u32string &typed, bool prefix) const;
+    bool leavesTonesOut() const { return m_tonesTyped < 0.5; }
     // The context word's next words in a dictionary, by lowercase spelling
     // (the first, likeliest of each). Cached: the context is the same for every letter
     // of a word. The engine is used from one thread.
@@ -417,6 +461,7 @@ private:
     void accentFormsFirst(Decision &d) const;
     bool languageSure(Decision &d) const;
     bool otherLanguageAllows(Decision &d) const;
+    bool telexSettles(Decision &d) const;
     bool fixValidWord(Decision &d) const;
     bool fixGentle(Decision &d) const;
     bool fixExpectedCost(Decision &d) const;
@@ -440,6 +485,7 @@ private:
     static Context parseContext(const std::u32string &textBefore);
     Context m_context;
     size_t m_textWords = 0;   // words in the text so far (startText, commit)
+    double m_tonesTyped = 1.0;   // the share of late words with a tone that were typed with it
 
     // Lowercase without accents, via the dictionaries' letter tables.
     std::u32string fold(const std::u32string &word) const;

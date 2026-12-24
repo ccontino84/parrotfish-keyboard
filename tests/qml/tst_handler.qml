@@ -408,6 +408,22 @@ Item {
                              "/apps/parrotfish-keyboard/autocorrect": "normal" }
         }
 
+        // Telex on an ordinary keyboard; words committed without their tones
+        // teach the engine (PredictionEngine::committed) that they are left out.
+        function test_telex() {
+            Dconf.values = { "/apps/parrotfish-keyboard/languages": "vi",
+                             "/apps/parrotfish-keyboard/autocorrect": "normal" }
+            compare(type("tieengs "), "tiếng ")
+            compare(type("ddi "), "đi ")
+            compare(type("ban "), "ban ", "a word as it stands")
+            compare(type("nguoi "), "người ")
+            compare(type("duoc "), "được ")
+            compare(type("ban "), "bạn ", "tones left out: the likelier word")
+            compare(type("nguowif dduwowcj ban "), "người được ban ", "typed again")
+            Dconf.values = { "/apps/parrotfish-keyboard/languages": "en",
+                             "/apps/parrotfish-keyboard/autocorrect": "normal" }
+        }
+
         // The bar's delegate (both handlers): a tap picks; a long press picks a
         // Chinese candidate (on release), not a word (Jolla's: it would show
         // the remove button where removing is allowed).

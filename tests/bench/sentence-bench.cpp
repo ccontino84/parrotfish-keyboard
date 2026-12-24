@@ -8,7 +8,7 @@
 //                  [-s SEED] [-m LANG] [-B] [-F] [-D] [-R] [-P name=value]... [-v]
 //                  [-S slips.log [-M] | -U] [-N PCT] [-X] [-o OOV.txt [-u RATE]] [-L]
 //                  [-T [-K]] [-W pairs.tsv [-w RATE] [-c N] [-A]] [-E] [-C DUMP [-G]] [-Y SETTINGS]...
-//                  [-k START] [-Z | -J] [-O OUTCOMES]
+//                  [-k START] [-Z | -J] [-O OUTCOMES] [-a TYPING]
 //                  [-Q [-q name=value]... [-H LINES] [-x RATE] [-I N]] [-V LINES]
 //
 // Words of real sentences are typed one by one with the earlier words as
@@ -106,12 +106,18 @@
 // the -Y ones): setting, text, word, kind, typed, target, what Space gave,
 // tab-separated (tools/pf diff pairs two runs' words).
 //
+// -a TYPING types Vietnamese without its letters (telexkeys.h: telex, late,
+// keys, no-tones or bare); the typos are slips on those keys, and "correct
+// changed" counts every word that Space doesn't make the one meant. The
+// engine follows the habit (Engine::typedAs) from word to word.
+//
 // The last line sums up: typos fixed and fixed wrong, correct and unknown
 // words changed, and the word error rate before and after autocorrect
 // (wrong words / typed words; a word typed with its neighbour as one,
 // thisis, counts once).
 
 #include "parrotfish/engine.h"
+#include "telexkeys.h"
 #include "typos.h"
 
 #include <algorithm>
@@ -301,6 +307,7 @@ int main(int argc, char **argv)
     long checkpointEvery = 0;
     double typoKeepRate = 0.25;
     LearnParams learnParams;
+    Typing typing = Typing::AsWritten;
     EngineParams params;
     params.corrector.completions = true;   // as on the phone
     params.strength = Strength::Normal;    // the phone's default (the engine's is Gentle)
@@ -346,6 +353,12 @@ int main(int argc, char **argv)
         else if (a == "-q" && i + 1 < argc) {
             if (!setParam(learnParams, argv[++i])) {
                 std::fprintf(stderr, "unknown learning parameter %s\n", argv[i]);
+                return 2;
+            }
+        }
+        else if (a == "-a" && i + 1 < argc) {
+            if (!parseTyping(argv[++i], &typing)) {
+                std::fprintf(stderr, "-a %s: no such way of typing\n", argv[i]);
                 return 2;
             }
         }
@@ -731,10 +744,11 @@ int main(int argc, char **argv)
                 context += target + after(wi);
                 continue;
             }
-            const bool plain = forcedHere || isPlain(target);
+            std::u32string keyed = typedKeys(target, typing);
+            const bool plain = forcedHere || isPlain(keyed);
             if (plain) {
                 Kind kind = isUnknown[wi] ? Unknown : Clean;
-                std::u32string typed = target;
+                std::u32string typed = keyed;
                 std::u32string next;   // the word typed with this one (Joined, SpaceLetter)
                 // Uncertain: the letter with two keys, the key not shown, and
                 // whether the shown one is where the finger lifted.
@@ -764,9 +778,6 @@ int main(int argc, char **argv)
                 if (missp) {
                     kind = missp->accentsOnly ? MisspelledAccents : Misspelled;
                     typed = missp->typed;
-                    // The capital of a sentence start, typed with Shift.
-                    if (utf8::isUpper(target[0]))
-                        typed[0] = utf8::toUpper(typed[0]);
                 }
                 if (realWords && kind == Clean && coin(typos.rng()) < rate) {
                     const Dictionary &d = engine.dictionary(0);
@@ -781,55 +792,53 @@ int main(int argc, char **argv)
                     if (!real.empty()) {
                         kind = RealWord;
                         typed = real[typos.pos(real.size())];
-                        if (utf8::isUpper(target[0]))
-                            typed[0] = utf8::toUpper(typed[0]);
                     }
                 } else if (!realWords && kind == Clean && coin(typos.rng()) < rate) {
                     kind = kinds[typos.pos(kinds.size())];
-                    if (kind == Accent && !typos.hasAccents(target))
+                    if (kind == Accent && !typos.hasAccents(keyed))
                         kind = Neighbour;
                     if ((kind == Joined || kind == SpaceLetter)
                             && !(wi + 1 < ws.size() && isPlain(ws[wi + 1]) && !isUnknown[wi + 1]))
                         kind = Neighbour;
                     if (kind == Joined || kind == SpaceLetter) {
                         next = ws[wi + 1];
-                        typed = target + (kind == SpaceLetter ? std::u32string(1, aboveSpace[typos.pos(aboveSpace.size())])
-                                                              : std::u32string()) + lower(next);
+                        typed = keyed + (kind == SpaceLetter ? std::u32string(1, aboveSpace[typos.pos(aboveSpace.size())])
+                                                              : std::u32string()) + lower(typedKeys(next, typing));
                         target += U" " + next;
                         ++wi;
                     } else if (kind == NumberRow) {
-                        typed = typos.numberRowSlip(target);
+                        typed = typos.numberRowSlip(keyed);
                         if (typed.empty())
-                            typed = typos.apply(target, kind = Neighbour);
+                            typed = typos.apply(keyed, kind = Neighbour);
                     } else if (kind == Uncertain) {
-                        const size_t i = typos.pos(target.size());
-                        const char32_t meant = utf8::toLower(target[i]);
+                        const size_t i = typos.pos(keyed.size());
+                        const char32_t meant = utf8::toLower(keyed[i]);
                         const char32_t other = typos.wrongKey(meant);
                         if (other == 0) {
-                            typed = typos.apply(target, kind = Neighbour);
+                            typed = typos.apply(keyed, kind = Neighbour);
                         } else {
                             const bool liftOnMeant = coin(typos.rng()) < 0.5;
                             const char32_t lifted = liftOnMeant ? meant : other;
                             const char32_t touched = liftOnMeant ? other : meant;
                             engine.startText(context, prior);
-                            const char32_t shown = engine.resolveTap(lower(target.substr(0, i)), lifted, touched);
-                            typed = target;
-                            typed[i] = utf8::isUpper(target[i]) ? utf8::toUpper(shown) : shown;
+                            const char32_t shown = engine.resolveTap(lower(keyed.substr(0, i)), lifted, touched);
+                            typed = keyed;
+                            typed[i] = utf8::isUpper(keyed[i]) ? utf8::toUpper(shown) : shown;
                             uncertainAt = static_cast<int>(i);
                             shownLifted = shown == lifted;
                             uncertainOther = shownLifted ? touched : lifted;
                         }
                     } else {
-                        typed = typos.apply(target, kind);
+                        typed = typos.apply(keyed, kind);
                     }
-                    // Keep the capital of a sentence start, as typed with Shift.
-                    if (!typed.empty() && utf8::isUpper(target[0]))
-                        typed[0] = utf8::toUpper(typed[0]);
-                    if (typed.size() < 2 || lower(typed) == lower(target)) {
+                    if (typed.size() < 2 || lower(typed) == lower(keyed)) {
                         kind = Clean;
-                        typed = target;
+                        typed = keyed;
                     }
                 }
+                // The capital of a sentence start, typed with Shift.
+                if (!typed.empty() && utf8::isUpper(target[0]))
+                    typed[0] = utf8::toUpper(typed[0]);
                 if ((firstOnly && !context.empty()) || static_cast<int>(ti) < skipTexts) {
                     context += target + after(wi);
                     continue;   // the same typos as without -F; -k: another shard's text
@@ -936,7 +945,8 @@ int main(int argc, char **argv)
                         ++s.wrong;
                         ++g.cleanWrong;
                         if (verbose)
-                            std::printf("changed  %s → %s%s%s\n", utf8::encode(typed).c_str(), utf8::encode(got).c_str(),
+                            std::printf("changed  %s → %s%s%s%s\n", utf8::encode(typed).c_str(), utf8::encode(got).c_str(),
+                                        typed == target ? "" : (" for " + utf8::encode(target)).c_str(),
                                         r.realWordFix ? " (real-word fix)" : "", tag);
                     }
                 } else if (kind == RealWord) {
@@ -966,6 +976,8 @@ int main(int argc, char **argv)
                                     rank, fired ? " (autocorrected)" : "", tag);
                 }
                 }   // variants
+                if (typing != Typing::AsWritten)
+                    engine.typedAs(typed, r0.autocorrect >= 0 ? r0.suggestions[r0.autocorrect].word : typed);
                 if (learn) {
                     // The user notices a wrong word, mostly: kept as meant.
                     const bool fired = r0.autocorrect >= 0 && !(typed[0] >= U'0' && typed[0] <= U'9');

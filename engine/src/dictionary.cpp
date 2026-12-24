@@ -46,6 +46,7 @@ Dictionary &Dictionary::operator=(Dictionary &&other) noexcept
         m_compoundLinks = std::move(other.m_compoundLinks);
         m_compoundsUnknown = other.m_compoundsUnknown;
         m_capitalisedNouns = other.m_capitalisedNouns;
+        m_telex = other.m_telex;
         m_letters = other.m_letters;
         m_letterKeys = other.m_letterKeys;
         m_letterCosts = other.m_letterCosts;
@@ -74,6 +75,7 @@ void Dictionary::close()
     m_compoundLinks.clear();
     m_compoundsUnknown = false;
     m_capitalisedNouns = false;
+    m_telex = false;
     m_letters = nullptr;
     m_letterKeys = nullptr;
     m_letterCosts = nullptr;
@@ -256,6 +258,10 @@ bool Dictionary::parseWordParts(const std::string &text)
         in >> kind;
         if (kind == "capitalised-nouns") {
             m_capitalisedNouns = true;
+            continue;
+        }
+        if (kind == "telex") {
+            m_telex = true;
             continue;
         }
         if (kind == "compound") {
@@ -499,6 +505,29 @@ uint32_t Dictionary::findExact(const std::u32string &word) const
         n = c;
     }
     return n != 0 && isTerminal(n) ? n : 0;
+}
+
+std::vector<Dictionary::Form> Dictionary::forms(const std::u32string &folded, bool prefix) const
+{
+    std::vector<Form> found = {{std::u32string(), 0}};
+    for (char32_t ch : folded) {
+        std::vector<Form> longer;
+        for (const Form &f : found) {
+            const uint32_t first = firstChild(f.node);
+            for (uint32_t c = first; first != 0; ++c) {
+                const format::AlphabetEntry &l = m_alphabet[m_nodes[c].ch];
+                if (l.base == static_cast<uint32_t>(ch))
+                    longer.push_back({f.word + static_cast<char32_t>(l.cp), c});
+                if (isLastSibling(c))
+                    break;
+            }
+        }
+        found.swap(longer);
+    }
+    if (!prefix)
+        found.erase(std::remove_if(found.begin(), found.end(), [this](const Form &f) { return !isTerminal(f.node); }),
+                    found.end());
+    return found;
 }
 
 } // namespace parrotfish

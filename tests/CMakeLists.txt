@@ -39,7 +39,7 @@ add_executable(engine-test unit/engine-test.cpp)
 target_link_libraries(engine-test PRIVATE parrotfish-engine)
 add_dependencies(engine-test dictionaries test-dictionaries)
 add_test(NAME engine COMMAND engine-test ${PROJECT_BINARY_DIR}/data ${PROJECT_SOURCE_DIR}/data/layouts
-                             ${CMAKE_CURRENT_BINARY_DIR}/scripts)
+                             ${CMAKE_CURRENT_BINARY_DIR}/scripts ${CMAKE_CURRENT_SOURCE_DIR}/data/telex.tsv)
 # sentence-bench -W: real misspellings typed after a few words of context.
 add_test(NAME sentence-bench-misspellings
          COMMAND sentence-bench -l ${PROJECT_SOURCE_DIR}/data/layouts/phone-qwerty.layout

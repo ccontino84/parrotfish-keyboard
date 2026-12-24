@@ -99,6 +99,12 @@ phone does). `-L` adds the results by typed length (2, 3–4, 5+
 letters), as used for the thresholds by length. The last line sums up, with the word error rate before and
 after autocorrect; `bench-sweep.sh` prints it for each value of a parameter.
 
+Vietnamese is typed as it is written unless `-a` says how: `telex`
+(`vieetj`), `late` (the marks at the end of the word, `vietej`), `keys` (a
+key for each letter, tones in Telex, `viêtj`), `no-tones` (`vieet`) or `bare`
+(`viet`); "correct changed" then counts the words that Space doesn't make
+the one meant (all but `late` in the suite: `typing-*-vi`).
+
 Real misspellings, as people spell (recieve, propio, Vorraussetzung), not
 slips of the finger:
 

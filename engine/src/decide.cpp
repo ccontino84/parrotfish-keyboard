@@ -7,11 +7,12 @@
 //      (unknownReading), and the shares of all readings (shares);
 //   2. the suggestion bar and the fix Space would type (bar);
 //   3. gates: the language must be sure (languageSure; if not, only Gentle's
-//      fixes: unsureGentle), a word of another
-//      typing language is not replaced lightly (otherLanguageAllows);
-//   4. the rule: a valid word (fixValidWord: case fixes, Strong's real-word
-//      fixes), Gentle's obvious slips (fixGentle), or Normal and Strong's
-//      expected cost (fixExpectedCost).
+//      fixes and Telex: unsureGentle), a word of another typing language
+//      is not replaced lightly (otherLanguageAllows);
+//   4. the rule: Telex for a likelier word (telexSettles), a valid word
+//      (fixValidWord: case fixes, Strong's real-word fixes), Gentle's
+//      obvious slips (fixGentle), or Normal and Strong's expected cost
+//      (fixExpectedCost).
 // Each sets Result::reason. The decision's settings may differ from the
 // search's (isDecisionParam): tools replay them on one search.
 
@@ -41,6 +42,8 @@ struct Engine::Decision {
     Suggestion best;
     std::u32string bestLower;
     double bestProb = 0;
+    bool telex = false;          // `best` is what was typed, read as Telex; its marks:
+    telex::Difference marks;
     bool caseOnly = false;       // a single letter, only its case changed
 
     // A digit in the word (typed on the number row: h3llo) can only be a
@@ -61,6 +64,14 @@ struct Engine::Decision {
             if (b[i] != typedFolded[i] && !isDigit(typedFolded[i]))
                 return false;
         return true;
+    }
+    double probOf(const std::u32string &key) const
+    {
+        double p = 0;
+        for (const Merged &m : merged)
+            if (m.key == key)
+                p += m.prob;
+        return p;
     }
     static bool isDigit(char32_t c) { return c >= U'0' && c <= U'9'; }
     // The likeliest complete word.
@@ -129,7 +140,7 @@ Result Engine::decide(Searched in, const EngineParams &params) const
         return std::move(d.r);
     const bool sure = languageSure(d);
     // The language not sure yet (unsureGentle): Gentle's obvious slips are
-    // still fixed.
+    // still fixed, and Telex.
     const bool unsureGentle = !sure && params.unsureGentle >= 1 && r.reason == Reason::LanguageNotSure
             && !r.typedIsWord && params.strength != Strength::Off && !(d.best.attrs & format::AttrOffensive);
     if ((!sure && !unsureGentle) || !otherLanguageAllows(d))
@@ -139,9 +150,10 @@ Result Engine::decide(Searched in, const EngineParams &params) const
     // English i, stored as a misspelling of I (the only one in the
     // dictionaries). The handler applies it at Space only (i.e. stays).
     d.caseOnly = in.taps.size() == 1 && d.bestLower == d.typedLower;
-    const bool apply = r.typedIsWord ? fixValidWord(d)
-                       : params.strength == Strength::Gentle || unsureGentle ? fixGentle(d)
-                                                                              : fixExpectedCost(d);
+    const bool apply = telexSettles(d)
+                       || (r.typedIsWord ? fixValidWord(d)
+                           : params.strength == Strength::Gentle || unsureGentle ? fixGentle(d)
+                                                                                 : fixExpectedCost(d));
     if (apply) {
         // What Space will type comes first in the bar.
         std::rotate(r.suggestions.begin(), r.suggestions.begin() + d.candidate,
@@ -255,6 +267,8 @@ bool Engine::bar(Decision &d) const
     for (size_t i = 0; i < r.suggestions.size() && d.candidate < 0; ++i)
         if (d.canFix(r.suggestions[i]))
             d.candidate = static_cast<int>(i);
+    if (d.candidate >= 0)
+        d.telex = readsAs(r.typed, r.suggestions[d.candidate].word, r.suggestions[d.candidate].languages, &d.marks);
     accentFormsFirst(d);
     if (d.candidate < 0) {
         r.reason = d.digits ? Reason::Digits : Reason::NoCandidate;
@@ -265,10 +279,25 @@ bool Engine::bar(Decision &d) const
     // Its share of the probability of all complete words and of "a word
     // missing from the dictionaries".
     d.bestLower = lower(d.best.word);
-    for (const Merged &m : d.merged)
-        if (m.key == d.bestLower)
-            d.bestProb += m.prob;
+    d.bestProb = d.probOf(d.bestLower);
     r.confidence = d.total > 0 ? d.bestProb / d.total : 0;
+    return true;
+}
+
+// Telex typed in full, or left out by a user who does so, is the word, also
+// where the letters are a word themselves, if a less likely one. The language
+// needn't be sure: waiting for it loses more words than it saves in mixed text.
+bool Engine::telexSettles(Decision &d) const
+{
+    if (!d.telex || d.bestLower == d.typedLower || d.in.taps.size() == 1)
+        return false;
+    const bool full = d.marks.none();
+    if (!full && (!d.in.tonesLeftOut
+                  || (d.p.strength == Strength::Gentle && d.r.confidence < d.p.gentleConfidence)))
+        return false;
+    if (d.bestProb <= d.probOf(d.typedLower) * std::exp(full ? d.p.telexWordMargin : 0.0))
+        return false;
+    d.r.reason = Reason::Applied;
     return true;
 }
 
@@ -336,12 +365,14 @@ bool Engine::otherLanguageAllows(Decision &d) const
     // with that language's weight. Accents and apostrophes may always be
     // added (fur → für in German text, English jai → j'ai in French text),
     // not a typed accent dropped or changed (Spanish está, Catalan està).
+    // Telex (car: cả) needs only telexOtherMargin.
     const Result &r = d.r;
     if (!d.in.wordInSomeLanguage || r.typedIsWord || onlyAddsMarks(r.typed, d.best.word))
         return true;
     const EngineParams &p = d.p;
     const std::vector<double> &w = d.in.weights;
-    if (!std::isfinite(p.otherLanguageMargin)) {
+    const double margin = d.telex ? p.telexOtherMargin : p.otherLanguageMargin;
+    if (!std::isfinite(margin)) {
         d.r.reason = Reason::OtherLanguage;
         return false;
     }
@@ -359,7 +390,7 @@ bool Engine::otherLanguageAllows(Decision &d) const
             typedProb += std::exp(-(tapCost + p.corrector.lmWeight * -m_dicts[i]->logProb(
                                         m_dicts[i]->node(node).freq) - std::log(w[i])));
     }
-    if (typedProb > 0 && std::log(d.bestProb / typedProb) < p.otherLanguageMargin) {
+    if (typedProb > 0 && std::log(d.bestProb / typedProb) < margin) {
         d.r.reason = Reason::OtherLanguage;
         return false;
     }
@@ -408,10 +439,7 @@ bool Engine::fixValidWord(Decision &d) const
         r.reason = Reason::StrongLanguages;
         return apply;
     }
-    double typedProb = 0;
-    for (const Merged &m : d.merged)
-        if (m.key == d.typedLower)
-            typedProb += m.prob;
+    const double typedProb = d.probOf(d.typedLower);
     // A word that is mostly a slip: only with the previous word's support
     // (see Searched::typedHasSlipShortcut).
     bool supported = !in.typedHasSlipShortcut;

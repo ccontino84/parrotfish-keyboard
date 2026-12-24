@@ -74,6 +74,16 @@ public:
     bool hasWordForms() const { return !m_suffixes.empty() || m_compoundMin > 0; }
     // The language capitalises its nouns (`capitalised-nouns`: German).
     bool capitalisedNouns() const { return m_capitalisedNouns; }
+    // Its marks and tones are typed as Telex or left out (`telex`: Vietnamese).
+    bool telex() const { return m_telex; }
+
+    // The words, or with `prefix` the beginnings of words, spelled with the
+    // letters `folded` (lowercase, without accents) and any accents.
+    struct Form {
+        std::u32string word;
+        uint32_t node;
+    };
+    std::vector<Form> forms(const std::u32string &folded, bool prefix = false) const;
 
     // Starting next-word data: the words that most often follow `prev` (a
     // terminal node, format::PairStart or format::PairAny), most frequent
@@ -119,6 +129,7 @@ private:
     std::vector<std::u32string> m_compoundLinks;
     bool m_compoundsUnknown = false;
     bool m_capitalisedNouns = false;
+    bool m_telex = false;
 
     const uint8_t *m_data = nullptr;
     size_t m_size = 0;

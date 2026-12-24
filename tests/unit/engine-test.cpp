@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 // Unit tests for the engine. Run with ctest; needs the built dictionaries.
-//   engine-test DICT_DIR LAYOUT_DIR [SCRIPT_DICT_DIR]
+//   engine-test DICT_DIR LAYOUT_DIR [SCRIPT_DICT_DIR [TELEX_CASES]]
 // SCRIPT_DICT_DIR: the Greek and Russian test dictionaries (unit/scripts).
+// TELEX_CASES: tests/data/telex.tsv.
 
 #include "parrotfish/engine.h"
 #include "parrotfish/learned.h"
@@ -24,7 +25,7 @@ using namespace parrotfish;
 namespace {
 
 int failures = 0;
-std::string dictDir, layoutDir, scriptDir;
+std::string dictDir, layoutDir, scriptDir, telexCases;
 
 #define CHECK(cond) check((cond), #cond, __FILE__, __LINE__)
 #define CHECK_EQ(a, b) checkEq((a), (b), #a, __FILE__, __LINE__)
@@ -74,6 +75,15 @@ struct Setup {
         prior[0] = 1.0;
         engine.startText({}, prior);
     }
+    // The phone's defaults.
+    void normal()
+    {
+        EngineParams p;
+        p.strength = Strength::Normal;
+        p.corrector.completions = true;
+        engine.setParams(p);
+        engine.startText();
+    }
     Result type(const std::string &typed) { return engine.process(tapsFor(u(typed))); }
     // What Space would commit.
     std::string space(const std::string &typed)
@@ -102,6 +112,173 @@ void testUtf8()
     CHECK(utf8::latinBase(U'đ') == U'd');
     CHECK(utf8::latinBase(U'ß') == U'ß');
     CHECK(utf8::latinBase(U'u') == U'u');
+    const std::u32string pairs[] = {U"Ơơ", U"Ưư", U"Ạạ", U"Ấấ", U"Ệệ", U"Ợợ", U"Ỹỹ"};
+    for (const std::u32string &p : pairs)
+        CHECK(utf8::toLower(p[0]) == p[1] && utf8::toUpper(p[1]) == p[0]);
+    CHECK(utf8::latinBase(U'ơ') == U'o' && utf8::latinBase(U'ữ') == U'u' && utf8::latinBase(U'ặ') == U'a');
+}
+
+// The syllable's letters without its tone, and the tone apart: it may be on any vowel.
+std::string spelled(const telex::Spelling &s)
+{
+    std::string out;
+    for (const telex::Letter &l : s.letters)
+        out += s8(std::u32string(1, l.base)) + std::to_string(static_cast<int>(l.mark));
+    return out + "/" + std::to_string(static_cast<int>(s.tone));
+}
+
+void testTelexReader()
+{
+    std::ifstream in(telexCases);
+    int cases = 0;
+    for (std::string line; std::getline(in, line);) {
+        const size_t tab = line.find('\t');
+        if (line.empty() || line[0] == '#' || tab == std::string::npos)
+            continue;
+        ++cases;
+        const std::string typed = line.substr(0, tab), word = line.substr(tab + 1);
+        telex::Reading r;
+        telex::Spelling s;
+        const bool marks = telex::read(u(typed), &r) && r.spelling.marked();
+        if (word == "-")
+            CHECK_EQ(typed + (marks ? " is read" : ""), typed);
+        else
+            CHECK_EQ(typed + " " + (marks ? spelled(r.spelling) : "-"),
+                     typed + " " + (telex::spell(u(word), &s) ? spelled(s) : "?"));
+        CHECK(!marks || r.from.size() == r.spelling.letters.size());
+    }
+    CHECK(cases > 30);
+}
+
+void testTelexMarks()
+{
+    const auto compare = [](const std::string &typed, const std::string &word, bool prefix = false) {
+        telex::Reading r;
+        telex::Spelling s;
+        telex::read(u(typed), &r);
+        telex::spell(u(word), &s);
+        const telex::Difference d = telex::compare(r.spelling, s, prefix);
+        return std::to_string(d.wrong) + std::to_string(d.missing) + (d.missingTone ? "t" : "");
+    };
+    CHECK_EQ(compare("vieetj", "việt"), "00");
+    CHECK_EQ(compare("vieet", "việt"), "00t");
+    CHECK_EQ(compare("viet", "việt"), "01t");
+    CHECK_EQ(compare("vieets", "việt"), "10");
+    CHECK_EQ(compare("nguwowi", "ngươi"), "00");
+    CHECK_EQ(compare("ddo", "do"), "10");
+    CHECK_EQ(compare("ngu", "người", true), "00");    // still to come
+    CHECK_EQ(compare("nguw", "ngu", true), "10");
+    CHECK(telex::compose({U'u', telex::Mark::Horn}, telex::Tone::Huyen) == U'ừ');
+    CHECK(telex::compose({U'd', telex::Mark::Stroke}) == U'đ');
+    CHECK(telex::compose({U'b', telex::Mark::None}) == U'b');
+}
+
+void testTelex()
+{
+    if (!std::ifstream(dictDir + "/vi.pfd"))
+        return;   // built without it
+    {
+        Setup vi({"vi"});
+        vi.normal();
+        CHECK_EQ(vi.space("vieetj"), "Việt");
+        CHECK_EQ(vi.space("Vieetj"), "Việt");
+        CHECK_EQ(vi.space("VIEETJ"), "VIỆT");
+        CHECK_EQ(vi.space("Ddaay"), "Đây");
+        CHECK_EQ(vi.space("nguowif"), "người");
+        CHECK_EQ(vi.space("vietej"), "Việt");
+        CHECK_EQ(vi.space("cos"), "có");
+        CHECK_EQ(vi.space("viêtj"), "Việt");      // ê on a key
+        CHECK_EQ(vi.space("khoong"), "không");
+        CHECK_EQ(vi.space("nguoi"), "người");      // no word without its marks
+        CHECK_EQ(vi.space("khoomg"), "không");     // m for n
+        // Plain syllables are words of their own; their other forms are in the bar.
+        CHECK_EQ(vi.space("ban"), "ban");
+        CHECK_EQ(vi.first("ban"), "bạn");
+        CHECK_EQ(vi.space("video"), "video");
+        // The letters typed so far begin a longer word.
+        CHECK_EQ(vi.first("nguw"), "người");
+        vi.engine.setStrength(Strength::Gentle);
+        CHECK_EQ(vi.space("vieetj"), "Việt");
+        CHECK_EQ(vi.space("cos"), "có");
+        vi.engine.setStrength(Strength::Off);
+        CHECK_EQ(vi.space("vieetj"), "vieetj");
+        CHECK_EQ(vi.first("vieetj"), "Việt");
+    }
+    {   // The user leaves the tones out, then types them again.
+        Setup vi({"vi"});
+        vi.normal();
+        CHECK_EQ(vi.space("di"), "di");
+        vi.engine.typedAs(U"nguoi", U"người");
+        vi.engine.typedAs(U"nguoi", U"ngươi");     // no tone in the word: says nothing
+        CHECK_EQ(vi.space("ban"), "ban");
+        vi.engine.typedAs(U"khong biet", U"biết");   // letters that can't be read: neither
+        CHECK_EQ(vi.space("ban"), "ban");
+        vi.engine.typedAs(U"ngu", U"người");       // a longer word picked in the bar: nor this
+        CHECK_EQ(vi.space("ban"), "ban");
+        vi.engine.typedAs(U"biet", U"biết");
+        CHECK_EQ(vi.space("ban"), "bạn");
+        vi.engine.typedAs(U"biết", U"biết");       // a word gone back into
+        CHECK_EQ(vi.space("ban"), "bạn");
+        CHECK_EQ(vi.space("y"), "y");              // a single letter stays
+        CHECK_EQ(vi.space("dduong"), "đường");
+        CHECK_EQ(vi.space("bans"), "bán");         // a tone typed still counts
+        CHECK_EQ(vi.space("long"), "lòng");
+        CHECK_EQ(vi.space("cho"), "cho");          // likelier than chó
+        vi.engine.typedAs(U"bieets", U"biết");
+        vi.engine.typedAs(U"nguowif", U"người");
+        CHECK_EQ(vi.space("ban"), "ban");
+    }
+    {   // English beside it: its words stay in English text.
+        Setup en({"en", "vi"});
+        for (const char *w : {"has", "see", "car", "cos", "too", "is", "for"})
+            CHECK_EQ(en.space(w), w);
+        en.engine.typedAs(U"nguoi", U"người");     // not Vietnamese text
+        en.engine.typedAs(U"biet", U"biết");
+        Setup vi({"vi", "en"});
+        CHECK_EQ(vi.space("cos"), "có");
+        CHECK_EQ(vi.space("car"), "cả");           // English, but in Vietnamese text
+        CHECK_EQ(vi.space("vieetj"), "Việt");
+        vi.normal();
+        CHECK_EQ(vi.space("own"), "own");          // ơn is hardly likelier
+        vi.engine.startText(U"người được bạn ");
+        CHECK_EQ(vi.space("has"), "has");          // há is rare
+        Setup fr({"fr", "vi"});
+        fr.normal();
+        fr.engine.startText({}, {1.0, 0.01});
+        fr.engine.typedAs(U"la", U"là");           // an accent left out, but in French
+        fr.engine.typedAs(U"la", U"là");
+        fr.engine.startText({}, {0.01, 1.0});
+        CHECK_EQ(fr.space("nhung"), "nhung");
+        // An uncertain tap: a key that Telex reads there.
+        CHECK(vi.engine.resolveTap(U"vie", U'e', U'r') == U'e');
+        CHECK(vi.engine.resolveTap(U"ngươ", U'k', U'i') == U'i');
+        CHECK(vi.engine.resolveTap(U"nguw", U'i', U'o') == U'o');
+        CHECK(vi.engine.resolveTap(U"nguwow", U'd', U'f') == U'f');   // the tone before the last letter
+    }
+    {   // Telex kept as typed is no new word.
+        Setup vi({"vi"});
+        Learned learned;
+        for (int text = 0; text < 5; ++text) {
+            vi.engine.learn(learned, {}, U"vieetj");
+            vi.engine.learn(learned, {}, U"sapa");
+            learned.endText();
+        }
+        CHECK(!learned.isLearnedNew(U"vieetj"));
+        CHECK(learned.isLearnedNew(U"sapa"));
+    }
+}
+
+void testForms()
+{
+    Setup en({"en"});
+    std::vector<std::string> found;
+    for (const Dictionary::Form &f : en.engine.dictionary(0).forms(U"cafe"))
+        found.push_back(s8(f.word));
+    CHECK(std::find(found.begin(), found.end(), "café") != found.end());
+    CHECK(en.engine.dictionary(0).forms(U"xqzj").empty());
+    CHECK(en.engine.dictionary(0).forms(U"recei").empty());
+    CHECK(!en.engine.dictionary(0).forms(U"recei", true).empty());
+    CHECK(!en.engine.dictionary(0).telex());
 }
 
 void testScriptCase()
@@ -1384,7 +1561,10 @@ int main(int argc, char **argv)
     dictDir = argv[1];
     layoutDir = argv[2];
     scriptDir = argc > 3 ? argv[3] : "";
+    telexCases = argc > 4 ? argv[4] : "";
     testUtf8();
+    testTelexReader();
+    testTelexMarks();
     testScriptCase();
     testScriptWords();
     testScriptSentences();
@@ -1427,6 +1607,8 @@ int main(int argc, char **argv)
     testLearnedRules();
     testLearnedEngine();
     testSwipe();
+    testForms();
+    testTelex();
     if (failures)
         std::printf("%d check(s) failed\n", failures);
     else

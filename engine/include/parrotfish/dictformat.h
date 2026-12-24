@@ -29,9 +29,9 @@ struct Header {
     uint32_t stringsSize, stringsOffset;
     uint32_t pairRowCount, pairRowOffset;
     uint32_t pairEntryCount, pairEntryOffset;
-    // The `suffix`, `compound` and `capitalised-nouns` lines of the
-    // language's rules, one per line (Dictionary::isWordForm,
-    // capitalisedNouns): 1 + their offset in the strings section, or 0 for
+    // The `suffix`, `compound`, `capitalised-nouns` and `telex` lines of
+    // the language's rules, one per line (Dictionary::isWordForm,
+    // capitalisedNouns, telex): 1 + their offset in the strings section, or 0 for
     // none (files made before them).
     uint32_t wordParts;
     // Optional sections (Section), each with its own version: a reader

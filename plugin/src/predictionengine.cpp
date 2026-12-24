@@ -96,11 +96,13 @@ void PredictionEngine::setLearning(const QString &mode)
 void PredictionEngine::committed(const QString &textBefore, const QString &text)
 {
     flush();
+    const std::vector<std::u32string> ws = parrotfish::words(toU32(text));
+    if (!m_preedit.isEmpty() && m_preedit != m_swipeWord && ws.size() == 1)
+        m_engine.typedAs(toU32(m_preedit), ws[0]);
     if (m_learning != QLatin1String("on"))
         return;
     learnKept();   // the word before is kept: the user went on
     std::u32string before = toU32(textBefore);
-    const std::vector<std::u32string> ws = parrotfish::words(toU32(text));
     const std::string language = leadingLanguage().toStdString();
     const bool sure = confidence() >= m_engine.params().autocorrectConfidence;
     for (size_t i = 0; i < ws.size(); ++i) {

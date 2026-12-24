@@ -316,8 +316,42 @@ void Engine::learn(Learned &learned, const std::u32string &textBefore, const std
         return;
     const Context ctx = parseContext(textBefore);
     const std::u32string prev = ctx.sentenceStart ? std::u32string() : ctx.prev;
-    learned.add(language.empty() ? this->language(static_cast<size_t>(lead)) : language, word, isKnown(word), prev,
-                !prev.empty() && isKnown(prev));
+    const std::string in = language.empty() ? this->language(static_cast<size_t>(lead)) : language;
+    const bool known = isKnown(word);
+    const int dict = languageIndex(in);
+    if (!known && dict >= 0)
+        for (const TelexForm &f : telexForms(static_cast<size_t>(dict), word, false))
+            if (f.marks.none())
+                return;   // the letters of a word in Telex (vieetj)
+    learned.add(in, word, known, prev, !prev.empty() && isKnown(prev));
+}
+
+bool Engine::readsAs(const std::u32string &typed, const std::u32string &word, uint32_t languages,
+                     telex::Difference *marks) const
+{
+    bool telex = false;
+    for (size_t i = 0; i < m_dicts.size(); ++i)
+        telex = telex || ((languages & (1u << i)) && m_dicts[i]->telex());
+    telex::Reading reading;
+    telex::Spelling spelling;
+    if (!telex || !telex::read(typed, &reading) || !telex::spell(word, &spelling)
+            || reading.spelling.plain() != spelling.plain())
+        return false;
+    *marks = telex::compare(reading.spelling, spelling);
+    return marks->wrong == 0;
+}
+
+void Engine::typedAs(const std::u32string &typed, const std::u32string &word)
+{
+    const int lead = m_tracker.leading();
+    telex::Spelling letters, spelling;
+    telex::Difference marks;
+    if (lead < 0 || !m_dicts[static_cast<size_t>(lead)]->find(word) || !telex::spell(word, &spelling)
+            || spelling.tone == telex::Tone::None || !readsAs(typed, word, 1u << lead, &marks))
+        return;
+    if (telex::spell(typed, &letters) && letters.tone != telex::Tone::None)
+        return;   // a word gone back into: its letters weren't typed
+    m_tonesTyped += m_params.telexHabitStep * ((marks.missingTone ? 0.0 : 1.0) - m_tonesTyped);
 }
 
 double Engine::learnedUni(const LearnedCache &lc, const std::u32string &key, double dictUni)
@@ -370,6 +404,20 @@ const Engine::LearnedCache &Engine::learnedCache(size_t i) const
     return c;
 }
 
+std::vector<Engine::TelexForm> Engine::telexForms(size_t i, const std::u32string &typed, bool prefix) const
+{
+    std::vector<TelexForm> out;
+    telex::Reading reading;
+    if (!m_dicts[i]->telex() || !telex::read(typed, &reading))
+        return out;
+    for (const Dictionary::Form &f : m_dicts[i]->forms(reading.spelling.plain(), prefix)) {
+        telex::Spelling word;
+        if (telex::spell(f.word, &word))
+            out.push_back({f, telex::compare(reading.spelling, word, prefix)});
+    }
+    return out;
+}
+
 char32_t Engine::resolveTap(const std::u32string &word, char32_t lifted, char32_t initial) const
 {
     if (initial == 0 || initial == lifted)
@@ -379,7 +427,10 @@ char32_t Engine::resolveTap(const std::u32string &word, char32_t lifted, char32_
         double best = -1e300;
         const std::vector<double> &w = m_tracker.weights();
         for (size_t i = 0; i < m_dicts.size(); ++i) {
-            const int f = m_dicts[i]->prefixBest(prefix);
+            int f = m_dicts[i]->prefixBest(prefix);
+            for (const TelexForm &t : telexForms(i, prefix, true))
+                if (t.marks.wrong == 0)
+                    f = std::max<int>(f, m_dicts[i]->node(t.form.node).best);
             if (f >= 0 && w[i] > 0)
                 best = std::max(best, std::log(w[i]) + m_dicts[i]->logProb(static_cast<uint8_t>(f)));
         }

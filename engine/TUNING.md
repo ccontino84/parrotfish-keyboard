@@ -75,6 +75,45 @@ it is left alone. Lower costs change more names (Mr Cant needs at least
 (thier: their) without words of the other language being changed in mixed
 text (at 8: un → in).
 
+## Telex
+
+Vietnamese typed without its letters (telex.h), words wrong after Space in
+Tatoeba and Common Voice text, Normal, with English loaded:
+
+| Typed | Tatoeba | Common Voice |
+|---|---|---|
+| Telex, the marks after their letter (vieetj) or at the end (vietej) | 0.4 % | 1.0 % |
+| a key for each letter, tones in Telex (viêtj) | 0.3 % | 0.8 % |
+| marks but no tones (vieet) | 8.5 % | 16 % |
+| plain letters (viet) | 11.4 % | 20 % |
+
+- Who types Telex and who leaves the tones out need opposite settings: a
+  plain `ban` is the word meant for the first, mostly bạn for the second. So
+  the costs follow the user (`Engine::typedAs`), from Telex at the start.
+  `telexHabitStep` 0.3 switches after two words in a row without their tone;
+  0.15-0.5 give the same results over a text.
+- The costs are nearly flat: `telexWrong` 5-8, `telexMissing` 3-6 and
+  `telexMissingTone` 3-8 change less than 0.1 points.
+- `telexMissingLoose` 1: at 4 a half-marked word becomes one without the
+  mark typed (dduong: dương, not đường); at 0, 0.3 points more words are
+  wrong (ddung: đừng, not đúng).
+- `telexWordMargin` 2: at 0, English words at the start of a text become
+  Vietnamese ones (0.7 % of them; now 0.04 %).
+- `telexOtherMargin` 6: an English word in Vietnamese text that Telex reads
+  as a rare syllable stays (this: thí), a common one is written (car: cả).
+  At 0, 0.3 points more words are wrong in mixed text; from 8, Vietnamese
+  words are lost (0.1 points, 0.4 at 10).
+- Gentle writes only what Telex spells in full: it leaves half the words
+  typed without tones as they are.
+- Marks restored for who leaves the tones out don't wait for the language to
+  be sure: waiting costs 0.9 points in mixed text.
+- Known losses: a name that Telex reads as a syllable (Mary: Mảy; it is not
+  learned either, only undone). A confidence threshold keeps no more names
+  and loses Vietnamese words. Letters without marks that fit several words
+  as well (biet: biết, biệt).
+- An English typist with Vietnamese loaded has about 0.5 points more errors
+  left, as with any second language: no lower weight for short syllables.
+
 ## Strong
 
 `strongMargin` 5: a real word is fixed into one about 150 times likelier

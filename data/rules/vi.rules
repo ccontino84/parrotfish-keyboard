@@ -7,3 +7,6 @@ letters abcdefghijklmnopqrstuvwxyzđàáãảạằắẵẳặầấẫẩậè
 # A syllable without marks is a word of its own (di, đi, dì, dị): the engine
 # chooses between them, find-accent-misspellings.py marks none.
 no-misspellings
+
+# Typed in Telex (vieetj) or without the marks: the engine reads both.
+telex

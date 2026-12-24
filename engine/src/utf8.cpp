@@ -83,6 +83,10 @@ char32_t toLower(char32_t c)
         return 0xFF;
     if (c >= 0x179 && c <= 0x17E)
         return (c & 1) ? c + 1 : c;
+    if (c == 0x1A0 || c == 0x1AF)   // Ơ Ư
+        return c + 1;
+    if (c >= 0x1EA0 && c <= 0x1EF9)   // Vietnamese
+        return c | 1;
     if (c < 0x386)
         return c;
     if (c == 0x386)
@@ -126,6 +130,10 @@ char32_t toUpper(char32_t c)
         return c & ~char32_t(1);
     if (c >= 0x179 && c <= 0x17E)
         return (c & 1) ? c : c - 1;
+    if (c == 0x1A1 || c == 0x1B0)
+        return c - 1;
+    if (c >= 0x1EA0 && c <= 0x1EF9)
+        return c & ~char32_t(1);
     if (c < 0x3AC)
         return c;
     if (c == 0x3AC)
@@ -160,11 +168,12 @@ bool isUpper(char32_t c)
 
 char32_t latinBase(char32_t c)
 {
-    // Sorted; generated with unicodedata (NFD) from U+00E0-U+017F, plus BASE_EXTRA's Latin letters (corpustext.py).
+    // Sorted; generated with unicodedata (NFD) from U+00E0-U+017F, ơ ư and
+    // U+1EA1-U+1EF9, plus BASE_EXTRA's Latin letters (corpustext.py).
     static const char32_t accented[] =
-        U"àáâãäåæçèéêëìíîïñòóôõöøùúûüýÿāăąćĉċčďđēĕėęěĝğġģĥĩīĭįĵķĺļľłńņňōŏőœŕŗřśŝşšţťũūŭůűųŵŷźżž";
+        U"àáâãäåæçèéêëìíîïñòóôõöøùúûüýÿāăąćĉċčďđēĕėęěĝğġģĥĩīĭįĵķĺļľłńņňōŏőœŕŗřśŝşšţťũūŭůűųŵŷźżžơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ";
     static const char32_t base[] =
-        U"aaaaaaaceeeeiiiinoooooouuuuyyaaaccccddeeeeegggghiiiijkllllnnnoooorrrssssttuuuuuuwyzzz";
+        U"aaaaaaaceeeeiiiinoooooouuuuyyaaaccccddeeeeegggghiiiijkllllnnnoooorrrssssttuuuuuuwyzzzouaaaaaaaaaaaaeeeeeeeeiioooooooooooouuuuuuuyyyy";
     static_assert(sizeof(accented) == sizeof(base), "one base per letter");
     const char32_t *end = accented + sizeof(accented) / sizeof(char32_t) - 1;
     const char32_t *it = std::lower_bound(accented, end, c);

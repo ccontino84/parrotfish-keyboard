@@ -62,6 +62,7 @@ Searched Engine::search(const std::vector<Tap> &taps) const
     out.sentenceStart = m_context.sentenceStart;
     out.prev = m_context.prev;
     out.textWords = m_textWords;
+    out.tonesLeftOut = leavesTonesOut();
 
     typedWordStatus(out);
     // A capital after a word (not all capitals): a name, or a word stored
@@ -188,11 +189,13 @@ void Engine::searchLanguages(Searched &out, bool capital) const
     for (size_t i : order) {
         if (w[i] <= m_params.searchMinWeight)
             continue;
-        std::vector<Candidate> cands = m_correctors[i]->search(
-            out.taps, std::log(w[i]), prune ? bestCost + m_params.searchMargin
-                                            : std::numeric_limits<double>::infinity());
-        if (useContext || learnedCache(i).lang)
-            addContext(i, out, cands, useContext);
+        const double bound = prune ? bestCost + m_params.searchMargin : std::numeric_limits<double>::infinity();
+        std::vector<Candidate> cands = m_correctors[i]->search(out.taps, std::log(w[i]), bound);
+        telex::Reading reading;
+        if (m_dicts[i]->telex() && telex::read(out.typed, &reading))
+            cands = searchTelex(i, out, reading, bound, std::move(cands), useContext);
+        else
+            addContext(i, out, out.taps, cands, useContext);
 
         for (Candidate &c : cands) {
             // A listed misspelling typed with a capital after a word is not
@@ -207,6 +210,112 @@ void Engine::searchLanguages(Searched &out, bool capital) const
                   c.extraLetters > 0);
         }
     }
+}
+
+Candidate Engine::wordCandidate(size_t i, const std::u32string &word, uint32_t node, double weight) const
+{
+    Candidate c;
+    c.word = word;
+    c.freq = node ? m_dicts[i]->node(node).freq : 0;
+    c.attrs = node ? m_dicts[i]->attributes(node) : 0;
+    c.wordCost = -(m_params.corrector.lmWeight * m_dicts[i]->logProb(c.freq) + std::log(weight));
+    c.cost = c.wordCost;
+    return c;
+}
+
+// The taps of the plain letters read; a letter that isn't the key's own (ê, a
+// lone w) counts as tapped exactly.
+static std::vector<Tap> plainTaps(const std::vector<Tap> &taps, const telex::Reading &reading)
+{
+    std::vector<Tap> out;
+    for (size_t k = 0; k < reading.from.size(); ++k) {
+        const char32_t letter = reading.spelling.letters[k].base;
+        Tap t = taps[reading.from[k]];
+        if (t.ch != letter) {
+            t = Tap();
+            t.ch = letter;
+        }
+        out.push_back(t);
+    }
+    return out;
+}
+
+// Adds `more` to `cands`, the cheaper of two for the same word.
+static void addCheaper(std::vector<Candidate> &cands, std::vector<Candidate> more)
+{
+    std::unordered_map<std::u32string, size_t> index;
+    for (size_t k = 0; k < cands.size(); ++k)
+        index.emplace(lower(cands[k].word), k);
+    for (Candidate &c : more) {
+        const auto same = index.find(lower(c.word));
+        if (same == index.end())
+            cands.push_back(std::move(c));
+        else if (c.cost < cands[same->second].cost)
+            cands[same->second] = std::move(c);
+    }
+}
+
+std::vector<Candidate> Engine::searchTelex(size_t i, const Searched &out, const telex::Reading &reading, double bound,
+                                           std::vector<Candidate> cands, bool useContext) const
+{
+    const Dictionary &d = *m_dicts[i];
+    const telex::Spelling &typed = reading.spelling;
+    const std::vector<Tap> taps = plainTaps(out.taps, reading);
+    // Nothing but plain letters: the search has read them already.
+    const bool asTyped = !typed.marked() && taps.size() == out.taps.size();
+    std::vector<Candidate> found = asTyped ? std::move(cands)
+                                           : m_correctors[i]->search(taps, std::log(out.weights[i]), bound);
+    // Every word with these letters: the search keeps its best few.
+    std::unordered_set<std::u32string> words;
+    for (const Candidate &c : found)
+        words.insert(c.word);
+    for (const Dictionary::Form &f : d.forms(typed.plain()))
+        if (!(d.attributes(f.node) & format::AttrMisspelling) && !words.count(f.word))
+            found.push_back(wordCandidate(i, f.word, f.node, out.weights[i]));
+    addContext(i, out, taps, found, useContext);
+    for (Candidate &c : found)
+        costByMarks(i, taps, typed, c);
+    if (asTyped)
+        return found;
+
+    // The letters as typed may be a word too, or a slip for one (visa).
+    addContext(i, out, out.taps, cands, useContext);
+    addCheaper(found, std::move(cands));
+    return found;
+}
+
+void Engine::costByMarks(size_t i, const std::vector<Tap> &plain, const telex::Spelling &typed, Candidate &c) const
+{
+    telex::Spelling word;
+    double tapCost = c.tapCost;
+    if (telex::spell(c.word, &word)) {
+        const bool completion = c.extraLetters > 0;
+        std::u32string letters = word.plain();
+        if (completion)
+            letters.resize(std::min(letters.size(), plain.size()));
+        int edits = 0, changes = 0;
+        const double cost = m_correctors[i]->matchCost(plain, letters, &edits, &changes);
+        if (std::isfinite(cost)) {
+            tapCost = cost + c.extraLetters * m_params.corrector.completionCost;
+            c.edits = edits;
+            c.changes = changes;
+        }
+        tapCost += marksCost(typed, telex::compare(typed, word, completion));
+    } else if (typed.marked()) {
+        tapCost += m_params.telexWrong;
+    }
+    c.cost += tapCost - c.tapCost;
+    c.tapCost = tapCost;
+}
+
+double Engine::marksCost(const telex::Spelling &typed, const telex::Difference &marks) const
+{
+    const EngineParams &p = m_params;
+    const bool loose = leavesTonesOut();
+    if (!typed.marked())
+        return loose ? 0.0 : (marks.missing + marks.missingTone) * p.telexBare;
+    return marks.wrong * p.telexWrong + marks.missing * (loose ? p.telexMissingLoose : p.telexMissing)
+            + (marks.missingTone && !loose ? p.telexMissingTone : 0.0);
 }
 
 const Engine::ContextNext &Engine::contextNext(size_t i) const
@@ -234,7 +343,8 @@ const Engine::ContextNext &Engine::contextNext(size_t i) const
     return c;
 }
 
-void Engine::addContext(size_t i, const Searched &out, std::vector<Candidate> &cands, bool useContext) const
+void Engine::addContext(size_t i, const Searched &out, const std::vector<Tap> &taps, std::vector<Candidate> &cands,
+                        bool useContext) const
 {
     // The previous word: P(word) = λ P(word | prev) + (1 - λ) P(word), with
     // the user's use of the word blended into P(word) (learnedUni) and of
@@ -242,6 +352,8 @@ void Engine::addContext(size_t i, const Searched &out, std::vector<Candidate> &c
     const Dictionary &d = *m_dicts[i];
     const std::vector<double> &w = out.weights;
     const LearnedCache &lc = learnedCache(i);
+    if (!useContext && !lc.lang)
+        return;
     static const ContextNext none;
     const ContextNext &cn = useContext ? contextNext(i) : none;
     auto mixed = [&](const std::u32string &key, double dictUni) {
@@ -271,19 +383,14 @@ void Engine::addContext(size_t i, const Searched &out, std::vector<Candidate> &c
                 return;   // a learned word: below
         }
         int edits = 0, changes = 0;
-        const double tapCost = m_correctors[i]->matchCost(out.taps, word, &edits, &changes);
+        const double tapCost = m_correctors[i]->matchCost(taps, word, &edits, &changes);
         if (!std::isfinite(tapCost))
             return;
-        Candidate c;
-        c.word = word;
-        const uint32_t node = d.findExact(word);
-        c.freq = node ? d.node(node).freq : 0;
-        c.attrs = node ? d.attributes(node) : 0;
+        Candidate c = wordCandidate(i, word, d.findExact(word), w[i]);
         c.edits = edits;
         c.changes = changes;
         c.tapCost = tapCost;
-        c.wordCost = -(m_params.corrector.lmWeight * d.logProb(c.freq) + std::log(w[i]));
-        c.cost = tapCost + c.wordCost;
+        c.cost += tapCost;
         rescore(c, key);
         cands.push_back(c);
         keys.insert(key);
@@ -303,7 +410,7 @@ void Engine::addContext(size_t i, const Searched &out, std::vector<Candidate> &c
     // much likelier (they may be past the corrector's best few).
     if (lc.reach.empty())
         return;
-    const std::vector<Corrector::WordMatch> matches = m_correctors[i]->matchLetters(out.taps, lc.reachLetters);
+    const std::vector<Corrector::WordMatch> matches = m_correctors[i]->matchLetters(taps, lc.reachLetters);
     std::vector<Candidate> learnedCands;
     for (size_t k = 0; k < lc.reach.size(); ++k) {
         const Corrector::WordMatch &m = matches[k];

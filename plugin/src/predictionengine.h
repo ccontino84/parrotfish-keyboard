@@ -144,7 +144,8 @@ public:
     // Updates the suggestions now instead of on the next event loop pass.
     Q_INVOKABLE void flush();
 
-    // `text` was committed after `textBefore`: its words are learned once
+    // `text` was committed after `textBefore`, in place of the preedit if
+    // there is one: its words are learned once
     // kept (the next commit or the end of the text).
     Q_INVOKABLE void committed(const QString &textBefore, const QString &text);
     // The autocorrection to `corrected` was undone: the word kept is `typed`.

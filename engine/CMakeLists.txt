@@ -7,6 +7,7 @@ add_library(parrotfish-engine STATIC
     src/dictionary.cpp
     src/engine.cpp
     src/search.cpp
+    src/telex.cpp
     src/swipe.cpp
     src/decide.cpp
     src/params.cpp

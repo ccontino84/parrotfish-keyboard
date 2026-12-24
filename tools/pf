@@ -207,6 +207,11 @@ def suite_cases(build_dir, cfg, tmp):
         if os.path.exists(oov):
             args += ["-o", oov]
         cases.append((f"typos-{lang}", args, None))
+    # Vietnamese without its letters (the typos above type it with them):
+    # Telex, a key for each letter, tones left out, nothing but plain letters.
+    for typing in ["telex", "keys", "no-tones", "bare"]:
+        cases.append((f"typing-{typing}-vi", [sentence, "-l", PHONE_LAYOUT, "-t", text_of("tatoeba", "vi")] +
+                      d(language_group("vi")) + ["-m", "vi", "-a", typing, "-o", "tests/data/unknown-vi.txt"], None))
     # Typos that make another real word (from -> form): fixed only by Strong,
     # after the previous word; at Normal and Gentle they stay (fixed 0).
     for lang in LANGUAGES:

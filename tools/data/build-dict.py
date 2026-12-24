@@ -226,8 +226,8 @@ def spelling_rules(lines, path):
     for parts in lines:
         if parts[0] in ("paradigm", "paradigm-plain", "only-marks", "no-misspellings",
                         "capitalised-nouns", "min-freq", "one-source", "supplement-min-total", "suffix", "compound",
-                        "final-apostrophe", "respell", "respell-accent", "own-letters", "letters", "both-spellings"):
-            continue   # settings for the generators (min-freq; suffix, compound, capitalised-nouns: also main())
+                        "telex", "final-apostrophe", "respell", "respell-accent", "own-letters", "letters", "both-spellings"):
+            continue   # settings for the generators (min-freq and word_parts(): also main())
         flags = RULE_FINAL if "final" in parts[2:] else 0
         if not 1 <= len(parts[0]) <= 3 or len(parts[1]) != 1:
             sys.exit(f"{path}: bad rule {' '.join(parts)!r}")
@@ -236,9 +236,9 @@ def spelling_rules(lines, path):
 
 
 def word_parts(rules):
-    """The `suffix`, `compound` and `capitalised-nouns` lines of a rules
+    """The `suffix`, `compound`, `capitalised-nouns` and `telex` lines of a rules
     file, for the engine (dictformat.h: Header::wordParts), or "" if none."""
-    return "\n".join(" ".join(r) for r in rules if r[0] in ("suffix", "compound", "capitalised-nouns"))
+    return "\n".join(" ".join(r) for r in rules if r[0] in ("suffix", "compound", "capitalised-nouns", "telex"))
 
 
 def of_letters(word, letters):

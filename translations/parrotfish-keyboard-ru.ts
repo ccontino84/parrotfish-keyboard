@@ -967,5 +967,10 @@
         <source>In French text, keeps the space after a picked suggestion</source>
         <translation>Во французском тексте сохраняет пробел после выбранной подсказки</translation>
     </message>
+    <message>
+        <source>Tone placement</source>
+        <extracomment>Vietnamese: on which vowel of a word the tone mark is written</extracomment>
+        <translation>Место знака тона</translation>
+    </message>
 </context>
 </TS>

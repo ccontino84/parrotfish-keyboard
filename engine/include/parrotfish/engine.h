@@ -127,6 +127,9 @@ struct EngineParams {
     // How fast the share of words with a tone that were typed with one
     // follows the user.
     double telexHabitStep = 0.3;
+    // Vietnamese words are given as hoà, thuỷ instead of the dictionary's
+    // hòa, thủy (telex::ToneStyle). Text in either style is understood.
+    bool newTones = false;
     // Weight of the previous word when ranking corrections: P(word) is
     // pairWeight × P(word | previous word) + (1 - pairWeight) × P(word),
     // from the starting word-pair data (interpolated word-pair model).
@@ -232,7 +235,7 @@ enum class Reason : uint8_t {
 const char *reasonName(Reason reason);
 
 struct Result {
-    std::u32string typed;           // the taps as typed
+    std::u32string typed;           // the taps as typed (hoà as the dictionary's hòa)
     bool typedIsWord = false;       // valid in a likely language
     std::vector<Suggestion> suggestions;   // best first; never contains `typed`
     int autocorrect = -1;           // index into suggestions applied on Space, or -1
@@ -252,7 +255,7 @@ struct Result {
 // taps are a word, and the context the search saw.
 struct Searched {
     std::vector<Tap> taps;
-    std::u32string typed;            // the taps as typed
+    std::u32string typed;            // the taps as typed (Result::typed)
     bool searched = false;           // false: nothing to decide (no taps or dictionaries, too long)
     bool typedIsWord = false;        // valid in a likely language
     bool wordInSomeLanguage = false; // valid in some typing language
@@ -311,7 +314,7 @@ public:
     // A word was committed (typed, chosen or autocorrected).
     void commit(const std::u32string &word);
 
-    // decide(search(taps), params()).
+    // decide(search(taps), params()), in the user's tone style (newTones).
     Result process(const std::vector<Tap> &taps) const;
     // The two halves of process(): the candidates, and what to show and
     // whether to autocorrect, with `params`' decision settings
@@ -374,6 +377,12 @@ public:
 
 private:
     void rebuild();
+    bool knownIn(size_t dict, const std::u32string &word) const;   // isKnown, in one dictionary
+    // A word of the text as a Telex language's dictionary writes it (hoà:
+    // hòa), unless it is one of a likelier language; and a dictionary's word
+    // as the user writes it (newTones).
+    std::u32string asStored(const std::u32string &word) const;
+    std::u32string asWritten(const std::u32string &word) const;
     // search() in steps (search.cpp).
     void typedWordStatus(Searched &out) const;
     void searchLanguages(Searched &out, bool capital) const;

@@ -173,6 +173,130 @@ void testTelexMarks()
     CHECK(telex::compose({U'b', telex::Mark::None}) == U'b');
 }
 
+void testTonePlacement()
+{
+    using telex::ToneStyle;
+    // Old style, new style.
+    const char *pairs[][2] = {{"hòa", "hoà"}, {"khỏe", "khoẻ"}, {"thủy", "thuỷ"}, {"úy", "uý"}, {"Hóa", "Hoá"},
+                              {"HÒA", "HOÀ"}, {"Ủy", "Uỷ"}, {"lòe", "loè"}};
+    for (const auto &p : pairs) {
+        CHECK_EQ(s8(telex::placeTone(u(p[0]), ToneStyle::New)), p[1]);
+        CHECK_EQ(s8(telex::placeTone(u(p[1]), ToneStyle::Old)), p[0]);
+        CHECK_EQ(s8(telex::placeTone(u(p[0]), ToneStyle::Old)), p[0]);
+        CHECK_EQ(s8(telex::placeTone(u(p[1]), ToneStyle::New)), p[1]);
+    }
+    for (const char *same : {"quý", "quỳ", "hoàn", "mùa", "của", "ngoài", "ngoéo", "cioè", "khuỷu", "thuở", "hoa",
+                             "tuần", "đi", "à", "", "o'à", "Goethe"})
+        for (ToneStyle style : {ToneStyle::Old, ToneStyle::New})
+            CHECK_EQ(s8(telex::placeTone(u(same), style)), same);
+}
+
+std::string swiped(Setup &s, const std::string &text, const std::string &letters);
+
+void testNewTones()
+{
+    if (!std::ifstream(dictDir + "/vi.pfd"))
+        return;
+    EngineParams p;
+    p.strength = Strength::Normal;
+    p.corrector.completions = true;
+    Setup vi({"vi"});
+    vi.engine.setParams(p);
+    vi.engine.startText(U"rất ");
+    CHECK_EQ(vi.space("hoaf"), "hòa");
+    CHECK_EQ(vi.space("khoer"), "khỏe");
+    // The other style in the text: the same words, left as they are.
+    CHECK(vi.type("hoà").typedIsWord);
+    CHECK_EQ(vi.space("hoà"), "hoà");
+    CHECK_EQ(vi.space("Thuỷ"), "Thuỷ");
+    const auto bar = [&vi](const std::string &typed) {
+        std::string out;
+        for (const Suggestion &s : vi.type(typed).suggestions)
+            out += s8(s.word) + " ";
+        return out;
+    };
+    CHECK_EQ(bar("hoà"), bar("hòa"));
+    const auto next = [&vi](const std::u32string &before) {
+        std::string out;
+        for (const Suggestion &s : vi.engine.predict(before))
+            out += s8(s.word) + " ";
+        return out;
+    };
+    CHECK_EQ(next(U"sức khoẻ "), next(U"sức khỏe "));
+    CHECK(next(U"sức ").find("khỏe ") != std::string::npos);
+    const auto after = [&vi](const std::u32string &before) {
+        vi.engine.startText(before);
+        std::string out;
+        for (const Suggestion &s : vi.type("m").suggestions)
+            out += s8(s.word) + " " + std::to_string(s.cost) + " ";
+        return out;
+    };
+    CHECK_EQ(after(U"sức khoẻ "), after(U"sức khỏe "));
+    Setup both({"en", "vi"});
+    const auto weight = [&both](const std::u32string &text) {
+        both.engine.startText(text);
+        return both.engine.tracker().weights()[1];
+    };
+    CHECK(weight(U"hoá khoẻ thuỷ ") == weight(U"hóa khỏe thủy ") && weight(U"hoá khoẻ thuỷ ") > 0.9);
+    vi.engine.startText(U"rất ");
+    // Learned as one word, whatever the style.
+    Learned learned;
+    vi.engine.learn(learned, U"rất ", U"khoẻ");
+    vi.engine.learn(learned, U"rất ", U"khỏe");
+    CHECK(learned.language("vi")->words.size() == 1);
+    vi.engine.learn(learned, U"sức khoẻ ", U"tốt");
+    CHECK(learned.language("vi")->next.count(U"khỏe") == 1);
+    CHECK(!learned.isLearnedNew(U"khoẻ"));
+    for (int i = 0; i < 20; ++i)
+        vi.engine.learn(learned, U"rất ", U"khoẻ");
+
+    p.newTones = true;
+    vi.engine.setParams(p);
+    vi.engine.setLearned(&learned);
+    vi.engine.startText(U"rất ");
+    CHECK_EQ(vi.space("hoaf"), "hoà");
+    CHECK_EQ(vi.space("Khoer"), "Khoẻ");
+    CHECK_EQ(vi.space("quys"), "quý");
+    CHECK_EQ(vi.space("hoangf"), "hoàng");
+    CHECK_EQ(vi.space("hòa"), "hòa");   // typed so, or in the text already
+    CHECK(next(U"sức ").find("khoẻ ") != std::string::npos);
+    CHECK_EQ(next(U"rất ").substr(0, 7), "khoẻ ");   // ẻ: three bytes
+    CHECK_EQ(swiped(vi, "rất ", "khoe"), "khoẻ");
+    vi.engine.setLearned(nullptr);
+    vi.engine.startText(U"rất ");
+    CHECK_EQ(vi.space("ban"), "ban");
+    vi.engine.typedAs(U"khoe", U"khoẻ");   // no tones typed, twice
+    vi.engine.typedAs(U"khoe", U"khoẻ");
+    CHECK_EQ(vi.space("ban"), "bận");
+
+    // Another language's words are not Vietnamese ones.
+    Setup fr({"fr", "vi"});
+    fr.engine.setParams(p);
+    fr.engine.startText({}, {1.0, 0.1});
+    CHECK_EQ(fr.space("Noé"), "Noé");
+    CHECK(fr.type("Noé").typedIsWord);
+    Setup es({"es", "vi"});
+    es.engine.setParams(p);
+    const auto typedIn = [&es](const std::vector<double> &prior) {
+        es.engine.startText({}, prior);
+        const Result r = es.type("toé");
+        for (const Suggestion &s : r.suggestions)
+            CHECK(s.word != U"toé");
+        CHECK(r.autocorrect < 0);
+        return s8(r.typed);
+    };
+    CHECK_EQ(typedIn({1.0, 0.1}), "toé");
+    CHECK_EQ(typedIn({0.1, 1.0}), "tóe");
+    Setup pt({"pt_BR", "vi"});
+    pt.engine.setParams(p);
+    pt.engine.startText(U"ele ", {1.0, 0.1});
+    CHECK_EQ(pt.space("compoe"), "compõe");      // no Vietnamese tone to move
+    learned = Learned();
+    fr.engine.learn(learned, {}, U"Chloé");
+    fr.engine.learn(learned, {}, U"Xoé");       // no word in either style
+    CHECK(learned.language("fr")->words.count(U"chloé") && learned.language("fr")->words.count(U"xoé"));
+}
+
 void testTelex()
 {
     if (!std::ifstream(dictDir + "/vi.pfd"))
@@ -1608,6 +1732,8 @@ int main(int argc, char **argv)
     testLearnedEngine();
     testSwipe();
     testForms();
+    testTonePlacement();
+    testNewTones();
     testTelex();
     if (failures)
         std::printf("%d check(s) failed\n", failures);

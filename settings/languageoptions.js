@@ -11,7 +11,7 @@
 //   values       the first is the default
 //   text         function(value, name): name(code) is a language's name
 //   describe     function(value, typed, name), under the chosen one: typed
-//                are the alphabet's languages that are on
+//                are the alphabet's languages that are on (optional)
 function options() {
     return [
         // The layout's rows: one language's, or automatic (one language on:
@@ -36,6 +36,14 @@ function options() {
             "key": "space-before-punctuation",
             "label": qsTr("Space before ! ? : ;"),
             "description": qsTr("In French text, keeps the space after a picked suggestion")
+        },
+        {
+            "language": "vi",
+            "key": "tone-placement",
+            //: Vietnamese: on which vowel of a word the tone mark is written
+            "label": qsTr("Tone placement"),
+            "values": ["old", "new"],
+            "text": function(value) { return value === "new" ? "hoà, thuỷ" : "hòa, thủy" }
         }
     ]
 }

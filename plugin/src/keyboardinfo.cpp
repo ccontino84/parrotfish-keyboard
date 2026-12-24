@@ -95,7 +95,8 @@ QStringList KeyboardInfo::settingKeys()
             QStringLiteral("key-fill"), QStringLiteral("key-border"), QStringLiteral("accent-tint"),
             QStringLiteral("long-press-hint"),
             QStringLiteral("automatic-capitals"), QStringLiteral("double-space-period"),
-            QStringLiteral("space-before-punctuation"), QStringLiteral("replace-emoticons"), QStringLiteral("voice")};
+            QStringLiteral("space-before-punctuation"), QStringLiteral("tone-placement"),
+            QStringLiteral("replace-emoticons"), QStringLiteral("voice")};
 }
 
 QString KeyboardInfo::diagnostics() const

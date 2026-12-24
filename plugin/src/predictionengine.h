@@ -48,6 +48,8 @@ class PredictionEngine : public QAbstractListModel
     Q_PROPERTY(double confidence READ confidence NOTIFY leadingLanguageChanged)
     // Autocorrect strength: "off", "gentle", "normal" or "strong".
     Q_PROPERTY(QString strength READ strength WRITE setStrength NOTIFY strengthChanged)
+    // Vietnamese words with their tone as in hoà, thuỷ, not hòa, thủy.
+    Q_PROPERTY(bool newTones READ newTones WRITE setNewTones NOTIFY newTonesChanged)
     // For the slips.log header: the layout's settings, e.g. "QWERTY portrait
     // height=90" (no spaces inside a setting).
     Q_PROPERTY(QString slipsConfig READ slipsConfig WRITE setSlipsConfig NOTIFY slipsConfigChanged)
@@ -92,6 +94,8 @@ public:
     void setRememberedLanguage(const QString &language);
     QString strength() const { return m_strength; }
     void setStrength(const QString &strength);
+    bool newTones() const { return m_newTones; }
+    void setNewTones(bool on);
     bool capitals() const { return m_capitals; }
     void setCapitals(bool on);
     QString autocorrection() const { return m_autocorrection; }
@@ -174,6 +178,7 @@ signals:
     void leadingLanguageChanged();
     void dictionaryProblemChanged();
     void strengthChanged();
+    void newTonesChanged();
     void capitalsChanged();
     void rememberedLanguageChanged();
     void slipsConfigChanged();
@@ -208,6 +213,7 @@ private:
     QString m_remembered;
     QStringList m_items;
     QString m_strength = QStringLiteral("normal");
+    bool m_newTones = false;
     bool m_capitals = true;
     QString m_autocorrection;
     // (language, lowercase typed word) → undos in a row

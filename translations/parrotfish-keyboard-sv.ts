@@ -965,5 +965,10 @@
         <source>In French text, keeps the space after a picked suggestion</source>
         <translation>Behåller i fransk text blanksteget efter ett valt förslag</translation>
     </message>
+    <message>
+        <source>Tone placement</source>
+        <extracomment>Vietnamese: on which vowel of a word the tone mark is written</extracomment>
+        <translation>Tontecknets placering</translation>
+    </message>
 </context>
 </TS>

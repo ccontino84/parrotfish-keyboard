@@ -18,7 +18,8 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   QWERTZ and AZERTY keyboards. Type it in Telex: `tieengs` stays in the
   field, the bar shows *tiếng*, and Space writes it (with autocorrect off,
   only a tap in the bar does). Without the marks the keyboard guesses
-  them, less surely. The language keys are ê ô ư đ ơ.
+  them, less surely. The language keys are ê ô ư đ ơ. *Tone placement*,
+  under Vietnamese while it is on, chooses *hòa, thủy* or *hoà, thuỷ*.
 
 ### Improved
 

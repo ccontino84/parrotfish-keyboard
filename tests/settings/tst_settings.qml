@@ -552,6 +552,15 @@ Item {
             row(p, "it").clicked(null)
             verify(byLabel(p, "For it") === null, "off again")
             p.destroy()
+            var vietnamese = LanguageOptions.options().filter(function(o) { return o.language === "vi" })[0]
+            var tones = load("LanguageOption.qml", {"option": vietnamese})
+            var placement = byLabel(tones, "Tone placement")
+            compare(placement.texts, ["hòa, thủy", "hoà, thuỷ"])
+            compare([placement.currentIndex, placement.description], [0, ""])
+            Dconf.values = {"/apps/parrotfish-keyboard/tone-placement": "new"}
+            compare(placement.currentIndex, 1)
+            tones.destroy()
+            Dconf.values = {}
             var french = LanguageOptions.options().filter(function(o) { return o.language === "fr" })[0]
             var o = load("LanguageOption.qml", {"option": french})
             var space = byLabel(o, "Space before ! ? : ;")

@@ -32,9 +32,9 @@ Loader {
             label: loader.option.label
             values: loader.option.values
             texts: values.map(function(value) { return loader.option.text(value, loader.languageName) })
-            descriptions: values.map(function(value) {
+            descriptions: loader.option.describe ? values.map(function(value) {
                 return loader.option.describe(value, loader.typed, loader.languageName)
-            })
+            }) : null
         }
     }
 }

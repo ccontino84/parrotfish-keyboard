@@ -420,6 +420,11 @@ Item {
             compare(type("duoc "), "được ")
             compare(type("ban "), "bạn ", "tones left out: the likelier word")
             compare(type("nguowif dduwowcj ban "), "người được ban ", "typed again")
+            compare(type("hoaf thuyr "), "hòa thủy ")
+            Dconf.values = { "/apps/parrotfish-keyboard/languages": "vi",
+                             "/apps/parrotfish-keyboard/tone-placement": "new",
+                             "/apps/parrotfish-keyboard/autocorrect": "normal" }
+            compare(type("hoaf thuyr quys "), "hoà thuỷ quý ")
             Dconf.values = { "/apps/parrotfish-keyboard/languages": "en",
                              "/apps/parrotfish-keyboard/autocorrect": "normal" }
         }

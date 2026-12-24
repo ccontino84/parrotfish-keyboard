@@ -114,25 +114,61 @@ Engine::Context Engine::parseContext(const std::u32string &textBefore)
     return ctx;
 }
 
+std::u32string Engine::asStored(const std::u32string &word) const
+{
+    std::u32string old = telex::placeTone(word, telex::ToneStyle::Old);
+    if (old == word)
+        return word;
+    const std::vector<double> &w = m_tracker.weights();
+    for (size_t i = 0; i < m_dicts.size(); ++i) {
+        if (!m_dicts[i]->telex() || !m_dicts[i]->find(old))
+            continue;
+        for (size_t k = 0; k < m_dicts.size(); ++k)   // toé in Spanish text
+            if (k != i && w[k] >= w[i] && knownIn(k, word))
+                return word;
+        return old;
+    }
+    return word;
+}
+
+std::u32string Engine::asWritten(const std::u32string &word) const
+{
+    if (m_params.newTones)
+        for (const auto &d : m_dicts)
+            if (d->telex() && d->find(word))   // not Portuguese põe
+                return telex::placeTone(word, telex::ToneStyle::New);
+    return word;
+}
+
 void Engine::startText(const std::u32string &textBefore, const std::vector<double> &prior)
 {
     m_context = parseContext(textBefore);
+    m_context.prev = asStored(m_context.prev);
     m_tracker.reset(prior);
     const std::vector<std::u32string> ws = words(textBefore);
     m_textWords = ws.size();
     for (const std::u32string &w : ws)
-        m_tracker.observe(w);
+        m_tracker.observe(asStored(w));
 }
 
 void Engine::commit(const std::u32string &word)
 {
     ++m_textWords;
-    m_tracker.observe(word);
+    m_tracker.observe(asStored(word));
 }
 
 Result Engine::process(const std::vector<Tap> &taps) const
 {
-    return decide(search(taps), m_params);
+    Result r = decide(search(taps), m_params);
+    std::u32string typed;
+    for (const Tap &t : taps)
+        typed.push_back(t.upper ? utf8::toUpper(t.ch) : t.ch);
+    for (Suggestion &s : r.suggestions) {
+        const std::u32string written = asWritten(s.word);
+        if (written != typed)   // tóe beside Spanish toé
+            s.word = written;
+    }
+    return r;
 }
 
 bool Engine::swapped(const std::u32string &typed, const std::u32string &word) const
@@ -174,7 +210,7 @@ std::vector<Suggestion> Engine::predict(const std::u32string &textBefore, size_t
     if (ctx.insideWord)
         return {};   // the cursor is right after a word
     const bool sentenceStart = ctx.sentenceStart;
-    const std::u32string &prev = ctx.prev;
+    const std::u32string prev = asStored(ctx.prev);
 
     const std::vector<double> &w = m_tracker.weights();
     struct Scored { std::u32string word; std::u32string key; double score; double best; };
@@ -209,7 +245,7 @@ std::vector<Suggestion> Engine::predict(const std::u32string &textBefore, size_t
         if (out.size() >= max)
             break;
         Suggestion sug;
-        sug.word = s.word;
+        sug.word = asWritten(s.word);
         if (sentenceStart && capitals && !sug.word.empty())
             sug.word[0] = utf8::toUpper(sug.word[0]);
         sug.cost = -std::log(s.score);
@@ -293,13 +329,17 @@ std::vector<std::pair<std::u32string, double>> Engine::nextWords(size_t i, bool 
 
 bool Engine::isKnown(const std::u32string &word) const
 {
-    const std::u32string key = lower(word);
-    for (const auto &d : m_dicts) {
-        const uint32_t node = d->find(word);
-        if (node ? !(d->attributes(node) & format::AttrMisspelling) : d->isWordForm(key))
+    for (size_t i = 0; i < m_dicts.size(); ++i)
+        if (knownIn(i, word))
             return true;
-    }
     return false;
+}
+
+bool Engine::knownIn(size_t i, const std::u32string &word) const
+{
+    const Dictionary &d = *m_dicts[i];
+    const uint32_t node = d.find(word);
+    return node ? !(d.attributes(node) & format::AttrMisspelling) : d.isWordForm(lower(word));
 }
 
 std::u32string Engine::previousWord(const std::u32string &textBefore)
@@ -308,14 +348,15 @@ std::u32string Engine::previousWord(const std::u32string &textBefore)
     return ctx.sentenceStart ? std::u32string() : ctx.prev;
 }
 
-void Engine::learn(Learned &learned, const std::u32string &textBefore, const std::u32string &word,
+void Engine::learn(Learned &learned, const std::u32string &textBefore, const std::u32string &committed,
                    const std::string &language) const
 {
     const int lead = m_tracker.leading();
-    if ((lead < 0 && language.empty()) || word.empty())
+    if ((lead < 0 && language.empty()) || committed.empty())
         return;
+    const std::u32string word = asStored(committed);
     const Context ctx = parseContext(textBefore);
-    const std::u32string prev = ctx.sentenceStart ? std::u32string() : ctx.prev;
+    const std::u32string prev = ctx.sentenceStart ? std::u32string() : asStored(ctx.prev);
     const std::string in = language.empty() ? this->language(static_cast<size_t>(lead)) : language;
     const bool known = isKnown(word);
     const int dict = languageIndex(in);
@@ -341,8 +382,9 @@ bool Engine::readsAs(const std::u32string &typed, const std::u32string &word, ui
     return marks->wrong == 0;
 }
 
-void Engine::typedAs(const std::u32string &typed, const std::u32string &word)
+void Engine::typedAs(const std::u32string &typed, const std::u32string &committed)
 {
+    const std::u32string word = asStored(committed);
     const int lead = m_tracker.leading();
     telex::Spelling letters, spelling;
     telex::Difference marks;

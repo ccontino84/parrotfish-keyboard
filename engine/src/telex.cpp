@@ -151,6 +151,38 @@ char32_t compose(const Letter &letter, Tone tone)
     return letter.base;
 }
 
+std::u32string placeTone(const std::u32string &word, ToneStyle style)
+{
+    const size_t n = word.size();
+    if (n < 2)
+        return word;
+    Letter first, second;
+    Tone onFirst, onSecond;
+    if (!splitLetter(utf8::toLower(word[n - 2]), &first, &onFirst)
+            || !splitLetter(utf8::toLower(word[n - 1]), &second, &onSecond)
+            || first.mark != Mark::None || second.mark != Mark::None
+            || !((first.base == U'o' && (second.base == U'a' || second.base == U'e'))
+                 || (first.base == U'u' && second.base == U'y')))
+        return word;
+    if (n > 2) {   // quý: u belongs to q; ngoéo's kind has no second style
+        Letter before;
+        Tone tone;
+        if (!splitLetter(utf8::toLower(word[n - 3]), &before, &tone) || isVowel(before.base) || before.base == U'q')
+            return word;
+    }
+    const Tone from = style == ToneStyle::Old ? onSecond : onFirst;
+    if (from == Tone::None || (onFirst != Tone::None && onSecond != Tone::None))
+        return word;
+    std::u32string out = word;
+    const auto put = [&out](size_t i, const Letter &letter, Tone tone) {
+        const char32_t c = compose(letter, tone);
+        out[i] = utf8::isUpper(out[i]) ? utf8::toUpper(c) : c;
+    };
+    put(n - 2, first, style == ToneStyle::Old ? from : Tone::None);
+    put(n - 1, second, style == ToneStyle::Old ? Tone::None : from);
+    return out;
+}
+
 bool read(const std::u32string &typed, Reading *out)
 {
     *out = Reading();

@@ -472,6 +472,16 @@ void PredictionEngine::setStrength(const QString &strength)
     applyParams();
 }
 
+void PredictionEngine::setNewTones(bool on)
+{
+    flush();
+    if (on == m_newTones)
+        return;
+    m_newTones = on;
+    emit newTonesChanged();
+    applyParams();
+}
+
 void PredictionEngine::setCapitals(bool on)
 {
     if (on == m_capitals)
@@ -489,6 +499,7 @@ void PredictionEngine::applyParams()
                     : m_strength == QLatin1String("gentle") ? parrotfish::Strength::Gentle
                     : m_strength == QLatin1String("strong") ? parrotfish::Strength::Strong
                                                             : parrotfish::Strength::Normal;
+    params.newTones = m_newTones;
     m_engine.setParams(params);
     m_results.clear();
     m_layoutKeys = false;          // the handler passes the keys again

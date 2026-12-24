@@ -37,6 +37,12 @@ bool spell(const std::u32string &word, Spelling *out);
 // The letter as written.
 char32_t compose(const Letter &letter, Tone tone = Tone::None);
 
+// The tone of a final oa, oe or uy: on its first vowel (hòa, thủy: the old
+// style, the dictionary's) or on its second (hoà, thuỷ). Other words are
+// written alike in both.
+enum class ToneStyle : unsigned char { Old, New };
+std::u32string placeTone(const std::u32string &word, ToneStyle style);
+
 // What typed letters spell, read as Telex; Vietnamese letters with a key of
 // their own may be among them.
 struct Reading {

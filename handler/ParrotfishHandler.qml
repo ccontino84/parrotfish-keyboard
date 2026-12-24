@@ -154,6 +154,7 @@ InputHandler {
         languages: languagesConfig.value
         script: inputHandler._script
         strength: strengthConfig.value
+        newTones: tonePlacementConfig.value === "new"
         capitals: (!keyboard.layout || keyboard.layout.automaticCapitals !== false) && !fieldWriter.maybeTerminal()
         learning: learningConfig.value
         // A field can ask not to be learned from (the settings' preview); what
@@ -171,6 +172,7 @@ InputHandler {
         onLeadingLanguageChanged: inputHandler._updateSpacebar()
         // New parameters reset the engine: pass the keys again.
         onStrengthChanged: inputHandler._probeLayout = null
+        onNewTonesChanged: inputHandler._probeLayout = null
     }
 
     ConfigurationValue {
@@ -238,6 +240,12 @@ InputHandler {
         id: strengthConfig
         key: "/apps/parrotfish-keyboard/autocorrect"   // off, gentle, normal, strong
         defaultValue: "normal"
+    }
+
+    ConfigurationValue {
+        id: tonePlacementConfig
+        key: "/apps/parrotfish-keyboard/tone-placement"   // old (hòa), new (hoà)
+        defaultValue: "old"
     }
 
     onSelect: {

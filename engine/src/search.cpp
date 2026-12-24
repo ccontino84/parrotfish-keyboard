@@ -55,6 +55,11 @@ Searched Engine::search(const std::vector<Tap> &taps) const
     out.taps = taps;
     for (const Tap &t : taps)
         out.typed.push_back(t.upper ? utf8::toUpper(t.ch) : t.ch);
+    const std::u32string stored = asStored(out.typed);
+    for (size_t i = 0; i < stored.size(); ++i)
+        if (stored[i] != out.typed[i])
+            out.taps[i].ch = utf8::toLower(stored[i]);
+    out.typed = stored;
     if (taps.empty() || m_dicts.empty() || taps.size() > internal::MaxTaps)
         return out;
     out.searched = true;
@@ -484,13 +489,13 @@ std::vector<std::u32string> Engine::swipe(const std::vector<SwipePoint> &path, s
                      [](const SwipeDecoder::Match &a, const SwipeDecoder::Match &b) { return a.cost < b.cost; });
     std::vector<std::u32string> out, keys;
     for (const SwipeDecoder::Match &m : found) {
-        const std::u32string key = lower(m.word);
         if (out.size() == max)
             break;
+        const std::u32string word = asWritten(m.word), key = lower(word);
         if (std::find(keys.begin(), keys.end(), key) != keys.end())
             continue;
         keys.push_back(key);
-        out.push_back(m.word);
+        out.push_back(word);
     }
     return out;
 }

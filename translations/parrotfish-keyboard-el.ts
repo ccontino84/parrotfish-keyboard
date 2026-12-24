@@ -965,5 +965,10 @@
         <source>In French text, keeps the space after a picked suggestion</source>
         <translation>Σε γαλλικό κείμενο, κρατά το διάστημα μετά από μια επιλεγμένη πρόταση</translation>
     </message>
+    <message>
+        <source>Tone placement</source>
+        <extracomment>Vietnamese: on which vowel of a word the tone mark is written</extracomment>
+        <translation>Θέση του τόνου</translation>
+    </message>
 </context>
 </TS>

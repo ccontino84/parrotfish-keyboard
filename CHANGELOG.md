@@ -28,6 +28,8 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   still has it.
 - A small arrow at the bar's right end shows that there are more
   suggestions.
+- After a drag from Backspace, the paste button stays in the bar beside the
+  deleted text, which now reaches the emoji button.
 - Chinese can be switched off in *Typing languages*, as every other
   language: *Auto (拼音)* then types the letters as they are.
 - *Space before ! ? : ;* is now in *Typing languages*, under French while

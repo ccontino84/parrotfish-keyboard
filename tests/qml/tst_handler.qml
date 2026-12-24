@@ -2262,7 +2262,9 @@ Item {
         function test_dragRestore() {
             MInputMethodQuick.insertsCommits = true
             context("We said hello, world")
+            keyboard.expandedPaste = true
             verify(handler.dragBegin())
+            compare(keyboard.expandedPaste, false, "as after a key")
             handler.deleteDrag.mark(2)
             handler.deleteDrag.end()
             compare(MInputMethodQuick.surroundingText, "We said ")

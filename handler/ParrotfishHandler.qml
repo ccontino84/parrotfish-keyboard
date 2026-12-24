@@ -416,6 +416,8 @@ InputHandler {
             : predictionEngine.dictionaryProblem === "none" ? qsTr("Add a language in Settings")
             : predictionEngine.dictionaryProblem === "off" ? qsTr("Turn on a language in Settings")
                                                              : qsTr("Update languages in Settings")
+    // In an empty field the hint takes the suggestions' place.
+    readonly property bool _hintFirst: _dictionaryHint !== "" && _emptyField && !deleteDrag.offering
     DeleteDrag {
         id: deleteDrag
         active: inputHandler.active
@@ -442,6 +444,7 @@ InputHandler {
         if (!active || voiceActive || !FieldText.draggable(MInputMethodQuick) || fieldWriter.maybeTerminal())
             return false
         _leaveField()   // a plain word (Android apps) is text in the field
+        keyboard.expandedPaste = false
         return deleteDrag.begin(_textBeforeWord(), preedit, repeated === true)
     }
 
@@ -1121,6 +1124,7 @@ InputHandler {
     function startVoice() {
         if (Voice.state !== "off" || !Voice.available)
             return
+        deleteDrag.stop()
         if (preedit !== "")
             commit(preedit)
         _voiceBefore = _currentTextBefore()
@@ -1600,7 +1604,7 @@ InputHandler {
                 anchors { left: parent.left; right: emojiButton.left; top: parent.top; bottom: parent.bottom }
                 visible: inputHandler._dictionaryHint !== "" && !inputHandler.voiceActive
                          && (inputHandler._emptyField || predictionList.count === 0)
-                         && !deleteBar.covering
+                         && !deleteBar.covering && !inputHandler.deleteDrag.offering
                 warning: predictionEngine.dictionaryProblem === "unusable"
                 text: inputHandler._dictionaryHint
             }
@@ -1609,10 +1613,11 @@ InputHandler {
                 id: predictionList
 
                 visible: !inputHandler.voiceActive && !deleteBar.covering
-                         && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)
+                         && !inputHandler._hintFirst
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: emojiButton.left }
                 endArrow: true
                 handler: inputHandler
+                drag: inputHandler.deleteDrag
                 model: inputHandler.showApplicationSuggestions ? suggestionModel: predictionEngine
                 canRemove: inputHandler.showApplicationSuggestions
                            && !!MInputMethodQuick.extensions.autoFillCanRemove
@@ -1657,7 +1662,7 @@ InputHandler {
                 anchors.fill: parent
                 visible: inputHandler._dictionaryHint !== "" && !inputHandler.voiceActive
                          && (inputHandler._emptyField || verticalList.count === 0)
-                         && !deleteColumn.covering
+                         && !deleteColumn.covering && !inputHandler.deleteDrag.offering
                 stacked: true
                 warning: predictionEngine.dictionaryProblem === "unusable"
                 text: inputHandler._dictionaryHint
@@ -1669,8 +1674,9 @@ InputHandler {
 
                 anchors.fill: parent
                 visible: !inputHandler.voiceActive && !deleteColumn.covering
-                         && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)
+                         && !inputHandler._hintFirst
                 handler: inputHandler
+                drag: inputHandler.deleteDrag
                 model: inputHandler.showApplicationSuggestions ? suggestionModel: predictionEngine
                 canRemove: inputHandler.showApplicationSuggestions
                         && !!MInputMethodQuick.extensions.autoFillCanRemove

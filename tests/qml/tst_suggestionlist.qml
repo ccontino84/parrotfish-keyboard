@@ -43,8 +43,20 @@ Item {
         function select(text, index) {}
     }
 
+    // A handler's DeleteDrag after a drag.
+    QtObject {
+        id: deleteDrag
+        readonly property bool offering: offer !== ""
+        property string offer
+        property var offerSteps: []
+        property int restored: 0
+        function oneLine(text) { return text }
+        function restore() { ++restored; offer = "" }
+    }
+
     SuggestionList {
         id: bar
+        drag: deleteDrag
         anchors { left: parent.left; right: parent.right; rightMargin: 180 }
         y: 400; height: 140
         endArrow: true
@@ -53,6 +65,7 @@ Item {
     }
     SuggestionList {
         id: column
+        drag: deleteDrag
         y: 550; width: 300; height: 400
         stacked: true
         handler: handler
@@ -155,6 +168,8 @@ Item {
             keyboard._pasteDisabled = false
             ClipboardHistory.clear()
             Clipboard.text = ""
+            deleteDrag.offer = ""
+            deleteDrag.restored = 0
             handler.pasted = []
             suggest([])
             keyboard.expandedPaste = false
@@ -179,6 +194,73 @@ Item {
             verify(!label(bar, "three"))
             suggest([])
             compare(buttonAt(bar), 0, "none again")
+        }
+
+        // After a drag from Backspace: the deleted text in the suggestions'
+        // place, from the paste button to the bar's end.
+        function offerItem(list) {
+            return find(list.contentItem, function(i) { return i.offering !== undefined })
+        }
+        function offerEdges(list) {
+            var item = offerItem(list), p = item.mapToItem(list, 0, 0)
+            return list.stacked ? [Math.round(p.y), Math.round(p.y + item.height)]
+                                : [Math.round(p.x), Math.round(p.x + item.width)]
+        }
+        function offer(steps) {
+            deleteDrag.offerSteps = steps
+            deleteDrag.offer = steps.join("")
+            wait(20)
+        }
+        function test_deletedTextBesideTheClipboard() {
+            var many = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa"]
+            suggest(many)
+            offer(["one ", "two"])
+            compare(offerEdges(bar), [0, bar.width], "nothing copied: all of the bar")
+            compare(offerEdges(column), [0, column.height])
+            offer([])
+            copy("older"); copy("newer")
+            keyboard.expandedPaste = false
+            suggest(many); suggest(many)   // the column's button is out of sight
+            offer(["a long text that was deleted ", "and does not fit in the bar ", "beside the paste button ", "at all"])
+            verify(button(bar).visible && button(column).visible)
+            compare(buttonAt(bar), 0)
+            compare(buttonAt(column), 0, "the button is back")
+            compare(offerEdges(bar), [Math.round(button(bar).width), bar.width])
+            compare(offerEdges(column), [Math.round(button(column).height), column.height])
+            var text = find(offerItem(bar), function(i) { return i.text === deleteDrag.offer })
+            var end = text.mapToItem(bar, text.width, 0).x
+            compare(Math.round(end), Math.round(bar.width - 2 * Theme.paddingSmall), "up to the emoji button")
+            verify(!find(bar, function(i) { return i.text === "alpha" && i.visible }), "no suggestions")
+            wait(150)   // the arrow fades
+            verify(!find(root, function(i) { return i.rotation === -90 && i.visible }), "nothing more to the right")
+            pull(bar, 500, 400)
+            verify(buttonAt(bar) > 100, "pulled by the offer: the older entries")
+            compare(deleteDrag.restored, 0)
+            keyboard.expandedPaste = false
+            wait(20)
+            mouseClick(button(bar))
+            compare(handler.pasted, ["newer"])
+            mouseClick(offerItem(bar))
+            compare(deleteDrag.restored, 1)
+            wait(20)
+            verify(find(bar, function(i) { return i.text === "alpha" && i.visible }), "the suggestions again")
+            compare(buttonAt(bar), 0)
+        }
+
+        // A slow field shows a drag's end only later: the bar stays under the finger.
+        function test_offerDuringAPull() {
+            copy("one"); copy("two"); copy("three")
+            keyboard.expandedPaste = false
+            suggest(["alpha", "beta", "gamma"])
+            mousePress(bar, 300, 70)
+            for (var i = 1; i <= 10; ++i)
+                mouseMove(bar, 300 + 40 * i, 70, 20)
+            verify(bar.dragging)
+            var at = bar.contentX
+            offer(["deleted"])
+            fuzzyCompare(bar.contentX, at, 1)
+            mouseRelease(bar, 700, 70)
+            tryCompare(bar, "moving", false)
         }
 
         function test_pull() {

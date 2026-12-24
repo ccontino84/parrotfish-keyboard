@@ -31,8 +31,8 @@ QtObject {
     property string offer: ""
     property var offerSteps: []
     readonly property bool offering: offer !== "" && !dragging && !_finishing
-    // A preview, the hint or the offer: the views cover the suggestions.
-    readonly property bool showing: count > 0 || hinting || offering
+    // A preview or the hint: the views cover the suggestions and the clipboard.
+    readonly property bool showing: count > 0 || hinting
     // The pending text the drag deleted, and the text it left before the cursor.
     property string _offerPending: ""
     property string _offerBefore: ""

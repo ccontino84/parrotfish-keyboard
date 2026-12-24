@@ -334,6 +334,7 @@ InputHandler {
     function dragBegin(repeated) {
         if (!active || !FieldText.draggable(MInputMethodQuick))
             return false
+        keyboard.expandedPaste = false
         return deleteDrag.begin(FieldText.before(MInputMethodQuick), engine.composing ? _shownPreedit : "", repeated === true)
     }
 
@@ -434,7 +435,7 @@ InputHandler {
             BarHint {
                 anchors { left: parent.left; right: gridButton.left; top: parent.top; bottom: parent.bottom }
                 visible: inputHandler._problemHint !== "" && candidateList.count === 0
-                         && !deleteBar.covering
+                         && !deleteBar.covering && !inputHandler.deleteDrag.offering
                 warning: engine.problem !== "nodata"
                 text: inputHandler._problemHint
             }
@@ -445,6 +446,7 @@ InputHandler {
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: gridButton.left }
                 visible: !deleteBar.covering
                 handler: inputHandler
+                drag: inputHandler.deleteDrag
                 model: engine
                 delegate: PredictionDelegate { candidates: true; highlightFirst: engine.composing }
 
@@ -472,7 +474,7 @@ InputHandler {
             BarHint {
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: verticalGridButton.top }
                 visible: inputHandler._problemHint !== "" && verticalList.count === 0
-                         && !deleteColumn.covering
+                         && !deleteColumn.covering && !inputHandler.deleteDrag.offering
                 stacked: true
                 warning: engine.problem !== "nodata"
                 text: inputHandler._problemHint
@@ -494,6 +496,7 @@ InputHandler {
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: verticalGridButton.top }
                 visible: !deleteColumn.covering
                 handler: inputHandler
+                drag: inputHandler.deleteDrag
                 model: engine
                 delegate: PredictionColumnDelegate {
                     height: geometry.keyHeightLandscape

@@ -13,6 +13,9 @@ FieldWriter 1.0 FieldWriter.qml
 DeleteDrag 1.0 DeleteDrag.qml
 DeleteBar 1.0 DeleteBar.qml
 DeleteColumn 1.0 DeleteColumn.qml
+DeleteLines 1.0 DeleteLines.qml
+DeleteOffer 1.0 DeleteOffer.qml
+DeletedText 1.0 DeletedText.qml
 PredictionItem 1.0 PredictionItem.qml
 BarDivider 1.0 BarDivider.qml
 BarArrow 1.0 BarArrow.qml

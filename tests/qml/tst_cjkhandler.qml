@@ -525,7 +525,9 @@ Item {
             MInputMethodQuick.insertsCommits = true
             setField("我说你好", 4)
             MInputMethodQuick.sentKeys = []
+            keyboard.expandedPaste = true
             verify(handler.dragBegin())
+            compare(keyboard.expandedPaste, false, "as after a key")
             handler.deleteDrag.mark(3)
             compare(handler.deleteDrag.marked, "说你好")
             compare(MInputMethodQuick.surroundingText, "我")

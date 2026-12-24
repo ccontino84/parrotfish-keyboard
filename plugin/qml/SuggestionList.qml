@@ -9,7 +9,8 @@
 // Changes: it rests at the paste button, the older clipboard entries before
 // it; pulling it shows them; our delegates. A ListView goes back to its
 // start when its content changes, so a Flickable scrolls: the clipboard is
-// in its margin, the ListView its content.
+// in its margin, the ListView its content. After a drag from Backspace, what
+// it deleted takes the suggestions' place (DeleteOffer).
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import com.meego.maliitquick 1.0
@@ -21,6 +22,7 @@ SilicaFlickable {
     property bool stacked
     property Item handler
     property bool canRemove
+    property alias drag: deleteOffer.drag   // the handler's DeleteDrag, if any
     property bool endArrow   // to the suggestions out of sight; the column cuts its last row instead
     property alias model: list.model
     property alias delegate: list.delegate
@@ -32,7 +34,7 @@ SilicaFlickable {
     // 0 is where the suggestions start.
     readonly property real _position: stacked ? contentY : contentX
     readonly property real _size: stacked ? height : width
-    readonly property real _suggestions: stacked ? list.contentHeight : list.contentWidth
+    readonly property real _suggestions: deleteOffer.offering ? 0 : stacked ? list.contentHeight : list.contentWidth
     readonly property real _rest: {
         var button = -clipboard.buttonLength
         return _pastButton ? Math.max(button, Math.min(0, _suggestions - _size)) : button
@@ -202,8 +204,20 @@ SilicaFlickable {
                 }
             }
 
+            // As long as the bar has room beside the paste button.
+            DeleteOffer {
+                id: deleteOffer
+
+                width: view.contentWidth
+                height: view.contentHeight
+                stacked: view.stacked
+                onOfferingChanged: if (!view.dragging) view.toRest()
+            }
+
             ListView {
                 id: list
+
+                visible: !deleteOffer.offering
 
                 // What the delegates use.
                 readonly property Item handler: view.handler

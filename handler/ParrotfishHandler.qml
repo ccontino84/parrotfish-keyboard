@@ -1668,7 +1668,7 @@ InputHandler {
                 stacked: true
 
                 anchors.fill: parent
-                visible: !deleteColumn.covering
+                visible: !inputHandler.voiceActive && !deleteColumn.covering
                          && !(inputHandler._dictionaryHint !== "" && inputHandler._emptyField)
                 handler: inputHandler
                 model: inputHandler.showApplicationSuggestions ? suggestionModel: predictionEngine

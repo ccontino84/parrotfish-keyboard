@@ -1,50 +1,45 @@
 # SPDX-FileCopyrightText: 2026 ccontino84
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# Hand-written: profanity and slurs that the wordlist doesn't mark. build-dict.py
-# sets their flag (AttrOffensive). Not words with an ordinary meaning too.
+# Hand-written: strong profanity and slurs; +word: also added to the wordlist;
+# -word: ordinary or mild, added too, or no longer hidden by the wordlist.
+# Read by mark_offensive() of build-dict.py.
 bagassa
++bagasses
 bitch
++bollera
 cabrona
++cabronada
 cabrons
 cabró
 cabrón
-cagada
-cagades
-cagar-la
-cagar-se
-cagat
-cagats
-cago
-caguen
-carall
-collonada
-collonades
-collonera
-collons
 cony
++conys
++fillputa
 follar
 follat
-fotre
-fotre's
-fotuda
-fotudes
-fotut
-fotuts
 fuck
 fucking
-gilipollas
-gilipolles
+malparida
++malparides
+malparit
+malparits
 marica
 maricon
++maricona
++mariconada
 mariconades
 maricons
 maricó
 maricón
++mariques
 merda
-merder
-merders
 merdes
-merdós
+meuca
+meuques
++moraca
++moraco
++negrata
++negrates
 polla
 polles
 puta
@@ -55,6 +50,11 @@ putejar
 putes
 puto
 putos
-titola
++sudaca
++sudaques
++xarnega
 xarnego
 xarnegos
++xarnegues
+-gilipollada
+-gilipollades

@@ -819,10 +819,6 @@
         <source>Suggest offensive words</source>
         <translation>Suggérer des mots offensants</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>Aussi en saisie par glissement, jamais par la correction automatique</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

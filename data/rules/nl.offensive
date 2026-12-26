@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 ccontino84
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Hand-written: strong profanity and slurs; +word: also added to the wordlist;
+# -word: ordinary or mild, added too, or no longer hidden by the wordlist.
+# Read by mark_offensive() of build-dict.py.
+bitch
++bitches
+bullshit
+flikker
+flikkers
++fuck
++fucking
+geneukt
+godverdomme
++godverdommese
+hoer
+hoeren
+hoerenjong
++hoerenzoon
+Hoerenzoon
++kankerhoer
+kankerlijer
+klootzak
+klootzakken
+kut
++kutmarokkaan
++kutmarokkanen
+kutten
++kutwijf
+Kutwijf
+lul
+neger
+negerin
+negers
+neuk
+neuken
++neuker
++neukt
++neukte
+nikker
+nikkers
++pisnicht
+shit
+slet
+sletten
++slettenbak
+spleetogen
+spleetoog
++teringlijer
++tyfuslijer
++verneuken
+verneukt
+-trutten

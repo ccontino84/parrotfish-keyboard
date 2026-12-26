@@ -25,8 +25,7 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   (*Српски*, on the Cyrillic keyboard, with its own keys: љ њ е р т з). Both
   know ekavian and ijekavian words.
 - **Suggest offensive words,** a switch in *Typing aids*, off by default:
-  with it on, the bar and swipe typing offer them too. Autocorrect never
-  changes a word into one, on or off.
+  with it on, they are treated as any other word.
 
 ### Improved
 
@@ -41,12 +40,13 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   language: *Auto (拼音)* then types the letters as they are.
 - *Space before ! ? : ;* is now in *Typing languages*, under French while
   it is on.
-- Offensive words that you typed yourself are no longer suggested or
-  corrected to either, unless *Suggest offensive words* is on.
-- The common offensive words are no longer suggested in Bulgarian, Catalan,
-  Croatian, Czech, Danish, Finnish, Greek, Norwegian, Romanian, Slovenian
-  and Ukrainian either, and fewer of them in German, Italian and Russian.
-  Update the dictionaries in *Typing languages*.
+- Only strong profanity and slurs count as offensive now, in every language.
+  Ordinary words that did (*naked* in English, *kommen* in German, *perro*
+  in Spanish), and words about the body or sex, are suggested, corrected to
+  and swiped again. Swear words the dictionaries lacked stay as you type
+  them. Update the dictionaries in *Typing languages*.
+- With *Suggest offensive words* off, an offensive word you have typed three
+  times is still suggested, but autocorrect no longer writes it for you.
 - Updated dictionaries for Greek (a few more next words), German, Spanish,
   French and Romanian (tiny corrections): update them in *Typing
   languages*.

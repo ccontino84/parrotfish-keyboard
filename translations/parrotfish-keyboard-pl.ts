@@ -821,10 +821,6 @@
         <source>Suggest offensive words</source>
         <translation>Podpowiadaj wulgarne słowa</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>Także przy pisaniu przesuwaniem, nigdy przez autokorektę</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

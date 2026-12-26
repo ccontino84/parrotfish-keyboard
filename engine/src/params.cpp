@@ -100,6 +100,7 @@ const Param Params[] = {
     {"learnedPairWeight",          false, [](EngineParams &p, double v) { p.learnedPairWeight = v; }},
     {"learnedPairK",               false, [](EngineParams &p, double v) { p.learnedPairK = v; }},
     {"suggestOffensive",           true,  [](EngineParams &p, double v) { p.suggestOffensive = v != 0; }},
+    {"ownOffensiveCount",          true,  [](EngineParams &p, double v) { p.ownOffensiveCount = v; }},
     {"pairSupportRank",            true,  [](EngineParams &p, double v) { p.pairSupportRank = static_cast<size_t>(v); }},
     {"capitalLowerCost",           false, [](EngineParams &p, double v) { p.capitalLowerCost = v; }},
     {"capitalLowerCostNouns",      false, [](EngineParams &p, double v) { p.capitalLowerCostNouns = v; }},

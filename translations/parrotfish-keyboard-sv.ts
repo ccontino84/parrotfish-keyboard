@@ -819,10 +819,6 @@
         <source>Suggest offensive words</source>
         <translation>Föreslå stötande ord</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>Även vid svepskrivning, aldrig vid autokorrigering</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

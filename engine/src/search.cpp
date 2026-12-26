@@ -446,8 +446,7 @@ void Engine::addContext(size_t i, const Searched &out, const std::vector<Tap> &t
 
 std::vector<std::u32string> Engine::swipe(const std::vector<SwipePoint> &path, size_t max, size_t *nodes) const
 {
-    SwipeParams params;
-    params.offensive = m_params.suggestOffensive;
+    const SwipeParams params;
     SwipeDecoder decoder(m_keys, path, params);
     if (nodes)
         *nodes = 0;
@@ -467,7 +466,7 @@ std::vector<std::u32string> Engine::swipe(const std::vector<SwipePoint> &path, s
         dicts.push_back(i);
         sources.push_back({m_dicts[i].get(), -std::log(w[i]), [&wordCost, i](const std::u32string &word, double logProb) {
             return wordCost(i, word, std::exp(logProb));
-        }});
+        }, [this](const std::u32string &word, uint32_t flags) { return offers(word, flags, m_params); }});
     }
     std::vector<SwipeDecoder::Match> found = decoder.search(sources);
     if (nodes)

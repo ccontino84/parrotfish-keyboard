@@ -54,8 +54,8 @@ What it adds to Jolla's keyboard:
   with `parrotfish-keyboard-languages-chinese`.
 - **Typing aids,** each one on or off: automatic capitals, a period on
   double space, emoticons replaced by their emoji, a long press that
-  selects your language's most used accent, and offensive words among the
-  suggestions. For French, a space before ! ? : ; (under French in
+  selects your language's most used accent, and offensive words treated as
+  any other. For French, a space before ! ? : ; (under French in
   *Typing languages*).
 - **Gestures,** each one on or off: a drag left from Backspace deletes
   whole words (back right brings them back, and a tap on the bar

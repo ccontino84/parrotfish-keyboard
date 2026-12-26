@@ -343,7 +343,23 @@ uint32_t Engine::offence(size_t i, const std::u32string &word) const
 bool Engine::offers(size_t i, const std::u32string &word) const
 {
     const uint32_t flags = offence(i, word);
-    return (flags & format::AttrShorthand) || format::offered(flags, m_params.suggestOffensive);
+    return (flags & format::AttrShorthand) || offers(word, flags, m_params);
+}
+
+bool Engine::offers(const std::u32string &word, uint32_t flags, const EngineParams &params) const
+{
+    if (format::offered(flags, params.suggestOffensive))
+        return true;
+    if ((flags & format::AttrShorthand) || !m_learned)
+        return false;
+    const std::u32string key = lower(word);
+    for (size_t i = 0; i < m_dicts.size(); ++i) {
+        const LearnedCache &lc = learnedCache(i);
+        const Learned::Word *lw = lc.lang ? lc.lang->word(key) : nullptr;
+        if (lw && lw->count >= params.ownOffensiveCount)
+            return true;
+    }
+    return false;
 }
 
 bool Engine::isKnown(const std::u32string &word) const

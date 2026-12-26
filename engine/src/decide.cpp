@@ -65,6 +65,21 @@ struct Engine::Decision {
                 return false;
         return true;
     }
+    // Whether `s` is what was typed: in another case, or in full Telex, unless
+    // the letters are a word (Spanish dedos: đéo).
+    bool asTyped(const Suggestion &s) const
+    {
+        telex::Difference m;
+        return lower(s.word) == typedLower
+                || (!in.wordInSomeLanguage && e.readsAs(r.typed, s.word, s.languages, &m) && m.none());
+    }
+    // `best` is an offensive word the user doesn't want written (offered),
+    // and wasn't spelled out in Telex.
+    bool offensiveFix() const
+    {
+        return !format::offered(best.attrs, p.suggestOffensive)
+                && !(telex && marks.none() && !in.wordInSomeLanguage);
+    }
     double probOf(const std::u32string &key) const
     {
         double p = 0;
@@ -142,7 +157,7 @@ Result Engine::decide(Searched in, const EngineParams &params) const
     // The language not sure yet (unsureGentle): Gentle's obvious slips are
     // still fixed, and Telex.
     const bool unsureGentle = !sure && params.unsureGentle >= 1 && r.reason == Reason::LanguageNotSure
-            && !r.typedIsWord && params.strength != Strength::Off && !(d.best.attrs & format::AttrOffensive);
+            && !r.typedIsWord && params.strength != Strength::Off && !d.offensiveFix();
     if ((!sure && !unsureGentle) || !otherLanguageAllows(d))
         return std::move(d.r);
 
@@ -249,7 +264,7 @@ bool Engine::bar(Decision &d) const
 {
     Result &r = d.r;
     for (Merged &m : d.merged) {
-        if (!format::offered(m.s.attrs, d.p.suggestOffensive) && lower(m.s.word) != d.typedLower)
+        if (!offers(m.s.word, m.s.attrs, d.p) && !d.asTyped(m.s))
             continue;
         m.s.word = applyCase(m.s.word, d.in.taps);
         if (m.s.word == r.typed)
@@ -264,10 +279,10 @@ bool Engine::bar(Decision &d) const
     }
     // Autocorrect considers complete words only: at Space the word is
     // finished, so the candidate is the best suggestion of the typed length;
-    // an offensive one stands only for itself in another case.
+    // an offensive one only if the user wants them or it is what was typed.
     for (size_t i = 0; i < r.suggestions.size() && d.candidate < 0; ++i)
-        if (d.canFix(r.suggestions[i]) && (!(r.suggestions[i].attrs & format::AttrOffensive)
-                                           || lower(r.suggestions[i].word) == d.typedLower))
+        if (d.canFix(r.suggestions[i])
+                && (format::offered(r.suggestions[i].attrs, d.p.suggestOffensive) || d.asTyped(r.suggestions[i])))
             d.candidate = static_cast<int>(i);
     if (d.candidate >= 0)
         d.telex = readsAs(r.typed, r.suggestions[d.candidate].word, r.suggestions[d.candidate].languages, &d.marks);
@@ -351,7 +366,7 @@ bool Engine::languageSure(Decision &d) const
         const double shareEqual = totalEqual > 0 ? bestEqual / totalEqual : 0;
         sure = bestEqual >= topEqual && std::min(d.r.confidence, shareEqual) >= p.firstWordShare;
     }
-    const bool offensive = d.best.attrs & format::AttrOffensive;
+    const bool offensive = d.offensiveFix();
     if (sure && !offensive && p.strength != Strength::Off)
         return true;
     d.r.reason = !sure ? Reason::LanguageNotSure : offensive ? Reason::Offensive : Reason::StrengthOff;

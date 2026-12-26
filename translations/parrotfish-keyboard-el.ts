@@ -819,10 +819,6 @@
         <source>Suggest offensive words</source>
         <translation>Πρόταση προσβλητικών λέξεων</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>Και στην πληκτρολόγηση με σύρσιμο, ποτέ στην αυτόματη διόρθωση</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

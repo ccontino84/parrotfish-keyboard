@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 ccontino84
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Hand-written: strong profanity and slurs; +word: also added to the wordlist;
+# -word: ordinary or mild, added too, or no longer hidden by the wordlist.
+# Read by mark_offensive() of build-dict.py.
++baitola
+bicha
+bichas
+boceta
++bocetas
++boiola
++boiolas
+boquete
++boquetes
++buceta
++bucetas
+caralho
++caralhos
+cu
+cus
++cuzinho
++cuzão
++cuzões
+foda
++fodas
++fodase
++fode
+foder
++fodida
++fodidas
+fodido
++fodidos
+merda
++piroca
++pirocas
+porra
+punheta
++punheteiro
+puta
+putas
++sapatona
+sapatão
+vadia
+vadias
+viado
++viados
++xoxota
+-bostas
+-cagada
+-escrota
+-otária
+-putaria

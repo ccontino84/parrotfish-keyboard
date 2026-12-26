@@ -35,7 +35,7 @@ FORMAT_VERSION = 5
 MAGIC = b"PFDICT\0\0"
 
 # Attribute flags (dictformat.h: AttrFlag)
-ATTR_OFFENSIVE = 1 << 0      # valid, suggested only if the user wants such words
+ATTR_OFFENSIVE = 1 << 0      # valid, given only if the user wants such words
 ATTR_MISSPELLING = 1 << 1    # not a word: corrected to `target`
 ATTR_ABBREVIATION = 1 << 2
 ATTR_NONWORD = 1 << 3        # informal (gonna, kinda): valid, ranked as is
@@ -90,8 +90,6 @@ def parse_aosp(path):
                 w = fields["word"]
                 attrs = 0
                 flags = fields.get("flags", "")
-                if "offensive" in flags or fields.get("possibly_offensive") == "true":
-                    attrs |= ATTR_OFFENSIVE
                 if "abbreviation" in flags:
                     attrs |= ATTR_ABBREVIATION
                 if "nonword" in flags:
@@ -100,12 +98,13 @@ def parse_aosp(path):
                     attrs |= ATTR_MISSPELLING
                 f = int(fields["f"])
                 if f == 0 and not attrs & ATTR_MISSPELLING:
-                    attrs |= ATTR_OFFENSIVE   # f=0 marks profanity
+                    attrs |= ATTR_OFFENSIVE   # f=0: not to be suggested. possibly_offensive also
+                                              # marks ordinary words: LANG.offensive instead
                 # Duplicates differ only in flags; keep the higher frequency.
                 if w in words and words[w]["f"] >= f:
                     last = words[w]
                     continue
-                last = words[w] = {"f": f, "attrs": attrs, "target": None}
+                last = words[w] = {"f": f, "attrs": attrs, "target": None, "original": int(fields.get("originalFreq", 0))}
             elif line.startswith("  shortcut=") and last is not None:
                 fields = dict(kv.split("=", 1) for kv in line.strip().split(","))
                 if last["target"] is None:
@@ -203,16 +202,44 @@ def add_lowercase(words, path):
 
 
 def mark_offensive(words, path):
-    """Flag the words of RULES_DIR/LANG.offensive (hand-written, optional).
-    Returns how many."""
-    marked = 0
-    for w in read_list(path):
+    """Apply RULES_DIR/LANG.offensive (hand-written, optional): `word` gets the
+    flag, `+word` is added with it, `-word` is an ordinary word, added or no
+    longer hidden (f=0). A word of no known frequency gets the list's third
+    quartile. A misspelling of a flagged word is flagged too, a shortcut to one
+    dropped: the search suggests their target by their own flags.
+    Returns (flagged, added with the flag, ordinary)."""
+    count = collections.Counter()
+    known = sorted(e["f"] for e in words.values() if not e["attrs"] & ATTR_MISSPELLING)
+    usual = known[len(known) * 3 // 4] if known else 0
+    seen = set()
+    for line in read_list(path):
+        kind = line[0] if line[0] in "+-" else ""
+        w = line[len(kind):]
+        if w in seen:
+            sys.exit(f"{path}: {w!r} is there twice")
+        seen.add(w)
         e = words.get(w)
-        if e is None or e["attrs"] & (ATTR_MISSPELLING | ATTR_OFFENSIVE):
-            sys.exit(f"{path}: {w!r} is not a word of the wordlist, or is marked already")
-        e["attrs"] |= ATTR_OFFENSIVE
-        marked += 1
-    return marked
+        if e is None:
+            if not kind:
+                sys.exit(f"{path}: {w!r} is not in the wordlist")
+            e = words[w] = {"f": 0, "attrs": 0, "target": None}
+        elif kind == "+" or (kind == "-" and not e["attrs"] & ATTR_OFFENSIVE):
+            sys.exit(f"{path}: {w!r} is in the wordlist already")
+        elif e["attrs"] & ATTR_MISSPELLING:
+            sys.exit(f"{path}: {w!r} is a misspelling in the wordlist")
+        if kind == "-":
+            e["attrs"] &= ~ATTR_OFFENSIVE
+        else:
+            e["attrs"] |= ATTR_OFFENSIVE
+        e["f"] = e["f"] or e.get("original") or usual
+        count[kind] += 1
+    for e in words.values():
+        if words.get(e["target"], {"attrs": 0})["attrs"] & ATTR_OFFENSIVE:
+            if e["attrs"] & ATTR_MISSPELLING:
+                e["attrs"] |= ATTR_OFFENSIVE
+            else:
+                e["attrs"], e["target"] = e["attrs"] & ~ATTR_SHORTCUT, None
+    return count[""], count["+"], count["-"]
 
 
 def add_shorthands(words, path):
@@ -652,7 +679,8 @@ def main():
     print(f"{args.lang}: {len(words)} entries ({dropped} below min-freq dropped, "
           f"{foreign} with other letters dropped, {supplemented} supplement, {forms} verb forms, "
           f"{raised} raised, {lowered} lowered, {lowercase} lowercase, "
-          f"{offensive} marked offensive, {shorthands} shorthands), "
+          f"{offensive[0]} marked offensive, {offensive[1]} added, {offensive[2]} ordinary, "
+          f"{shorthands} shorthands), "
           f"{len(order)} nodes, "
           f"{len(alphabet)} chars, {len(attrs)} attrs ({marked} accent misspellings, "
           f"{respelled} old spellings, {respelled_new} current forms added), "

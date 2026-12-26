@@ -815,10 +815,6 @@
         <source>Suggest offensive words</source>
         <translation>推荐冒犯性词语</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>滑动输入时也会推荐，自动纠错绝不使用</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

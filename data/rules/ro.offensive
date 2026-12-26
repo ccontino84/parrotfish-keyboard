@@ -1,16 +1,14 @@
 # SPDX-FileCopyrightText: 2026 ccontino84
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# Hand-written: profanity and slurs that the wordlist doesn't mark. build-dict.py
-# sets their flag (AttrOffensive). Not words with an ordinary meaning too.
+# Hand-written: strong profanity and slurs; +word: also added to the wordlist;
+# -word: ordinary or mild, added too, or no longer hidden by the wordlist.
+# Read by mark_offensive() of build-dict.py.
++bulangii
++bulangiu
+cioroi
 coaie
 coaiele
 coaielor
-cur
-curul
-curului
-cururi
-cururile
-cururilor
 curva
 curvar
 curvari
@@ -24,6 +22,21 @@ curvele
 curvelor
 curvo
 curvă
++căcat
++căcatul
++căcatului
++căcaturi
++căcăcios
++căcănar
++fut
++futai
++fute
++futea
++futere
++futi
++futu
++futut
++futută
 jidan
 jidanca
 jidance
@@ -37,12 +50,30 @@ jidanii
 jidanilor
 jidanul
 jidanului
++labagii
++labagiu
 muie
++muist
++muiști
++pizda
++pizde
++pizdei
++pizdii
++pizdă
++poponar
++poponari
++poponarul
++pula
++pule
++pulei
++puli
 pulii
++pulă
 târfa
 târfe
 târfei
 târfele
 târfelor
 târfo
+TÂRFĂ
 târfă

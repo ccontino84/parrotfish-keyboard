@@ -1,40 +1,55 @@
 # SPDX-FileCopyrightText: 2026 ccontino84
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# Hand-written: profanity and slurs that the wordlist doesn't mark. build-dict.py
-# sets their flag (AttrOffensive). Not words with an ordinary meaning too.
+# Hand-written: strong profanity and slurs; +word: also added to the wordlist;
+# -word: ordinary or mild, added too, or no longer hidden by the wordlist.
+# Read by mark_offensive() of build-dict.py.
++bitch
 bullshit
-drit
-drita
-drite
-driter
-dritings
-dritt
-dritten
-drittlei
-drittsekk
-drittsekken
-drittunge
-faen
-faenskap
++fitta
 fitte
++fitter
++fittetryne
 fuck
++fucking
 hora
 hore
 horen
 horer
-jævel
-jævla
-jævlig
-kneppe
+horunge
++knull
++knulla
 knulle
-lort
++knuller
++knullet
++kuk
++kuken
++kuker
++kukhue
 neger
 negeren
+negre
+negrene
 nigger
 niggere
 pakkis
 pakkisen
++pakkiser
 pikk
++pikken
 pule
-ræva
++rasshull
++rasshøl
++rasshøler
++runke
++runker
++rævhull
++rævhøl
 shit
++sopere
++svarting
++svartinger
+-drittsekker
+-jævelen
+-jævler
+-jævlige
+-ræv

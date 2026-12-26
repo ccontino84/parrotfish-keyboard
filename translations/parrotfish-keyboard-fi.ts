@@ -819,10 +819,6 @@
         <source>Suggest offensive words</source>
         <translation>Ehdota loukkaavia sanoja</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>Myös pyyhkäisykirjoituksessa, ei koskaan automaattisessa korjauksessa</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

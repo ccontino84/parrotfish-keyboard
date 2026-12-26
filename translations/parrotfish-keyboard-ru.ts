@@ -821,10 +821,6 @@
         <source>Suggest offensive words</source>
         <translation>Предлагать нецензурные слова</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>И при вводе скольжением, но никогда при автокоррекции</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

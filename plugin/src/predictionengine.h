@@ -50,7 +50,7 @@ class PredictionEngine : public QAbstractListModel
     Q_PROPERTY(QString strength READ strength WRITE setStrength NOTIFY strengthChanged)
     // Vietnamese words with their tone as in hoà, thuỷ, not hòa, thủy.
     Q_PROPERTY(bool newTones READ newTones WRITE setNewTones NOTIFY newTonesChanged)
-    // Offensive words in the suggestions and by swipe typing.
+    // Offensive words are treated as any other word.
     Q_PROPERTY(bool offensiveWords READ offensiveWords WRITE setOffensiveWords NOTIFY offensiveWordsChanged)
     // For the slips.log header: the layout's settings, e.g. "QWERTY portrait
     // height=90" (no spaces inside a setting).

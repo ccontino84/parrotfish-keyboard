@@ -50,7 +50,6 @@ Page {
             SettingSwitch {
                 key: "offensive-words"
                 text: qsTr("Suggest offensive words")
-                description: qsTr("Also by swipe typing, never by autocorrect")
             }
         }
 

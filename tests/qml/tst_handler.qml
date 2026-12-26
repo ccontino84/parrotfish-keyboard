@@ -226,6 +226,10 @@ Item {
             context("I said ")
             type("fuckin")
             verify(bar().split(" ").indexOf("fucking") < 0, "off by default: " + bar())
+            handler.reset()
+            context("I said ")
+            verify(type("bitcj ") !== "bitch ", "never written while off")
+            handler.reset()
             Dconf.values = { "/apps/parrotfish-keyboard/languages": "en",
                              "/apps/parrotfish-keyboard/autocorrect": "normal",
                              "/apps/parrotfish-keyboard/offensive-words": true }
@@ -233,7 +237,9 @@ Item {
             context("I said ")
             type("fuckin")
             verify(bar().split(" ").indexOf("fucking") >= 0, bar())
-            compare(handler.engine.autocorrection, "")
+            handler.reset()
+            context("I said ")
+            compare(type("bitcj "), "bitch ", "corrected to as any other word")
             handler.reset()
             swipe("shit")
             compare(handler.preedit, "shit", "the layout's keys are passed again")

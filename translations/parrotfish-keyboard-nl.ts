@@ -819,10 +819,6 @@
         <source>Suggest offensive words</source>
         <translation>Aanstootgevende woorden voorstellen</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>Ook bij veegtypen, nooit door autocorrectie</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

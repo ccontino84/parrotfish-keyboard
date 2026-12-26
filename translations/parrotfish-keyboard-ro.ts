@@ -821,10 +821,6 @@
         <source>Suggest offensive words</source>
         <translation>Sugerează cuvinte ofensatoare</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>Și la tastarea prin glisare, niciodată la corectarea automată</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

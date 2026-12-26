@@ -130,9 +130,12 @@ struct EngineParams {
     // Vietnamese words are given as hoà, thuỷ instead of the dictionary's
     // hòa, thủy (telex::ToneStyle). Text in either style is understood.
     bool newTones = false;
-    // Offensive words (format::AttrOffensive) in the suggestions and by swipe
-    // typing. Autocorrect never makes one either way.
+    // Offensive words (format::AttrOffensive) are suggested, swiped and
+    // corrected to as any other word.
     bool suggestOffensive = false;
+    // Off, one the user kept this many times is still offered, but never
+    // corrected to: the third time, and after one fading (LearnParams::fade).
+    double ownOffensiveCount = 2.2;
     // Weight of the previous word when ranking corrections: P(word) is
     // pairWeight × P(word | previous word) + (1 - pairWeight) × P(word),
     // from the starting word-pair data (interpolated word-pair model).
@@ -223,7 +226,7 @@ enum class Reason : uint8_t {
     NoCandidate,       // no complete word to fix it to
     Digits,            // a digit in the word: no fix is a slip onto the digit
     LanguageNotSure,   // the fix's language below autocorrectConfidence (first word: firstWord*)
-    Offensive,         // the fix is an offensive word
+    Offensive,         // the fix is an offensive word, suggestOffensive off
     StrengthOff,       // autocorrect off
     OtherLanguage,     // a word of a less likely typing language: fix not otherLanguageMargin likelier
     TypedIsWord,       // a valid word, not a case fix, Strong's real-word fix not tried
@@ -465,6 +468,8 @@ private:
     // Whether a next or learned word may be suggested; the user's own
     // shorthands may.
     bool offers(size_t dict, const std::u32string &word) const;
+    // Whether a word with these flags may be suggested: format::offered, or the user's own.
+    bool offers(const std::u32string &word, uint32_t flags, const EngineParams &params) const;
     // P(word) with the previous word: pairWeight × P(word | prev) + (1 -
     // pairWeight) × P(word).
     double withContext(double pair, double uni) const;

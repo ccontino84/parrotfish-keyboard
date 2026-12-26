@@ -1069,15 +1069,19 @@ bool has(const std::vector<Suggestion> &bar, const std::string &word)
     return std::any_of(bar.begin(), bar.end(), [&](const Suggestion &x) { return s8(x.word) == word; });
 }
 
-// EngineParams::suggestOffensive: in the bar and by swipe typing only if on;
-// never an autocorrection, never in the way of one.
+// EngineParams::suggestOffensive: on, as any other word; off, in the bar and by
+// swipe typing only if kept often by the user, never an autocorrection.
 void testOffensive()
 {
-    Learned l;
+    Learned l, twice;
     for (int k = 0; k < 5; ++k) {
-        for (const char *w : {"Shit", "btw"})
+        for (const char *w : {"Shit", "btw"}) {
             l.add("en", u(w), true, u("holy"), true);
+            if (k < 2)
+                twice.add("en", u(w), true, u("holy"), true);
+        }
         l.endText();
+        twice.endText();
     }
     for (bool on : {false, true}) {
         Setup s({"en"});
@@ -1090,41 +1094,50 @@ void testOffensive()
         CHECK(has(s.type("shjt").suggestions, "shit") == on);        // a correction
         CHECK((swiped(s, "I said ", "shit") == "shit") == on);
         s.engine.startText(u("I said "));
-        CHECK(s.space("shjt") != "shit");
-        CHECK(s.space("bitcj") != "bitch");
-        CHECK_EQ(reasonName(s.type("bitcj").reason), "below-normal");   // the best clean word is weighed: birch
+        CHECK(on || s.space("shjt") != "shit");
+        CHECK((s.space("bitcj") == "bitch") == on);
+        if (!on)
+            CHECK_EQ(reasonName(s.type("bitcj").reason), "below-normal");   // the best clean word is weighed: birch
         CHECK_EQ(s.space("shit"), "shit");
         CHECK_EQ(s.space("Shit"), "Shit");
         // Shorthands (AttrOffensive too) are typed on purpose only.
-        CHECK(!has(s.type("idj").suggestions, "idk"));
+        CHECK(!has(s.type("idj").suggestions, "idk") && s.space("idj") != "idk");
         CHECK(swiped(s, "I said ", "btw") != "btw");
-        // The user's own next words.
+        // The user's own next words, once kept often enough.
+        s.engine.setLearned(&twice);
+        CHECK(has(s.engine.predict(u("Oh holy ")), "Shit") == on);
         s.engine.setLearned(&l);
         const auto next = s.engine.predict(u("Oh holy "));
-        CHECK(has(next, "Shit") == on);
+        CHECK(has(next, "Shit"));
         CHECK(has(next, "btw"));
         s.engine.startText(u("Oh holy "));
         const auto bar = s.type("sh").suggestions;
-        CHECK(has(bar, "Shit") == on);
+        CHECK(has(bar, "Shit"));
+        CHECK((s.space("shjt") == "Shit" || s.space("shjt") == "shit") == on);
         const std::string swipe = swiped(s, "Oh holy ", "shit");
-        CHECK((swipe == "shit" || swipe == "Shit") == on);
+        CHECK(swipe == "shit" || swipe == "Shit");
+        const std::string elsewhere = swiped(s, "I said ", "shit");
+        CHECK(elsewhere == "shit" || elsewhere == "Shit");
     }
 }
 
 // Flagged words the user learned: in a case the dictionary lacks, and in text of
-// another language. The switch changes no autocorrection.
+// another language. Autocorrect writes them only with the switch on.
 void testOffensiveLearned()
 {
+    const auto lowerCase = [](std::string w) {
+        std::transform(w.begin(), w.end(), w.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return w;
+    };
     std::vector<std::string> slips;
     Learned l;
-    const char *words[] = {"Whores", "Bitched", "Damn", "shitted", "fucks", "wanked", "ruined"};
+    const char *words[] = {"Whores", "Bitched", "Cunts", "shitted", "fucks", "wanked", "ruined"};
     for (const char *w : words) {
         for (int k = 0; k < 20; ++k) {
             l.add("en", u(w), true, u("very"), true);
             l.endText();
         }
-        std::string word = s8(applyCase(u(w), 0));
-        word[0] = static_cast<char>(std::tolower(word[0]));
+        const std::string word = lowerCase(w);
         for (size_t i = 0; i < word.size(); ++i) {
             slips.push_back(word.substr(0, i) + word.substr(i + 1));
             slips.push_back(word.substr(0, i) + "j" + word.substr(i + 1));
@@ -1146,18 +1159,28 @@ void testOffensiveLearned()
             s->engine.setLearned(&l);
             s->engine.startText(u(s == &off || s == &on ? "It was very " : "Il mio amico ha una casa molto grande "));
         }
+        int fixed = 0;
         for (const std::string &slip : slips) {
+            const std::string offFix = off.space(slip), onFix = on.space(slip);
+            for (const char *w : words) {
+                if (std::string(w) == "ruined")
+                    continue;
+                CHECK(offFix == slip || lowerCase(offFix) != lowerCase(w));
+                fixed += lowerCase(onFix) == lowerCase(w);
+            }
+        }
+        for (const char *slip : {"ruind", "rujned", "ruimed", "rined"}) {   // ruined: the switch changes nothing
             CHECK_EQ(on.space(slip), off.space(slip));
             CHECK(on.type(slip).reason == off.type(slip).reason);
-            for (const char *w : words)
-                CHECK(on.space(slip) != w || std::string(w) == "ruined");
         }
-        CHECK(has(on.type("whorea").suggestions, "whores") && !has(off.type("whorea").suggestions, "whores"));
+        CHECK(fixed > static_cast<int>(slips.size()) / 3);
+        CHECK(has(on.type("whorea").suggestions, "whores") && has(off.type("whorea").suggestions, "whores"));
         for (const char *slip : {"fuc", "fuxk", "fucj"}) {
-            CHECK(!has(offIt.type(slip).suggestions, "fuck"));
-            CHECK(onIt.space(slip) != "fuck");
+            CHECK(has(offIt.type(slip).suggestions, "fuck"));
+            CHECK(offIt.space(slip) != "fuck");
+            CHECK_EQ(onIt.space(slip), "fuck");
         }
-        CHECK(!has(offIt.engine.predict(u("Una casa grande ")), "fuck"));
+        CHECK(has(offIt.engine.predict(u("Una casa grande ")), "fuck"));
         CHECK(has(onIt.engine.predict(u("Una casa grande ")), "fuck"));
     }
 }
@@ -1167,7 +1190,9 @@ void testOffensiveLists()
 {
     struct Case { const char *lang, *typed, *word; };
     for (const Case &c : {Case{"fi", "vitt", "vittu"}, {"de", "Arschloc", "Arschloch"}, {"it", "vaffancul", "vaffanculo"},
-                          {"hr", "sranj", "sranje"}, {"sr", "срањ", "срање"}}) {
+                          {"hr", "kurv", "kurva"}, {"sr", "курв", "курва"},
+                          // Added by the list
+                          {"en", "arsehol", "arsehole"}, {"ru", "хуйн", "хуйня"}, {"pl", "kurw", "kurwy"}}) {
         Setup s({c.lang});
         s.normal();
         CHECK(!has(s.type(c.typed).suggestions, c.word));
@@ -1177,6 +1202,31 @@ void testOffensiveLists()
         s.engine.setParams(p);
         CHECK(has(s.type(c.typed).suggestions, c.word));
     }
+    // Ordinary words that the AOSP lists mark, and mild ones
+    for (const Case &c : {Case{"de", "komen", "kommen"}, {"it", "cines", "cinese"}, {"es", "amarilo", "amarillo"}, {"en", "nakd", "naked"},
+                          {"it", "sess", "sesso"}, {"it", "cagar", "cagare"}, {"en", "Dann", "Danny"}}) {
+        Setup s({c.lang});
+        s.normal();
+        CHECK(has(s.type(c.typed).suggestions, c.word));
+    }
+    // Telex: the word is spelled out, not a correction
+    Setup vi({"vi"});
+    vi.normal();
+    CHECK_EQ(vi.space("loonf"), "lồn");
+    CHECK_EQ(vi.space("ddeos"), "đéo");
+    CHECK_EQ(vi.space("lonf"), "lonf");   // a mark left out: no fix into one
+    Setup viEs({"vi", "es"});
+    viEs.normal();
+    CHECK_EQ(viEs.space("dedos"), "dedos");   // đéo in Telex, but a word
+    CHECK(!has(viEs.type("dedos").suggestions, "đéo"));
+    EngineParams any = viEs.engine.params();
+    any.suggestOffensive = true;
+    viEs.engine.setParams(any);
+    viEs.engine.startText();
+    CHECK_EQ(viEs.space("dedos"), "đéo");   // as dedo: đeo
+    CHECK_EQ(viEs.space("dedo"), "đeo");
+    viEs.engine.startText(u("Me duelen los "));
+    CHECK_EQ(viEs.space("dedos"), "dedos");
 }
 
 void testSwipe()

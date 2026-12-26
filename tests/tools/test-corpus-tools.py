@@ -422,5 +422,22 @@ class CountPairs(unittest.TestCase):
         self.assertNotIn(("том", "и"), found)
 
 
+class Offensive(unittest.TestCase):
+    def test_entries_that_lead_to_a_word(self):
+        build = load("build-dict")
+        words = {"fuck": {"f": 90, "attrs": 0, "target": None},
+                 "fukc": {"f": 0, "attrs": build.ATTR_MISSPELLING, "target": "fuck"},
+                 "eff": {"f": 80, "attrs": build.ATTR_SHORTCUT, "target": "fuck"},
+                 "teh": {"f": 0, "attrs": build.ATTR_MISSPELLING, "target": "the"},
+                 "the": {"f": 200, "attrs": 0, "target": None}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "xx.offensive")
+            pathlib.Path(path).write_text("fuck\n", encoding="utf-8")
+            build.mark_offensive(words, path)
+        self.assertTrue(words["fuck"]["attrs"] & words["fukc"]["attrs"] & build.ATTR_OFFENSIVE)
+        self.assertEqual((words["eff"]["attrs"], words["eff"]["target"]), (0, None))
+        self.assertEqual(words["teh"]["attrs"], build.ATTR_MISSPELLING)
+
+
 if __name__ == "__main__":
     unittest.main()

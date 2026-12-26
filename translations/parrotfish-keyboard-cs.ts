@@ -821,10 +821,6 @@
         <source>Suggest offensive words</source>
         <translation>Navrhovat vulgární slova</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>I při psaní přejetím, nikdy při automatických opravách</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

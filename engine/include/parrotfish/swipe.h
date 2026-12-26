@@ -35,7 +35,6 @@ struct SwipeParams {
     float restPerPoint = 0.15f;
     float margin = 10.0f;
     size_t maxNodes = 16000;
-    bool offensive = false;       // offensive words too (EngineParams::suggestOffensive)
 };
 
 // The words a path may stand for. The path must pass each word's keys in
@@ -55,11 +54,12 @@ public:
     };
     // A dictionary to search: `prior` is added to its words' costs;
     // wordCost: a word's whole language cost, from its stored spelling and
-    // log P(word).
+    // log P(word); offers: whether a word flagged AttrOffensive may come.
     struct Source {
         const Dictionary *dict;
         double prior;
         std::function<double(const std::u32string &word, double logProb)> wordCost;
+        std::function<bool(const std::u32string &word, uint32_t flags)> offers;
     };
     // Cheapest first; a word can come once per dictionary and spelling.
     std::vector<Match> search(const std::vector<Source> &sources);

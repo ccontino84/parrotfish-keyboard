@@ -821,10 +821,6 @@
         <source>Suggest offensive words</source>
         <translation>Predlaži uvredljive riječi</translation>
     </message>
-    <message>
-        <source>Also by swipe typing, never by autocorrect</source>
-        <translation>I pri pisanju povlačenjem, nikad pri automatskom ispravljanju</translation>
-    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

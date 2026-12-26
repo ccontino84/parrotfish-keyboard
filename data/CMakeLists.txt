@@ -5,8 +5,10 @@
 # LatinIME lists) or its folder/name (sl: sloleks/sl, from the Sloleks
 # lexicon, CC BY-SA 4.0: tools/data/sloleks-wordlist.py; uk, bg, ca, vi: leipzig/uk,
 # leipzig/bg, leipzig/ca, leipzig/vi, from Leipzig Corpora Collection counts, CC BY,
-# ca also ParlaMint-ES-CT's, CC BY 4.0: tools/data/leipzig-wordlist.py).
-set(PARROTFISH_LANGUAGES en:en_US it:it de:de es:es fr:fr pt_BR:pt_BR pt_PT:pt_PT nl:nl sv:sv da:da nb:nb ro:ro fi:fi pl:pl cs:cs sl:sloleks/sl hr:hr ru:ru uk:leipzig/uk bg:leipzig/bg el:el ca:leipzig/ca vi:leipzig/vi)
+# ca also ParlaMint-ES-CT's, CC BY 4.0: tools/data/leipzig-wordlist.py; sr,
+# sr_Latn: srlex/sr, srlex/sr_Latn, from the srLex lexicon, CC BY-SA 4.0, and the
+# AOSP list: tools/data/serbian-wordlist.py).
+set(PARROTFISH_LANGUAGES en:en_US it:it de:de es:es fr:fr pt_BR:pt_BR pt_PT:pt_PT nl:nl sv:sv da:da nb:nb ro:ro fi:fi pl:pl cs:cs sl:sloleks/sl hr:hr ru:ru uk:leipzig/uk bg:leipzig/bg el:el ca:leipzig/ca vi:leipzig/vi sr:srlex/sr sr_Latn:srlex/sr_Latn)
 
 # The inputs of each dictionary, and a fingerprint of all of them
 # (inputs.sha256): `tools/pf rpm` puts dictionaries built on the PC in

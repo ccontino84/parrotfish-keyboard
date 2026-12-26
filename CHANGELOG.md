@@ -20,6 +20,10 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   only a tap in the bar does). Without the marks the keyboard guesses
   them, less surely. The language keys are ê ô ư đ ơ. *Tone placement*,
   under Vietnamese while it is on, chooses *hòa, thủy* or *hoà, thuỷ*.
+- **Serbian** (experimental), in Latin letters (*Srpski*, on the QWERTY,
+  QWERTZ and AZERTY keyboards, language keys š č ć ž đ) and in Cyrillic ones
+  (*Српски*, on the Cyrillic keyboard, with its own keys: љ њ е р т з). Both
+  know ekavian and ijekavian words.
 
 ### Improved
 

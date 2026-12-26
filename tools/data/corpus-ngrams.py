@@ -5,16 +5,16 @@
 
 Usage: corpus-ngrams.py OUT_DIR ARCHIVE... [--exclude TEST_FILE]...
                         [--other-words WORDS] [--speech-lang LANG] [--segment-lang LANG]
-                        [--comma-below] [--old-tones]
+                        [--fix NAME]
 
 Each ARCHIVE is a .tar.gz of the Leipzig Corpora Collection (its
 *-sentences.txt, `id<TAB>sentence`) or of ParlaMint (its plain-text *.txt
 files under a year folder, `id<TAB>speech`; with --segment-lang, its TEI
-speech segments in that language instead: ParlaMint-ES-CT's Catalan ones).
+speech segments in that language instead: ParlaMint-ES-CT's Catalan ones),
+or a part of the web corpus srWaC (.xml.gz, one word a line).
 Speeches are split into sentences, read as leipzig-wordlist.py reads them
-(NFC, no stress marks, one kind of apostrophe; with --comma-below,
-Romanian ş ţ as ș ț, the spelling of the AOSP list; with --old-tones,
-Vietnamese hoà as hòa: vietnamese.py). Left out:
+(NFC, no stress marks, one kind of apostrophe; with --fix, in one spelling:
+textfix.py). Left out:
 - a sentence seen before, digits aside (page text repeated with a date);
 - a sentence of the test sets (--exclude);
 - a sentence with many words of --other-words (comma-separated: the
@@ -56,13 +56,12 @@ import tarfile
 # python3 -I leaves this folder out of sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corpustext import SENTENCE_END, TOKEN, archive_texts, normalise, test_sentences  # noqa: E402
-import vietnamese  # noqa: E402
+import textfix  # noqa: E402
 
 SPEAKER = re.compile(r"\[[^\]\[:]{1,80}:\s*")
 RUN_TOGETHER = re.compile(r"[a-zäöåšž]{4}[A-ZÄÖÅŠŽ][a-zäöåšž]{3}")
 CUT_SHORT = re.compile(r"-\s")
 DIGITS = re.compile(r"\d+")
-COMMA_BELOW = str.maketrans("şţŞŢ", "șțȘȚ")
 PARLAMINT_ARCHIVE = re.compile(r"ParlaMint-")
 # Pair counts kept in memory before a sorted part goes to disk (about 2 GB).
 PART_PAIRS = 15_000_000
@@ -93,15 +92,14 @@ def other_speeches(path, lang):
     return {s for s, name in langs.items() if name not in names}
 
 
-def texts(path, segment_lang=None, fix=None):
-    """archive_texts(), normalised; fix: a spelling change (--comma-below,
-    --old-tones)."""
+def texts(path, segment_lang, fix):
+    """archive_texts(), normalised; fix: a spelling change (--fix)."""
     for speech, line in archive_texts(path, segment_lang):
         s = normalise(line)
-        yield speech, fix(s) if fix else s
+        yield speech, fix(s)
 
 
-def sentences(archives, excluded, other, stats, speech_lang=None, fix=None, other_speeches_only=False,
+def sentences(archives, excluded, other, stats, speech_lang, fix, other_speeches_only=False,
               segment_lang=None):
     """The sentences to count, each as its list of words (None where a
     word was left out); stats["other"] counts those in the other language.
@@ -217,20 +215,12 @@ def main():
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--other-words", default="")
     ap.add_argument("--speech-lang")
-    fixes = ap.add_mutually_exclusive_group()
-    fixes.add_argument("--comma-below", action="store_true")
-    fixes.add_argument("--old-tones", action="store_true")
+    textfix.add_argument(ap)
     ap.add_argument("--segment-lang")
     args = ap.parse_args()
 
-    excluded = test_sentences(args.exclude)
-    fix = None
-    if args.comma_below:
-        fix = lambda s: s.translate(COMMA_BELOW)  # noqa: E731
-    elif args.old_tones:
-        fix = vietnamese.old_tones
-    if fix:
-        excluded = {fix(l) for l in excluded}
+    fix = textfix.function(args)
+    excluded = {fix(l) for l in test_sentences(args.exclude)}
     other = set(args.other_words.split(",")) - {""}
 
     stats = collections.Counter()

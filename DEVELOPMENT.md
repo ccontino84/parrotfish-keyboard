@@ -92,7 +92,7 @@ byte for byte the same either way; the RPM takes about 40 s instead of
 10 minutes. `pf rpm --from-source` builds them in the SDK, as a release build
 (no `prebuilt/`) does.
 
-The suite, for all 23 languages, at Normal as the phone's default
+The suite, for all 25 languages, at Normal as the phone's default
 (`--param strength=3` for Strong, `strength=1` for Gentle): typos in
 running text with the number row, uncertain taps and names mixed in
 (`typos-`); typos that make another real word (`realword-`, fixed only at
@@ -103,10 +103,11 @@ next words and keystrokes saved (`nextword-`). The 1.0 baselines:
 dictionaries loaded (en, it, de together; fr, es, en; ca, es, en; the
 others with en)
 on QWERTY; sv, da, nb and fi on `phone-nordic.layout` (QWERTY with å ö ä
-where their language keys put them), cs, sl and hr on QWERTZ; ru and uk
+where their language keys put them), cs, sl, hr and sr_Latn on QWERTZ; ru and uk
 together on `phone-jcuken.layout` (Ukrainian: `phone-jcuken-uk.layout`, its
-own rows), bg alone on `phone-yavert.layout` (ЯВЕРТЪ), el alone on
-`phone-greek.layout` (a layout loads its script's languages only).
+own rows), bg alone on `phone-yavert.layout` (ЯВЕРТЪ), sr alone on
+`phone-ljnjertz.layout` (ЉЊЕРТЗ), el alone on `phone-greek.layout` (a layout
+loads its script's languages only).
 `pf table [LABEL]` shows a run's main numbers, one line per language; `pf compare` marks the cases
 one of the runs lacks or failed. Each run stores its wall and CPU time
 (per case too); the cases run longest first.

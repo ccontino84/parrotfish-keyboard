@@ -54,9 +54,14 @@ and the Tatoeba export of that day (tatoeba-ca has 454: Tatoeba has little
 Catalan); they are also left out of the Leipzig and ParlaMint counts.
 vi was drawn the same way on 2026-12-22, from the same Common Voice commit
 (its `sentence-collector.txt`) and the Tatoeba export of 2026-12-12, with
-`--old-tones` (each tone in its old-style place, hòa: the keyboard's
+`--fix old-tones` (each tone in its old-style place, hòa: the keyboard's
 spelling) and `--share 0.25` for sentences-vi (1013): its lists come from
 news text, so the usual 5% would have left 202. tatoeba-vi has 1502.
+
+sr_Latn and sr were drawn the same way on 2026-12-26, from the same Common
+Voice commit and the Tatoeba export of that day, with `--fix latin` or
+`--fix cyrillic` (Tatoeba has Serbian in both alphabets) and `--share 0.25`
+for the sentences sets (216 each; tatoeba- 1850 each).
 
 Both sets are left out of every word count (`--exclude` in
 `tools/data/regenerate-lists.sh`), so the benchmarks don't test on data the

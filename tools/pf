@@ -138,9 +138,9 @@ def parse_summary(text, setting=None):
 
 # The typing languages, and the texts of each (pt serves pt_BR and pt_PT).
 LANGUAGES = ["en", "it", "de", "fr", "es", "pt_BR", "pt_PT", "nl", "sv", "da", "nb", "fi", "ro", "pl", "cs", "sl", "hr",
-             "ru", "uk", "bg", "el", "ca", "vi"]
+             "ru", "uk", "bg", "el", "ca", "vi", "sr", "sr_Latn"]
 # Languages of other scripts: their layout loads only their script's languages.
-NOT_LATIN = {"ru", "uk", "bg", "el"}
+NOT_LATIN = {"ru", "uk", "bg", "el", "sr"}
 
 
 def language_group(lang, first=False):
@@ -156,12 +156,12 @@ def language_group(lang, first=False):
 
 def layout_of(lang):
     """The keyboard the suite types `lang` on: QWERTY (ÅÖÄ) for the Nordic
-    languages, QWERTZ for cs, sl and hr (their national layouts), else
-    QWERTY (also for de and fr); ЙЦУКЕН, ЯВЕРТЪ and Greek for their
+    languages, QWERTZ for cs, sl, hr and sr_Latn (their national layouts), else
+    QWERTY (also for de and fr); ЙЦУКЕН, ЯВЕРТЪ, ЉЊЕРТЗ and Greek for their
     languages."""
     if lang in ("sv", "da", "nb", "fi"):
         return "data/layouts/phone-nordic.layout"
-    if lang in ("cs", "sl", "hr"):
+    if lang in ("cs", "sl", "hr", "sr_Latn"):
         return "data/layouts/phone-qwertz.layout"
     if lang == "ru":
         return "data/layouts/phone-jcuken.layout"
@@ -169,13 +169,15 @@ def layout_of(lang):
         return "data/layouts/phone-jcuken-uk.layout"
     if lang == "bg":
         return "data/layouts/phone-yavert.layout"
+    if lang == "sr":
+        return "data/layouts/phone-ljnjertz.layout"
     if lang == "el":
         return "data/layouts/phone-greek.layout"
     return PHONE_LAYOUT
 
 
 def text_of(src, lang):
-    return f"tests/data/{src}-{lang.split('_')[0]}.txt"
+    return f"tests/data/{src}-{'pt' if lang.startswith('pt_') else lang}.txt"
 
 
 def machine_files(cfg, section):

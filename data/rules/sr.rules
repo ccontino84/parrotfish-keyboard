@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 ccontino84
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# й is not a letter of Serbian; its own ones have no marks to leave out but
+# ћ and ђ, which Unicode doesn't write as accented letters.
+
+# The letters of Serbian words.
+letters абвгдђежзијклљмнњопрстћуфхцчџш
+
+# find-supplement.py: Common Voice has little Serbian, so a word form seen
+# this many times in it and Tatoeba together is enough, as for hr.
+one-source 3

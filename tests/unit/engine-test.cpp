@@ -54,7 +54,8 @@ std::string s8(const std::u32string &s) { return utf8::encode(s); }
 KeyModel layout(const std::string &lang)
 {
     std::ifstream in(layoutDir + (lang == "de" ? "/phone-qwertz.layout"
-                                  : lang == "bg" ? "/phone-yavert.layout" : "/phone-qwerty.layout"));
+                                  : lang == "bg" ? "/phone-yavert.layout"
+                                  : lang == "sr" ? "/phone-ljnjertz.layout" : "/phone-qwerty.layout"));
     std::stringstream ss;
     ss << in.rdbuf();
     return KeyModel::parse(ss.str());
@@ -739,6 +740,23 @@ void testAccentVariants()
 
     Setup hr({"hr"});
     CHECK_EQ(hr.first("medu"), "među");
+}
+
+void testSerbian()
+{
+    Setup latin({"sr_Latn"});
+    CHECK_EQ(latin.space("zelim"), "želim");
+    CHECK_EQ(latin.space("takodje"), "takođe");   // sr_Latn.rules: dj for đ
+    CHECK_EQ(latin.space("medjutim"), "međutim");
+    CHECK_EQ(latin.space("necu"), "neću");
+    // Words with a dj of their own, and real words without marks.
+    for (const char *w : {"odjednom", "gdje", "podjednako", "zao", "znaci"})
+        CHECK_EQ(latin.space(w), w);
+
+    Setup cyrillic({"sr"});
+    CHECK_EQ(cyrillic.space("хвалс"), "хвала");
+    CHECK_EQ(cyrillic.space("љубав"), "љубав");
+    CHECK_EQ(cyrillic.first("захвљујем"), "захваљујем");
 }
 
 void testOffensive()
@@ -1706,6 +1724,7 @@ int main(int argc, char **argv)
     testKeyModel();
     testCorrections();
     testAccentVariants();
+    testSerbian();
     testOffensive();
     testLanguages();
     testNextWords();

@@ -363,7 +363,7 @@ function switchLabel(a, language) {
 }
 
 // The languages of `codes` the arrangement called `name` has a switch key
-// label for (ЙЦУКЕН: ru, uk, bg), in the order of `codes`.
+// label for (ЙЦУКЕН: ru, uk, bg, sr), in the order of `codes`.
 function switchable(name, codes) {
     var a = arrangements[name], out = []
     for (var i = 0; i < codes.length; ++i)
@@ -372,7 +372,7 @@ function switchable(name, codes) {
     return out
 }
 
-// The languages the arrangement called `name` has a switch key label for (ЙЦУКЕН: ru, uk, bg).
+// The languages the arrangement called `name` has a switch key label for (ЙЦУКЕН: ru, uk, bg, sr).
 function keySets(name) {
     var a = arrangements[name], out = []
     for (var i = 0; a && a.switchKeys && i < a.switchKeys.length; ++i)
@@ -407,7 +407,7 @@ function variantOf(name, language) {
 // An arrangement of another script: its rows (or `variant`'s), the bottom
 // row's extra key (`bottomSign`; none without one: Greek),
 // the number row; `switchTo`: the language a key at the end of row 2 shows
-// the keys of (ЙЦУКЕН with two of Russian, Ukrainian, Bulgarian), in place of a
+// the keys of (ЙЦУКЕН with two or more of its languages), in place of a
 // `switchSlot` key (ґ, then on г's long press);
 // `narrowEnds`: Shift and Backspace at Jolla's narrow width (ru.qml);
 // `symbolCaption`: the symbol key's label back to the letters (АБВ).

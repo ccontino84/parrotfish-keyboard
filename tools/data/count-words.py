@@ -3,13 +3,13 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Count word tokens in sentence files.
 
-Usage: count-words.py OUT.tsv FILE... [--exclude TEST_FILE]... [--old-tones]
+Usage: count-words.py OUT.tsv FILE... [--exclude TEST_FILE]... [--fix NAME]
 
 FILE is plain text (one sentence per line), or a Tatoeba export
 (`id<TAB>lang<TAB>sentence`, optionally .bz2). Typographic apostrophes are
 normalised to '. A trailing apostrophe stays part of the token, so the
-Italian `perche'` is not counted as `perche`. With --old-tones,
-Vietnamese text is read NFC with hoà as hòa (vietnamese.py).
+Italian `perche'` is not counted as `perche`. With --fix,
+the text is read in one spelling (textfix.py).
 
 OUT has one line per lowercase word:
 `word<TAB>count<TAB>cased<TAB>cased_count<TAB>inner_count`, where `cased` is
@@ -25,7 +25,7 @@ import sys
 # python3 -I leaves this folder out of sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corpustext import APOSTROPHES, TOKEN, lines, test_sentences  # noqa: E402
-import vietnamese  # noqa: E402
+import textfix  # noqa: E402
 
 
 def main():
@@ -33,10 +33,10 @@ def main():
     ap.add_argument("out")
     ap.add_argument("files", nargs="+")
     ap.add_argument("--exclude", action="append", default=[])
-    ap.add_argument("--old-tones", action="store_true")
+    textfix.add_argument(ap)
     args = ap.parse_args()
     out, files = args.out, args.files
-    fix = vietnamese.old_tones if args.old_tones else (lambda s: s)
+    fix = textfix.function(args)
     excluded = {fix(l) for l in test_sentences(args.exclude)}
     total = collections.Counter()
     cased = collections.Counter()

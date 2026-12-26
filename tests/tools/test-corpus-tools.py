@@ -142,11 +142,11 @@ class CorpusNgrams(unittest.TestCase):
         archive(a, {"ron_news_1M/ron_news_1M-sentences.txt": "1\tŞi ţara şi oraşul.\n2\tAici e casa.\n"})
         test = self.dir / "test.txt"
         test.write_text("Aici e casa.\n", encoding="utf-8")
-        out = self.ngrams(a, "--comma-below", "--exclude", test)
+        out = self.ngrams(a, "--fix", "comma-below", "--exclude", test)
         self.assertEqual(set(words(out / "words.tsv")), {"și", "țara", "orașul"})
         # A test sentence written with the cedilla is left out too.
         test.write_text("Şi ţara şi oraşul.\n", encoding="utf-8")
-        out = self.ngrams(a, "--comma-below", "--exclude", test)
+        out = self.ngrams(a, "--fix", "comma-below", "--exclude", test)
         self.assertEqual(set(words(out / "words.tsv")), {"aici", "e", "casa"})
 
     def test_old_tones(self):
@@ -154,7 +154,7 @@ class CorpusNgrams(unittest.TestCase):
         archive(a, {"vie_news_1M/vie_news_1M-sentences.txt": "1\tHoà bình của tôi.\n2\tCuả tôi thuỷ.\n"})
         test = self.dir / "test.txt"
         test.write_text("Cuả tôi thuỷ.\n", encoding="utf-8")
-        out = self.ngrams(a, "--old-tones", "--exclude", test)
+        out = self.ngrams(a, "--fix", "old-tones", "--exclude", test)
         self.assertEqual(set(words(out / "words.tsv")), {"hòa", "bình", "của", "tôi"})
 
     def test_greek_question_mark(self):
@@ -200,6 +200,68 @@ class Vietnamese(unittest.TestCase):
         self.assertGreater(len(cases), 30)
         for typed, word in cases:
             self.assertEqual(self.vi.read_telex(typed), None if word == "-" else self.vi.tone_key(word), typed)
+
+
+class Serbian(unittest.TestCase):
+    sr = load("serbian")
+
+    def test_to_latin(self):
+        self.assertEqual(self.sr.to_latin("Љубав ЉУБАВ УЊ Њ. Џон, човек, ђак и ћао web"),
+                         "Ljubav LJUBAV UNJ Nj. Džon, čovek, đak i ćao web")
+
+    def test_to_cyrillic(self):
+        self.assertEqual(self.sr.to_cyrillic("Ljubav LJUBAV Njegoš, džep, đak; Washington i Müller"),
+                         "Љубав ЉУБАВ Његош, џеп, ђак; Washington и Müller")
+        two = "инјекција Инјектирати Танјуг конјункција надживети поджанр оджалити"
+        self.assertEqual(self.sr.to_cyrillic(self.sr.to_latin(two)), two)
+        one = "оџачар наџак Џаџ књига подњети коњушница пањеви"
+        self.assertEqual(self.sr.to_cyrillic(self.sr.to_latin(one)), one)
+
+    def test_web_corpus(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x.xml.gz")
+            with gzip.open(path, "wt", encoding="utf-8") as fh:
+                fh.write('<corpus id="x" lang="sr" n="1">\n<p url="a?lang=hr" lang="sr" langdistr="sr:-0.4">\n<s>\n'
+                         'Dobar\tdobar\tX\ndan\tdan\tX\n<g/>\n,\t,\tZ\nR\tr\tX\n<g/>\n&amp;\t&amp;\tZ\n<g/>\n'
+                         'D\td\tX\n</s>\n</p>\n<p url="b" lang="hr">\n<s>\nTko\ttko\tX\n</s>\n</p>\n</corpus>\n')
+            self.assertEqual(list(corpustext.archive_texts(path)), [(None, "Dobar dan, R&D")])
+
+    def test_wordlists(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d)
+            wordlist(d / "aosp.gz", {"насеље": 200, "зашто": 90, "ретко": 80, "анјон": 60, "Гугл": 50,
+                                      "Шенјанг": 45, "Шењанг": 40, "ињекција": 44, "инјекција": 30})
+            counts = {"je": 4000, "naselje": 200, "Google": 300, "web": 300, "kupiš": 100, "retka": 5, "g": 900, "je2": 7,
+                      "John": 120, "Ćosić": 110, "online": 95, "Zoki": 90, "zoki": 8, "kockica": 85,
+                      "možda": 2200, "baš": 150, "bas": 20, "nađe": 105, "nadje": 15,
+                      "neću": 11, "necu": 12, "zao": 13, "žao": 700}
+            wordlist(d / "english.gz", {"online": 100})
+            with gzip.open(d / "srlex.gz", "wt", encoding="utf-8") as fh:
+                fh.write("je\tbiti\tV\t_\tAUX\t_\t1000\t0\n")   # two readings: added up
+                for w, n in counts.items():
+                    fh.write(f"{w}\tx\tV\t_\tX\t_\t{n}\t0\n")
+            (d / "sr_Latn.keep").write_text("# evil\nzao\n", encoding="utf-8")
+            (d / "words.tsv").write_text(
+                "je\t2500\t0\t0\t\nzašto\t400\t0\t0\t\nnaselje\t100\t0\t0\t\nretko\t1\t0\t0\t\n"
+                "neću\t2000\t0\t0\t\nnecu\t200\t0\t0\t\nzao\t200\t0\t0\t\nmožda\t1100\t0\t0\t\n"
+                "google\t150\t0\t0\t\nweb\t150\t0\t0\t\nmozda\t210\t0\t0\t\nkovid\t300\t200\t10\tKovid\n"
+                "borić\t290\t200\t190\tBorić\nonline\t280\t0\t0\t\nrano\t199\t0\t0\t\n", encoding="utf-8")
+            subprocess.run([sys.executable, "-I", str(TOOLS / "serbian-wordlist.py")] + [
+                str(d / f) for f in ("srlex.gz", "aosp.gz", "english.gz", "words.tsv", "sr_Latn.keep", "latin.gz", "cyrillic.gz")],
+                check=True, capture_output=True)
+
+            def order(f):
+                return [e["word"] for e in corpustext.wordlist_entries(str(d / f))]
+            # Without mozda, nadje and necu; bas (bass) is a word of srLex, zao of
+            # sr_Latn.keep. neću, hardly counted in srLex, has a tenth of its corpus count.
+            self.assertEqual(order("latin.gz"),
+                             ["je", "možda", "zašto", "žao", "kovid", "Borić", "neću", "Google", "web", "naselje", "baš", "John",
+                              "Ćosić", "nađe", "kupiš", "online", "Zoki", "kockica", "zao", "bas", "Gugl", "anjon", "injekcija",
+                              "retko", "Šenjang"])
+            self.assertEqual(order("cyrillic.gz"), ["је", "можда", "зашто", "жао", "ковид", "Борић", "нећу", "насеље", "баш",
+                                                    "Ћосић", "нађе", "купиш", "коцкица", "зао", "бас", "Гугл", "анјон",
+                                                    "инјекција", "ретко", "Шенјанг"])
+            self.assertEqual([e["f"] for e in corpustext.wordlist_entries(str(d / "latin.gz"))][:3], [200, 90, 80])
 
 
 class LeipzigVietnamese(unittest.TestCase):

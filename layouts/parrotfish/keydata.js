@@ -27,7 +27,7 @@
 // (uk), the other language's letters on long press (ы: і, і: ы; э є, ъ ї,
 // г ґ, е ё; и ѝ), a key switching between the languages (a 12th in row 2; ґ
 // then on г's long press); ЯВЕРТЪ as its Bulgarian rows, ѝ also on и's
-// long press, Ь on ь's.
+// long press, Ь on ь's; the Serbian rows ЉЊЕРТЗ are not Jolla's.
 // Greek: ; types ; also shifted (: on its long press, with ' and ·).
 
 /*
@@ -235,11 +235,11 @@ var arrangements = {
     // Other scripts: Jolla's rows as they are, with the bottom row's extra
     // key (`bottomKey`; not a sticky key: ' is part of Ukrainian words).
     // `languages`: the rows (and name) of the typing
-    // language's own layout (uk.qml, bg.qml); `switchKeys`: the languages the
+    // language's own layout (uk.qml, bg.qml; sr: ours); `switchKeys`: the languages the
     // switch key cycles through, in order, with its label for each (other()).
     "jcuken": { "name": "ЙЦУКЕН", "script": "Cyrl", "bottomKey": "-", "narrowEnds": true, "symbolCaption": "АБВ",
                 "switchKeys": [{"language": "ru", "label": "РУС"}, {"language": "uk", "label": "УКР"},
-                               {"language": "bg", "label": "БЪЛ"}], "rows": [
+                               {"language": "bg", "label": "БЪЛ"}, {"language": "sr", "label": "СРП"}], "rows": [
         { "split": 6, "keys": [
             {"c": "й", "s": "Й", "y": "1", "y2": "€"},
             {"c": "ц", "s": "Ц", "y": "2", "y2": "£"},
@@ -357,6 +357,45 @@ var arrangements = {
             {"c": "м", "s": "М", "y": ":", "y2": "√"},
             {"c": "ю", "s": "Ю", "y": "≈", "y2": "±"}
         ] }
+    ] },
+    // Serbian: the order of its PC keyboard (signs as on ЯВЕРТЪ).
+    "sr": { "name": "ЉЊЕРТЗ", "rows": [
+        { "split": 5, "keys": [
+            {"c": "љ", "s": "Љ", "y": "1", "y2": "€"},
+            {"c": "њ", "s": "Њ", "y": "2", "y2": "£"},
+            {"c": "е", "s": "Е", "y": "3", "y2": "$"},
+            {"c": "р", "s": "Р", "y": "4", "y2": "¥"},
+            {"c": "т", "s": "Т", "y": "5", "y2": "₹"},
+            {"c": "з", "s": "З", "y": "6", "y2": "¤"},
+            {"c": "у", "s": "У", "y": "7", "y2": "<"},
+            {"c": "и", "s": "И", "y": "8", "y2": ">"},
+            {"c": "о", "s": "О", "y": "9", "y2": "["},
+            {"c": "п", "s": "П", "y": "0", "y2": "]"},
+            {"c": "ш", "s": "Ш", "y": "%", "y2": "‰", "fit": true}
+        ] },
+        { "split": 5, "keys": [
+            {"c": "а", "s": "А", "y": "*", "y2": "`"},
+            {"c": "с", "s": "С", "y": "#", "y2": "^"},
+            {"c": "д", "s": "Д", "y": "+", "y2": "|"},
+            {"c": "ф", "s": "Ф", "y": "×", "y2": "_"},
+            {"c": "г", "s": "Г", "y": "=", "y2": "§"},
+            {"c": "х", "s": "Х", "y": "(", "y2": "{"},
+            {"c": "ј", "s": "Ј", "y": ")", "y2": "}"},
+            {"c": "к", "s": "К", "y": "\"", "y2": "°"},
+            {"c": "л", "s": "Л", "y": "~", "y2": "·"},
+            {"c": "ч", "s": "Ч", "y": "!", "y2": "¡"},
+            {"c": "ћ", "s": "Ћ", "y": "?", "y2": "¿"}
+        ] },
+        { "split": 5, "keys": [
+            {"c": "џ", "s": "Џ", "y": "@", "y2": "«"},
+            {"c": "ц", "s": "Ц", "y": "&", "y2": "»"},
+            {"c": "в", "s": "В", "y": "/", "y2": "÷"},
+            {"c": "б", "s": "Б", "y": "\\", "y2": "“"},
+            {"c": "н", "s": "Н", "y": "'", "y2": "”"},
+            {"c": "м", "s": "М", "y": ";", "y2": "„"},
+            {"c": "ђ", "s": "Ђ", "y": ":", "y2": "√"},
+            {"c": "ж", "s": "Ж", "y": "≈", "y2": "±"}
+        ] }
     ] } } },
     // d, D: the letter after Jolla's tonos dead key (`dead`).
     "greek": { "name": "Ελληνικά", "script": "Grek", "symbolCaption": "ΑΒΓ", "rows": [
@@ -420,7 +459,8 @@ var numpad = {"rows": ["()~;:123!", "*#+-=456?", "@&/\\789"], "bottom": "'0", "u
 // key (key: its menu, the key's own sign first).
 var numpadMore = {
     "jcuken": {"#": "#\u2116", "*": "*\u00d7", "+": "+%", "~": "~^", "\\": "\\|", "'": "'\""},
-    "jcuken/bg": {"*": "*\u00d7", "+": "+%", "=": "=\u2248", "'": "'\""}
+    "jcuken/bg": {"*": "*\u00d7", "+": "+%", "=": "=\u2248", "'": "'\""},
+    "jcuken/sr": {"*": "*\u00d7", "+": "+%", "=": "=\u2248", "'": "'\""}
 }
 
 // A key whose sign is shown already shows the first of these not on the

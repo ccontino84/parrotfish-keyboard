@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 ccontino84
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Plain spellings that find-accent-misspellings.py must not mark and
+# serbian-wordlist.py must not leave out: real words and names of their own.
+bas
+Kosta
+kuce
+los
+muza
+oci
+pice
+samar
+Vasa
+Vase
+zao
+znaci
+zvuci

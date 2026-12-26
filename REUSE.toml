@@ -28,6 +28,11 @@ SPDX-FileCopyrightText = "Leipzig Corpora Collection, Universität Leipzig / Inf
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
+path = "data/srlex/*_wordlist.combined.gz"
+SPDX-FileCopyrightText = "Nikola Ljubešić (srLex 1.3); The Android Open Source Project; Nikola Ljubešić, Filip Klubička (srWaC 1.1); ParlaMint contributors (ParlaMint-RS 5.0); 2026 ccontino84"
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND Apache-2.0 AND CC-BY-4.0"
+
+[[annotations]]
 path = "data/pairs/*.tsv.gz"
 SPDX-FileCopyrightText = "Mozilla Common Voice contributors, Tatoeba contributors"
 SPDX-License-Identifier = "LicenseRef-CC-BY-2.0-FR AND CC0-1.0"
@@ -62,6 +67,11 @@ SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-CC-BY-2.0-FR AND CC0-1.0"
 path = ["data/pairs/sv.tsv.gz", "data/pairs/nb.tsv.gz", "data/pairs/el.tsv.gz", "data/pairs/hr.tsv.gz"]
 SPDX-FileCopyrightText = "Leipzig Corpora Collection, Universität Leipzig / InfAI (news corpora, data/README.md); ParlaMint contributors (ParlaMint-SE, -NO, -GR, -HR 5.0); Mozilla Common Voice contributors, Tatoeba contributors"
 SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-CC-BY-2.0-FR AND CC0-1.0"
+
+[[annotations]]
+path = "data/pairs/sr*.tsv.gz"
+SPDX-FileCopyrightText = "Nikola Ljubešić, Filip Klubička (srWaC 1.1); ParlaMint contributors (ParlaMint-RS 5.0); Mozilla Common Voice contributors, Tatoeba contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND CC-BY-4.0 AND LicenseRef-CC-BY-2.0-FR AND CC0-1.0"
 
 [[annotations]]
 path = "data/pairs/vi.tsv.gz"

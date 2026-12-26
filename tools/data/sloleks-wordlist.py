@@ -29,7 +29,7 @@ import zipfile
 
 # python3 -I leaves this folder out of sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from corpustext import WORD, write_gz  # noqa: E402
+from corpustext import WORD, write_wordlist  # noqa: E402
 
 
 def forms(path):
@@ -72,11 +72,7 @@ def main():
     entries = sorted(counts.items(), key=lambda e: (-e[1], e[0]))[:args.top]
     with gzip.open(args.scale, "rt", encoding="utf-8") as fh:
         scale = sorted((int(m.group(1)) for m in re.finditer(r"\bf=(\d+)", fh.read())), reverse=True)
-    lines = ["dictionary=main:sl,locale=sl,description=Slovenščina,date=0,version=1\n"]
-    for i, (word, _) in enumerate(entries):
-        f = scale[min(i, len(scale) - 1)]
-        lines.append(f" word={word},f={f},flags=,originalFreq={f}\n")
-    write_gz(args.out, "".join(lines))
+    write_wordlist(args.out, "sl", "Slovenščina", [(word, "") for word, _ in entries], scale)
     print(f"{args.out}: {len(entries)} words (of {len(counts)}); the last seen {entries[-1][1]} times",
           file=sys.stderr)
 

@@ -141,7 +141,7 @@ Item {
 
         // The language list (languages.json, run.sh's data).
         function test_languages() {
-            compare(Languages.all.length, 23)
+            compare(Languages.all.length, 25)
             verify(!Languages.all.filter(function(l) { return l.code === "cs" })[0].experimental)
             verify(Languages.all.filter(function(l) { return l.code === "hr" })[0].experimental)
             verify(Languages.all.filter(function(l) { return l.code === "ca" })[0].experimental)
@@ -462,7 +462,7 @@ Item {
             // Cyrillic's Keys: the switch key, or one language's rows.
             var keys = byLabel(p, "Keys")
             verify(keys !== null, "Cyrillic only")
-            compare(keys.texts, ["Automatic", "Русский", "Українська", "Български"])
+            compare(keys.texts, ["Automatic", "Русский", "Українська", "Български", "Српски"])
             compare(keys.currentIndex, 0)
             compare(keys.description, "A key on the keyboard switches between them", "none on")
             Dconf.values = {"/apps/parrotfish-keyboard/languages": "en ru"}

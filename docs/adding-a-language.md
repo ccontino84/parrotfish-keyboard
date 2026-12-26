@@ -17,6 +17,7 @@ know the language. Building and testing are described in
 - A wordlist: the AOSP LatinIME one (`dictionaries/<lang>_wordlist.combined.gz`,
   Apache-2.0), or another list of words and frequencies converted to its
   format (Slovenian: the Sloleks lexicon, `tools/data/sloleks-wordlist.py`;
+  Serbian: the srLex lexicon, `tools/data/serbian-wordlist.py`;
   Ukrainian, Bulgarian, Catalan and Vietnamese: corpus counts, `tools/data/leipzig-wordlist.py`).
   Without one there is no dictionary.
 - Public sentences for the word counts and word pairs: Common Voice
@@ -80,7 +81,8 @@ types its script's languages only. The keys come from Jolla's layout for
 the language, as they are (`jcuken` and `greek` in `keydata.js`); one
 layout per script: another language of the script gets its own rows (and
 a `name` if the keys differ more than a few letters) under the
-arrangement's `languages` (uk, bg on `jcuken`), shown while it is typed. A mark that is written or left out at will (Russian `ё`):
+arrangement's `languages` (uk, bg, sr on `jcuken`), shown while it is typed.
+A language written in two scripts is two languages (`sr`, `sr_Latn`). A mark that is written or left out at will (Russian `ё`):
 `both-spellings ё`, so both spellings are words.
 
 A setting that only one language or alphabet needs goes into

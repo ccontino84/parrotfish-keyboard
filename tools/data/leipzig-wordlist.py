@@ -69,7 +69,7 @@ import sys
 # python3 -I leaves this folder out of sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corpustext import (  # noqa: E402
-    SENTENCE_END, STRETCHED, WORD, archive_texts, normalise, test_sentences, wordlist_entries, write_gz)
+    SENTENCE_END, STRETCHED, WORD, archive_texts, normalise, test_sentences, wordlist_entries, write_wordlist)
 import vietnamese as VI  # noqa: E402
 
 LANGS = {
@@ -279,13 +279,8 @@ def main():
         last = entries[args.top][1]
         entries = [e for e in entries[:args.top] if e[1] > last]
     scale = frequencies(entries, sum(n for n, _ in words.values()), args.scale)
-    lines = [f"dictionary=main:{args.lang},locale={args.lang},"
-             f"description={LANGS[args.lang]['description']},date=0,version=1\n"]
-    for i, (word, _, acronym) in enumerate(entries):
-        f = scale[min(i, len(scale) - 1)]
-        flags = "abbreviation" if acronym else ""
-        lines.append(f" word={word},f={f},flags={flags},originalFreq={f}\n")
-    write_gz(args.out, "".join(lines))
+    write_wordlist(args.out, args.lang, LANGS[args.lang]["description"],
+                   [(word, "abbreviation" if acronym else "") for word, _, acronym in entries], scale)
     print(f"{args.out}: {len(entries)} words (of {len(words)}; {dropped} foreign dropped); "
           f"the last seen {entries[-1][1]} times; {stats['sentences']} sentences, "
           f"{stats['other']} in the other language left out", file=sys.stderr)

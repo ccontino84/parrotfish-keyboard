@@ -174,8 +174,9 @@ Links:
 %package languages-latin-experimental
 Summary:    Experimental languages for Parrotfish Keyboard: Catalan, Croatian, Danish
 # The Catalan and Croatian dictionaries use Leipzig corpora and ParlaMint-ES-CT
-# and -HR (CC BY 4.0).
-License:    Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR AND CC-BY-4.0
+# and -HR (CC BY 4.0), the Serbian one the srLex lexicon and the srWaC corpus
+# (CC BY-SA 4.0) and ParlaMint-RS (CC BY 4.0).
+License:    Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR AND CC-BY-SA-4.0 AND CC-BY-4.0
 BuildArch:  noarch
 Requires:   %{name}
 Requires:   parrotfish-dictionary-format = %{dictformat}
@@ -205,8 +206,10 @@ Links:
 %package languages-cyrillic
 Summary:    Cyrillic languages for Parrotfish Keyboard: Bulgarian, Russian, Ukrainian
 # The Ukrainian and Bulgarian wordlists come from Leipzig Corpora Collection
-# counts, the Bulgarian forms and pairs also from ParlaMint-BG (CC BY 4.0).
-License:    Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR AND CC-BY-4.0
+# counts, the Bulgarian forms and pairs also from ParlaMint-BG (CC BY 4.0), the
+# Serbian dictionary from the srLex lexicon and the srWaC corpus (CC BY-SA 4.0)
+# and ParlaMint-RS (CC BY 4.0).
+License:    Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR AND CC-BY-SA-4.0 AND CC-BY-4.0
 BuildArch:  noarch
 Requires:   %{name}
 Requires:   parrotfish-dictionary-format = %{dictformat}

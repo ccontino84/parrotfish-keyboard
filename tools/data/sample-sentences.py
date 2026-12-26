@@ -4,7 +4,7 @@
 """Draw the test sentences of tests/data at random.
 
 Usage: sample-sentences.py OUT.txt FILE... [--min-words N] [--max-words M]
-                           [--count C] [--share S] [--seed SEED] [--old-tones]
+                           [--count C] [--share S] [--seed SEED] [--fix NAME]
 
 FILE is plain text (one sentence per line) or a Tatoeba export
 (`id<TAB>lang<TAB>sentence`, optionally .bz2). Sentences with digits or
@@ -13,8 +13,8 @@ C sentences (--count), or fewer for a small corpus: at most --share of the
 sentences that qualify, so most of the corpus is left for the word counts.
 Sentences in OUT are left out of every count (`--exclude` in
 tools/data/regenerate-lists.sh), so the benchmarks never test on data the
-dictionaries were built from. With --old-tones, Vietnamese sentences are
-written NFC with hoà as hòa (vietnamese.py), the keyboard's spelling.
+dictionaries were built from. With --fix, they are written in the
+keyboard's spelling (textfix.py).
 """
 
 import argparse
@@ -26,7 +26,7 @@ import sys
 # python3 -I leaves this folder out of sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corpustext import lines  # noqa: E402
-import vietnamese  # noqa: E402
+import textfix  # noqa: E402
 
 MARKUP = re.compile(r"[\d<>\[\]{}#*_|/\\@=+~^$%&]")
 
@@ -40,9 +40,9 @@ def main():
     ap.add_argument("--count", type=int, default=2000)
     ap.add_argument("--share", type=float, default=0.05)
     ap.add_argument("--seed", type=int, default=20261008)
-    ap.add_argument("--old-tones", action="store_true")
+    textfix.add_argument(ap)
     args = ap.parse_args()
-    fix = vietnamese.old_tones if args.old_tones else (lambda s: s)
+    fix = textfix.function(args)
 
     seen = set()
     pool = []

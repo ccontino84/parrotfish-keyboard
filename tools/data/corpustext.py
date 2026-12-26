@@ -100,11 +100,40 @@ TEI_FILE = re.compile(r"\.TEI/\d{4}/[^/]+\.xml$")
 PARLAMINT_TEXT = re.compile(r"/\d{4}/[^/]+\.txt$")
 
 
+def web_sentences(path):
+    """The sentences of a web corpus one word a line (srWaC's .xml.gz), of
+    its paragraphs in the corpus's own language."""
+    lang, own, words, glue = None, False, [], False
+    with gzip.open(path, "rt", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("</s>"):
+                if own and words:
+                    yield html.unescape("".join(words))
+                words = []
+            elif line.startswith("<g/>"):
+                glue = True
+            elif line.startswith(("<corpus ", "<p ")):
+                found = re.search(r' lang="([^"]*)"', line)
+                if line.startswith("<corpus "):
+                    lang = found.group(1)
+                own = found is not None and found.group(1) == lang
+            elif own and "\t" in line:
+                if words and not glue:
+                    words.append(" ")
+                words.append(line.split("\t", 1)[0])
+                glue = False
+
+
 def archive_texts(path, segment_lang=None):
     """(speech, text) of a .tar.gz of the Leipzig Corpora Collection (its
     *-sentences.txt: one sentence each, speech None) or of ParlaMint: its
     plain-text speeches with their ID or, with `segment_lang`, its TEI speech
-    segments in that language (speech "")."""
+    segments in that language (speech ""); of a web corpus's .xml.gz,
+    web_sentences() (speech None)."""
+    if path.endswith(".xml.gz"):
+        for sentence in web_sentences(path):
+            yield None, sentence
+        return
     with tarfile.open(path, "r:gz") as tar:
         for member in tar:
             if not member.isfile():
@@ -135,6 +164,16 @@ def write_gz(path, text):
         pass
     with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0) as out:
         out.write(data)
+
+
+def write_wordlist(path, lang, description, entries, scale):
+    """Writes [(word, flags)], the commonest first, as an AOSP list: their f
+    are those of `scale` (highest first) by rank."""
+    lines = [f"dictionary=main:{lang},locale={lang},description={description},date=0,version=1\n"]
+    for i, (word, flags) in enumerate(entries):
+        f = scale[min(i, len(scale) - 1)]
+        lines.append(f" word={word},f={f},flags={flags},originalFreq={f}\n")
+    write_gz(path, "".join(lines))
 
 
 # Wordlists and counts

@@ -21,7 +21,7 @@ function options() {
             "script": "Cyrl",
             "key": "fixed-keys-jcuken",
             "label": qsTr("Keys"),
-            "values": ["", "ru", "uk", "bg"],
+            "values": ["", "ru", "uk", "bg", "sr"],
             "text": function(value, name) { return value === "" ? qsTr("Automatic") : name(value) },
             "describe": function(value, typed, name) {
                 //: %1: a language's name in that language, e.g. Български

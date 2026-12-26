@@ -6,7 +6,7 @@
 Usage: count-pairs.py OUT.tsv.gz WORDLIST.combined.gz SUPPLEMENT RULES_DIR FILE...
                       [--prev N] [--next K] [--min-count C] [--exclude TEST_FILE]...
                       [--respellings RESPELLINGS] [--forms FORMS] [--names LANG.stop]
-                      [--old-tones]
+                      [--fix NAME]
 
 FILE is plain text (one sentence per line) or a Tatoeba export, as for
 count-words.py. Words are compared in lowercase. For the N most frequent
@@ -22,8 +22,8 @@ Names in RULES_DIR/supplement.stop (corpus example names) are left out,
 and so are the capitalised uses of those in --names (LANG.stop: Tatoeba's
 Том, while том stays a word); a pair doesn't cross one.
 --forms adds the words of a LANG.forms file to the known words (pl, whose
-forms come from a lexicon and are common in the bigrams). --old-tones reads
-Vietnamese FILEs NFC with hoà as hòa (vietnamese.py).
+forms come from a lexicon and are common in the bigrams). --fix reads
+the FILEs in one spelling (textfix.py).
 
 --bigrams FILE adds word pairs counted elsewhere (`w1 w2<TAB>texts<TAB>count`,
 lowercased, as the Kres corpus n-grams of Slovenian; pairs seen in one
@@ -46,7 +46,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corpustext import (  # noqa: E402
     APOSTROPHES, SENTENCE_END, TOKEN, lines, read_list, test_sentences, wordlist_entries, write_gz)
-import vietnamese  # noqa: E402
+import textfix  # noqa: E402
 
 
 def main():
@@ -65,9 +65,9 @@ def main():
     ap.add_argument("--corpus-weight", type=float, default=1.0)
     ap.add_argument("--forms", help="LANG.forms whose words count as known")
     ap.add_argument("--names", help="LANG.stop: names whose capitalised uses are left out")
-    ap.add_argument("--old-tones", action="store_true")
+    textfix.add_argument(ap)
     args = ap.parse_args()
-    fix = vietnamese.old_tones if args.old_tones else (lambda s: s)
+    fix = textfix.function(args)
 
     known = set()
     listed = {}   # the wordlist's spelling of each word

@@ -282,6 +282,10 @@ TestCase {
         compare(bg.bottomSign, "-")
         compare(show(arrangement("jcuken", {"variant": "bg"})), "5:я в е р т ъ у и о п ч | 5:а с д ф г х й к л ш щ | 5:з ь ц ж б н м ю",
                 "Bulgarian alone: no switch key")
+        var sr = arrangement("jcuken", {"variant": "sr", "switchTo": "ru"})
+        compare(show(sr), "5:љ њ е р т з у и о п ш | 5:а с д ф г х ј к л ч ћ РУС | 5:џ ц в б н м ђ ж", "Serbian")
+        compare(sr.name, "ЉЊЕРТЗ")
+        compare(sr.bottomSign, "-")
         var greek = arrangement("greek", {"numberRow": true})
         compare(greek.bottomSign, undefined, "Greek: no extra bottom key")
         compare(greek.numbers.length, 10)
@@ -298,14 +302,14 @@ TestCase {
         compare(Arr.variantOf("jcuken", "ru"), "", "Russian: the arrangement's own rows")
         compare(Arr.variantOf("qwerty", "uk"), "")
         // The rows shown: the switch key's, or the settings' fixed choice.
-        compare(Arr.keySets("jcuken"), ["ru", "uk", "bg"])
+        compare(Arr.keySets("jcuken"), ["ru", "uk", "bg", "sr"])
         compare(Arr.keySets("greek"), [])
         compare(Arr.keysShown("jcuken", ["ru", "uk"], "", "", ""), {"language": "ru", "switchTo": "uk"})
         compare(Arr.keysShown("jcuken", ["ru", "uk"], "", "uk", ""), {"language": "uk", "switchTo": "ru"}, "the key's tap")
         compare(Arr.keysShown("jcuken", ["ru", "uk"], "", "bg", "uk"), {"language": "uk", "switchTo": "ru"}, "a tap on a language now off")
         compare(Arr.keysShown("jcuken", ["bg"], "", "ru", ""), {"language": "bg", "switchTo": ""}, "one language: its rows, no key")
         compare(Arr.keysShown("jcuken", [], "", "", ""), {"language": "ru", "switchTo": "uk"}, "none on: all rows")
-        compare(Arr.keysShown("jcuken", [], "", "bg", ""), {"language": "bg", "switchTo": "ru"})
+        compare(Arr.keysShown("jcuken", [], "", "sr", ""), {"language": "sr", "switchTo": "ru"})
         compare(Arr.keysShown("jcuken", ["ru", "uk"], "bg", "uk", ""), {"language": "bg", "switchTo": ""}, "fixed: no key")
         compare(Arr.keysShown("jcuken", [], "uk", "", ""), {"language": "uk", "switchTo": ""})
         compare(Arr.keysShown("jcuken", ["ru"], "xx", "", ""), {"language": "ru", "switchTo": ""}, "an unknown choice")
@@ -347,7 +351,7 @@ TestCase {
     function test_menuWidth_data() {
         return [{"tag": "none installed", "letters": null}, {"tag": "en", "letters": ""},
                 {"tag": "vi", "letters": "êôưđơâă"}, {"tag": "fi vi", "letters": "äöêôưđơâă"},
-                {"tag": "ro", "letters": "ășîțâ"}]
+                {"tag": "ro", "letters": "ășîțâ"}, {"tag": "sr_Latn", "letters": "šćčžđ"}]
     }
     function test_menuWidth(data) {
         ;["qwerty", "qwertz", "azerty"].forEach(function(name) {
@@ -404,6 +408,7 @@ TestCase {
         compare(Arr.numpadMenu("jcuken", "#", "uk"), {"a": "#№", "more": ""}, "a language without its own")
         compare(Arr.numpadMenu("jcuken", "=", "bg"), {"a": "=≈", "more": ""}, "the language's rows' own")
         compare(Arr.numpadMenu("jcuken", "#", "bg"), Arr.digitMenu("#"), "no № on ЯВЕРТЪ's page")
+        compare(Arr.numpadMenu("jcuken", "#", "sr"), Arr.digitMenu("#"), "nor on ЉЊЕРТЗ's")
         compare(Arr.numpadMenu("qwerty", "5"), Arr.digitMenu("5"))
         compare(Arr.evenSplit(11, 5), 5)
         compare(Arr.evenSplit(11, 6), 6)

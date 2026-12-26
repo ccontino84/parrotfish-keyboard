@@ -222,6 +222,26 @@ Item {
             compare(MInputMethodQuick.committedText, "morning.", "a sign follows without a space")
         }
 
+        function test_offensiveWords() {
+            context("I said ")
+            type("fuckin")
+            verify(bar().split(" ").indexOf("fucking") < 0, "off by default: " + bar())
+            Dconf.values = { "/apps/parrotfish-keyboard/languages": "en",
+                             "/apps/parrotfish-keyboard/autocorrect": "normal",
+                             "/apps/parrotfish-keyboard/offensive-words": true }
+            handler.reset()
+            context("I said ")
+            type("fuckin")
+            verify(bar().split(" ").indexOf("fucking") >= 0, bar())
+            compare(handler.engine.autocorrection, "")
+            handler.reset()
+            swipe("shit")
+            compare(handler.preedit, "shit", "the layout's keys are passed again")
+            handler.reset()
+            Dconf.values = { "/apps/parrotfish-keyboard/languages": "en",
+                             "/apps/parrotfish-keyboard/autocorrect": "normal" }
+        }
+
         function test_swipeSpaces() {
             context("I said")
             handler.preedit = ""

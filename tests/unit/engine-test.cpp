@@ -759,24 +759,6 @@ void testSerbian()
     CHECK_EQ(cyrillic.first("захвљујем"), "захваљујем");
 }
 
-void testOffensive()
-{
-    // f=0 words are valid but never suggested unprompted.
-    Dictionary en;
-    CHECK(en.open(dictDir + "/en.pfd"));
-    std::u32string offensive;
-    en.forEachWord([&](uint32_t node, const std::u32string &w) {
-        if (offensive.empty() && w.size() >= 4 && (en.attributes(node) & format::AttrOffensive))
-            offensive = w;
-    });
-    CHECK(!offensive.empty());
-    Setup s({"en"});
-    std::u32string typo = offensive;
-    typo.pop_back();
-    for (const Suggestion &x : s.type(s8(typo)).suggestions)
-        CHECK(x.word != offensive);
-}
-
 void testLanguages()
 {
     Setup s({"it", "en", "de"});
@@ -1080,6 +1062,104 @@ std::string swiped(Setup &s, const std::string &text, const std::string &letters
     }
     const std::vector<std::u32string> words = s.engine.swipe(path);
     return words.empty() ? std::string() : s8(words[0]);
+}
+
+bool has(const std::vector<Suggestion> &bar, const std::string &word)
+{
+    return std::any_of(bar.begin(), bar.end(), [&](const Suggestion &x) { return s8(x.word) == word; });
+}
+
+// EngineParams::suggestOffensive: in the bar and by swipe typing only if on;
+// never an autocorrection, never in the way of one.
+void testOffensive()
+{
+    Learned l;
+    for (int k = 0; k < 5; ++k) {
+        for (const char *w : {"Shit", "btw"})
+            l.add("en", u(w), true, u("holy"), true);
+        l.endText();
+    }
+    for (bool on : {false, true}) {
+        Setup s({"en"});
+        s.normal();
+        EngineParams p = s.engine.params();
+        p.suggestOffensive = on;
+        s.engine.setParams(p);
+        s.engine.startText(u("I said "));
+        CHECK(has(s.type("fuckin").suggestions, "fucking") == on);   // a completion
+        CHECK(has(s.type("shjt").suggestions, "shit") == on);        // a correction
+        CHECK((swiped(s, "I said ", "shit") == "shit") == on);
+        s.engine.startText(u("I said "));
+        CHECK(s.space("shjt") != "shit");
+        CHECK(s.space("bitcj") != "bitch");
+        CHECK_EQ(reasonName(s.type("bitcj").reason), "below-normal");   // the best clean word is weighed: birch
+        CHECK_EQ(s.space("shit"), "shit");
+        CHECK_EQ(s.space("Shit"), "Shit");
+        // Shorthands (AttrOffensive too) are typed on purpose only.
+        CHECK(!has(s.type("idj").suggestions, "idk"));
+        CHECK(swiped(s, "I said ", "btw") != "btw");
+        // The user's own next words.
+        s.engine.setLearned(&l);
+        const auto next = s.engine.predict(u("Oh holy "));
+        CHECK(has(next, "Shit") == on);
+        CHECK(has(next, "btw"));
+        s.engine.startText(u("Oh holy "));
+        const auto bar = s.type("sh").suggestions;
+        CHECK(has(bar, "Shit") == on);
+        const std::string swipe = swiped(s, "Oh holy ", "shit");
+        CHECK((swipe == "shit" || swipe == "Shit") == on);
+    }
+}
+
+// Flagged words the user learned: in a case the dictionary lacks, and in text of
+// another language. The switch changes no autocorrection.
+void testOffensiveLearned()
+{
+    std::vector<std::string> slips;
+    Learned l;
+    const char *words[] = {"Whores", "Bitched", "Damn", "shitted", "fucks", "wanked", "ruined"};
+    for (const char *w : words) {
+        for (int k = 0; k < 20; ++k) {
+            l.add("en", u(w), true, u("very"), true);
+            l.endText();
+        }
+        std::string word = s8(applyCase(u(w), 0));
+        word[0] = static_cast<char>(std::tolower(word[0]));
+        for (size_t i = 0; i < word.size(); ++i) {
+            slips.push_back(word.substr(0, i) + word.substr(i + 1));
+            slips.push_back(word.substr(0, i) + "j" + word.substr(i + 1));
+        }
+    }
+    for (int k = 0; k < 12; ++k) {
+        l.add("it", u("fuck"), true, u("grande"), true);
+        l.endText();
+    }
+    for (Strength strength : {Strength::Normal, Strength::Strong}) {
+        Setup off({"en"}), on({"en"});
+        Setup offIt({"it", "en"}, "en"), onIt({"it", "en"}, "en");
+        for (Setup *s : {&off, &on, &offIt, &onIt}) {
+            EngineParams p;
+            p.strength = strength;
+            p.corrector.completions = true;
+            p.suggestOffensive = s == &on || s == &onIt;
+            s->engine.setParams(p);
+            s->engine.setLearned(&l);
+            s->engine.startText(u(s == &off || s == &on ? "It was very " : "Il mio amico ha una casa molto grande "));
+        }
+        for (const std::string &slip : slips) {
+            CHECK_EQ(on.space(slip), off.space(slip));
+            CHECK(on.type(slip).reason == off.type(slip).reason);
+            for (const char *w : words)
+                CHECK(on.space(slip) != w || std::string(w) == "ruined");
+        }
+        CHECK(has(on.type("whorea").suggestions, "whores") && !has(off.type("whorea").suggestions, "whores"));
+        for (const char *slip : {"fuc", "fuxk", "fucj"}) {
+            CHECK(!has(offIt.type(slip).suggestions, "fuck"));
+            CHECK(onIt.space(slip) != "fuck");
+        }
+        CHECK(!has(offIt.engine.predict(u("Una casa grande ")), "fuck"));
+        CHECK(has(onIt.engine.predict(u("Una casa grande ")), "fuck"));
+    }
 }
 
 void testSwipe()
@@ -1726,6 +1806,7 @@ int main(int argc, char **argv)
     testAccentVariants();
     testSerbian();
     testOffensive();
+    testOffensiveLearned();
     testLanguages();
     testNextWords();
     testUncertainTaps();

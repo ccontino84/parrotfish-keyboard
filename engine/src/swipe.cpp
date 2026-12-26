@@ -262,7 +262,8 @@ std::vector<SwipeDecoder::Match> SwipeDecoder::search(const std::vector<Source> 
                     queue.push({static_cast<float>(estimate + language), static_cast<int>(states.size()) - 1});
                     const float path = pool[b * n + n - 1];
                     if (d.isTerminal(c) && path < Never / 2
-                            && !(d.attributes(c) & (format::AttrMisspelling | format::AttrOffensive))) {
+                            && !(d.attributes(c) & format::AttrMisspelling)
+                            && format::offered(d.attributes(c), m_params.offensive)) {
                         const std::u32string word = wordOf(static_cast<int>(states.size()) - 1);
                         const double cost = path + source.prior + source.wordCost(word, d.logProb(node.freq));
                         if (cost < best + m_params.margin) {

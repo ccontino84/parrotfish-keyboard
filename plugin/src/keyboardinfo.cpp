@@ -83,6 +83,7 @@ QString KeyboardInfo::version() const
 QStringList KeyboardInfo::settingKeys()
 {
     return {QStringLiteral("languages"), QStringLiteral("autocorrect"),
+            QStringLiteral("offensive-words"),
             QStringLiteral("learning"), QStringLiteral("number-row"), QStringLiteral("number-row-height"),
             QStringLiteral("numpad"),
             QStringLiteral("sticky"), QStringLiteral("sticky-key"), QStringLiteral("sticky-side"),

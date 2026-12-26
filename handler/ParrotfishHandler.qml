@@ -155,6 +155,7 @@ InputHandler {
         script: inputHandler._script
         strength: strengthConfig.value
         newTones: tonePlacementConfig.value === "new"
+        offensiveWords: offensiveWordsConfig.value === true || offensiveWordsConfig.value === "true"
         capitals: (!keyboard.layout || keyboard.layout.automaticCapitals !== false) && !fieldWriter.maybeTerminal()
         learning: learningConfig.value
         // A field can ask not to be learned from (the settings' preview); what
@@ -173,6 +174,7 @@ InputHandler {
         // New parameters reset the engine: pass the keys again.
         onStrengthChanged: inputHandler._probeLayout = null
         onNewTonesChanged: inputHandler._probeLayout = null
+        onOffensiveWordsChanged: inputHandler._probeLayout = null
     }
 
     ConfigurationValue {
@@ -240,6 +242,12 @@ InputHandler {
         id: strengthConfig
         key: "/apps/parrotfish-keyboard/autocorrect"   // off, gentle, normal, strong
         defaultValue: "normal"
+    }
+
+    ConfigurationValue {
+        id: offensiveWordsConfig
+        key: "/apps/parrotfish-keyboard/offensive-words"   // false, true
+        defaultValue: false
     }
 
     ConfigurationValue {

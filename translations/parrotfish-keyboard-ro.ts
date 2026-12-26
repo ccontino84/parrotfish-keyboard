@@ -817,6 +817,14 @@
         <source>A long press selects the most used accent of the language you are typing in</source>
         <translation>O apăsare lungă selectează diacriticul cel mai folosit al limbii în care scrieți</translation>
     </message>
+    <message>
+        <source>Suggest offensive words</source>
+        <translation>Sugerează cuvinte ofensatoare</translation>
+    </message>
+    <message>
+        <source>Also by swipe typing, never by autocorrect</source>
+        <translation>Și la tastarea prin glisare, niciodată la corectarea automată</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

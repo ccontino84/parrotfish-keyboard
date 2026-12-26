@@ -815,6 +815,14 @@
         <source>A long press selects the most used accent of the language you are typing in</source>
         <translation>Pitkä painallus valitsee kirjoituskielesi yleisimmän aksentin</translation>
     </message>
+    <message>
+        <source>Suggest offensive words</source>
+        <translation>Ehdota loukkaavia sanoja</translation>
+    </message>
+    <message>
+        <source>Also by swipe typing, never by autocorrect</source>
+        <translation>Myös pyyhkäisykirjoituksessa, ei koskaan automaattisessa korjauksessa</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

@@ -213,10 +213,10 @@ std::vector<Suggestion> Engine::predict(const std::u32string &textBefore, size_t
     const std::u32string prev = asStored(ctx.prev);
 
     const std::vector<double> &w = m_tracker.weights();
-    struct Scored { std::u32string word; std::u32string key; double score; double best; };
+    struct Scored { std::u32string word; std::u32string key; double score; double best; size_t dict; };
     std::vector<Scored> merged;
     std::unordered_map<std::u32string, size_t> index;   // key -> merged
-    auto add = [&](const std::u32string &word, double score) {
+    auto add = [&](size_t dict, const std::u32string &word, double score) {
         std::u32string key = lower(word);
         const auto found = index.find(key);
         if (found != index.end()) {
@@ -225,17 +225,18 @@ std::vector<Suggestion> Engine::predict(const std::u32string &textBefore, size_t
             if (score > s.best) {
                 s.best = score;
                 s.word = word;
+                s.dict = dict;
             }
             return;
         }
         index.emplace(key, merged.size());
-        merged.push_back({word, std::move(key), score, score});
+        merged.push_back({word, std::move(key), score, score, dict});
     };
     for (size_t i = 0; i < m_dicts.size(); ++i) {
         if (w[i] <= 1e-6)
             continue;
         for (const auto &n : nextWords(i, sentenceStart, prev, true))
-            add(n.first, w[i] * n.second);
+            add(i, n.first, w[i] * n.second);
     }
     std::sort(merged.begin(), merged.end(),
               [](const Scored &a, const Scored &b) { return a.score > b.score; });
@@ -244,6 +245,8 @@ std::vector<Suggestion> Engine::predict(const std::u32string &textBefore, size_t
     for (const Scored &s : merged) {
         if (out.size() >= max)
             break;
+        if (!offers(s.dict, s.word))
+            continue;
         Suggestion sug;
         sug.word = asWritten(s.word);
         if (sentenceStart && capitals && !sug.word.empty())
@@ -325,6 +328,22 @@ std::vector<std::pair<std::u32string, double>> Engine::nextWords(size_t i, bool 
                          return a.second > b.second;
                      });
     return out;
+}
+
+uint32_t Engine::offence(size_t i, const std::u32string &word) const
+{
+    for (size_t k = 0; k < m_dicts.size(); ++k) {
+        const Dictionary &d = *m_dicts[(i + k) % m_dicts.size()];
+        if (const uint32_t node = d.find(word))
+            return d.attributes(node) & (format::AttrOffensive | format::AttrShorthand);
+    }
+    return 0;
+}
+
+bool Engine::offers(size_t i, const std::u32string &word) const
+{
+    const uint32_t flags = offence(i, word);
+    return (flags & format::AttrShorthand) || format::offered(flags, m_params.suggestOffensive);
 }
 
 bool Engine::isKnown(const std::u32string &word) const

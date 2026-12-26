@@ -817,6 +817,14 @@
         <source>A long press selects the most used accent of the language you are typing in</source>
         <translation>Долгое нажатие выбирает самый частый диакритический знак языка, на котором вы пишете</translation>
     </message>
+    <message>
+        <source>Suggest offensive words</source>
+        <translation>Предлагать нецензурные слова</translation>
+    </message>
+    <message>
+        <source>Also by swipe typing, never by autocorrect</source>
+        <translation>И при вводе скольжением, но никогда при автокоррекции</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

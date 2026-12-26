@@ -17,13 +17,15 @@ Page {
     }
 
     // How many switches of ParrotfishTypingAids.qml are on.
-    readonly property int aidsOn: [autocaps.on, doubleSpacePeriod.on, replaceEmoticons.on, accentFirst.on]
+    readonly property int aidsOn: [autocaps.on, doubleSpacePeriod.on, replaceEmoticons.on, accentFirst.on,
+                                   offensive.on]
                                   .filter(function(on) { return on }).length
 
     SettingFlag { id: autocaps; name: "automatic-capitals"; byDefault: true }
     SettingFlag { id: doubleSpacePeriod; name: "double-space-period"; byDefault: true }
     SettingFlag { id: replaceEmoticons; name: "replace-emoticons" }
     SettingFlag { id: accentFirst; name: "long-press-accent" }
+    SettingFlag { id: offensive; name: "offensive-words" }
 
     SilicaFlickable {
         anchors.fill: parent

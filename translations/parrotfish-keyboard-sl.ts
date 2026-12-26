@@ -819,6 +819,14 @@
         <source>A long press selects the most used accent of the language you are typing in</source>
         <translation>Dolg pritisk izbere najpogostejši diakritični znak jezika, v katerem pišete</translation>
     </message>
+    <message>
+        <source>Suggest offensive words</source>
+        <translation>Predlagaj žaljive besede</translation>
+    </message>
+    <message>
+        <source>Also by swipe typing, never by autocorrect</source>
+        <translation>Tudi pri pisanju s podrsavanjem, nikoli pri samodejnih popravkih</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

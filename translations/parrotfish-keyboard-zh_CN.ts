@@ -811,6 +811,14 @@
         <source>A long press selects the most used accent of the language you are typing in</source>
         <translation>长按时选中当前输入语言最常用的重音</translation>
     </message>
+    <message>
+        <source>Suggest offensive words</source>
+        <translation>推荐冒犯性词语</translation>
+    </message>
+    <message>
+        <source>Also by swipe typing, never by autocorrect</source>
+        <translation>滑动输入时也会推荐，自动纠错绝不使用</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

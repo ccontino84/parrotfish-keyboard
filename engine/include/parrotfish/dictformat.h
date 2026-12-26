@@ -68,13 +68,20 @@ struct AlphabetEntry {
 };
 
 enum AttrFlag : uint32_t {
-    AttrOffensive = 1u << 0,    // valid, never suggested unprompted
+    AttrOffensive = 1u << 0,    // valid, suggested only if the user wants such words (offered)
     AttrMisspelling = 1u << 1,  // not a word: corrected to `target`
     AttrAbbreviation = 1u << 2,
     AttrNonword = 1u << 3,      // informal (gonna): valid
     AttrShortcut = 1u << 4,     // valid, with an extra suggestion `target`
     AttrShorthand = 1u << 5,    // a chat shorthand (with AttrOffensive): typed on purpose, kept as typed
 };
+
+// Whether a word with these flags may be suggested unprompted. offensive:
+// EngineParams::suggestOffensive.
+constexpr bool offered(uint32_t flags, bool offensive)
+{
+    return !(flags & AttrOffensive) || (offensive && !(flags & AttrShorthand));
+}
 
 // Sorted by node.
 struct Attr {

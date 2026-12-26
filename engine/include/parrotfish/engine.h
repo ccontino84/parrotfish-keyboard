@@ -130,6 +130,9 @@ struct EngineParams {
     // Vietnamese words are given as hoà, thuỷ instead of the dictionary's
     // hòa, thủy (telex::ToneStyle). Text in either style is understood.
     bool newTones = false;
+    // Offensive words (format::AttrOffensive) in the suggestions and by swipe
+    // typing. Autocorrect never makes one either way.
+    bool suggestOffensive = false;
     // Weight of the previous word when ranking corrections: P(word) is
     // pairWeight × P(word | previous word) + (1 - pairWeight) × P(word),
     // from the starting word-pair data (interpolated word-pair model).
@@ -455,6 +458,13 @@ private:
     // of their probability (Engine::predict).
     std::vector<std::pair<std::u32string, double>> nextWords(size_t dict, bool sentenceStart,
                                                              const std::u32string &prev, bool anyFallback) const;
+    // AttrOffensive and AttrShorthand of a word used in language i: in any
+    // case, and from another language's dictionary if i's lacks it (a word
+    // learned in text of i).
+    uint32_t offence(size_t dict, const std::u32string &word) const;
+    // Whether a next or learned word may be suggested; the user's own
+    // shorthands may.
+    bool offers(size_t dict, const std::u32string &word) const;
     // P(word) with the previous word: pairWeight × P(word | prev) + (1 -
     // pairWeight) × P(word).
     double withContext(double pair, double uni) const;

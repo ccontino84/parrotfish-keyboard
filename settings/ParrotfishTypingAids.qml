@@ -46,6 +46,12 @@ Page {
                 text: qsTr("Accent on long press")
                 description: qsTr("A long press selects the most used accent of the language you are typing in")
             }
+
+            SettingSwitch {
+                key: "offensive-words"
+                text: qsTr("Suggest offensive words")
+                description: qsTr("Also by swipe typing, never by autocorrect")
+            }
         }
 
         VerticalScrollDecorator {}

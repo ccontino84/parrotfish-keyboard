@@ -229,12 +229,16 @@ Item {
             verify(!byLabel(a, "Accent on long press").checked, "off by default")
             byLabel(a, "Accent on long press").clicked(null)
             compare(Dconf.values["/apps/parrotfish-keyboard/long-press-accent"], true)
+            verify(!byLabel(a, "Suggest offensive words").checked, "off by default")
+            byLabel(a, "Suggest offensive words").clicked(null)
+            compare(Dconf.values["/apps/parrotfish-keyboard/offensive-words"], true)
             verify(byLabel(a, "Long-press menu delay") === null, "on the Typing page")
             verify(byLabel(a, "Space before ! ? : ;") === null, "on the Typing languages page")
             a.destroy()
-            Dconf.values = {"/apps/parrotfish-keyboard/long-press-accent": true}
+            Dconf.values = {"/apps/parrotfish-keyboard/long-press-accent": true,
+                            "/apps/parrotfish-keyboard/offensive-words": true}
             p = load("ParrotfishTyping.qml")
-            compare(byLabel(p, "Typing aids").value, "3 on")
+            compare(byLabel(p, "Typing aids").value, "4 on")
             Dconf.values = {"/apps/parrotfish-keyboard/space-before-punctuation": true,
                             "/apps/parrotfish-keyboard/languages": "fr"}
             compare(byLabel(p, "Typing aids").value, "2 on", "French's option isn't one of them")

@@ -482,6 +482,16 @@ void PredictionEngine::setNewTones(bool on)
     applyParams();
 }
 
+void PredictionEngine::setOffensiveWords(bool on)
+{
+    flush();
+    if (on == m_offensiveWords)
+        return;
+    m_offensiveWords = on;
+    emit offensiveWordsChanged();
+    applyParams();
+}
+
 void PredictionEngine::setCapitals(bool on)
 {
     if (on == m_capitals)
@@ -500,6 +510,7 @@ void PredictionEngine::applyParams()
                     : m_strength == QLatin1String("strong") ? parrotfish::Strength::Strong
                                                             : parrotfish::Strength::Normal;
     params.newTones = m_newTones;
+    params.suggestOffensive = m_offensiveWords;
     m_engine.setParams(params);
     m_results.clear();
     m_layoutKeys = false;          // the handler passes the keys again

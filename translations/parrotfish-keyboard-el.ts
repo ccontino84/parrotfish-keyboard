@@ -815,6 +815,14 @@
         <source>A long press selects the most used accent of the language you are typing in</source>
         <translation>Το παρατεταμένο πάτημα επιλέγει τον πιο συχνό τόνο της γλώσσας που γράφετε</translation>
     </message>
+    <message>
+        <source>Suggest offensive words</source>
+        <translation>Πρόταση προσβλητικών λέξεων</translation>
+    </message>
+    <message>
+        <source>Also by swipe typing, never by autocorrect</source>
+        <translation>Και στην πληκτρολόγηση με σύρσιμο, ποτέ στην αυτόματη διόρθωση</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

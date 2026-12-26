@@ -815,6 +815,14 @@
         <source>A long press selects the most used accent of the language you are typing in</source>
         <translation>Un appui long sélectionne l'accent le plus utilisé de la langue où vous écrivez</translation>
     </message>
+    <message>
+        <source>Suggest offensive words</source>
+        <translation>Suggérer des mots offensants</translation>
+    </message>
+    <message>
+        <source>Also by swipe typing, never by autocorrect</source>
+        <translation>Aussi en saisie par glissement, jamais par la correction automatique</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

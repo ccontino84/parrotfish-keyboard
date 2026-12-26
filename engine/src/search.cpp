@@ -392,6 +392,7 @@ void Engine::addContext(size_t i, const Searched &out, const std::vector<Tap> &t
         if (!std::isfinite(tapCost))
             return;
         Candidate c = wordCandidate(i, word, d.findExact(word), w[i]);
+        c.attrs |= offence(i, word);
         c.edits = edits;
         c.changes = changes;
         c.tapCost = tapCost;
@@ -424,6 +425,7 @@ void Engine::addContext(size_t i, const Searched &out, const std::vector<Tap> &t
             continue;
         Candidate c;
         c.word = r.word;
+        c.attrs = offence(i, r.word);
         c.edits = m.edits;
         c.changes = m.changes;
         c.extraLetters = m.extraLetters;
@@ -444,7 +446,8 @@ void Engine::addContext(size_t i, const Searched &out, const std::vector<Tap> &t
 
 std::vector<std::u32string> Engine::swipe(const std::vector<SwipePoint> &path, size_t max, size_t *nodes) const
 {
-    const SwipeParams params;
+    SwipeParams params;
+    params.offensive = m_params.suggestOffensive;
     SwipeDecoder decoder(m_keys, path, params);
     if (nodes)
         *nodes = 0;
@@ -473,7 +476,7 @@ std::vector<std::u32string> Engine::swipe(const std::vector<SwipePoint> &path, s
     // previous word's next words and the learned ones.
     const auto reach = [&](size_t i, const std::u32string &word, double dictUni) {
         const float cost = decoder.match(word);
-        if (std::isfinite(cost))
+        if (std::isfinite(cost) && offers(i, word))
             found.push_back({word, cost, cost - std::log(w[i]) + wordCost(i, word, dictUni), i});
     };
     for (size_t i : dicts) {

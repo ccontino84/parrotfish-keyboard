@@ -24,6 +24,9 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   QWERTZ and AZERTY keyboards, language keys š č ć ž đ) and in Cyrillic ones
   (*Српски*, on the Cyrillic keyboard, with its own keys: љ њ е р т з). Both
   know ekavian and ijekavian words.
+- **Suggest offensive words,** a switch in *Typing aids*, off by default:
+  with it on, the bar and swipe typing offer them too. Autocorrect never
+  changes a word into one, on or off.
 
 ### Improved
 
@@ -38,6 +41,8 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   language: *Auto (拼音)* then types the letters as they are.
 - *Space before ! ? : ;* is now in *Typing languages*, under French while
   it is on.
+- Offensive words that you typed yourself are no longer suggested or
+  corrected to either, unless *Suggest offensive words* is on.
 - Updated dictionaries for Greek (a few more next words), German, Spanish,
   French and Romanian (tiny corrections): update them in *Typing
   languages*.

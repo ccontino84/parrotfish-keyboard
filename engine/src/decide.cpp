@@ -249,8 +249,8 @@ bool Engine::bar(Decision &d) const
 {
     Result &r = d.r;
     for (Merged &m : d.merged) {
-        if ((m.s.attrs & format::AttrOffensive) && lower(m.s.word) != d.typedLower)
-            continue;   // never offered unprompted
+        if (!format::offered(m.s.attrs, d.p.suggestOffensive) && lower(m.s.word) != d.typedLower)
+            continue;
         m.s.word = applyCase(m.s.word, d.in.taps);
         if (m.s.word == r.typed)
             continue;
@@ -263,9 +263,11 @@ bool Engine::bar(Decision &d) const
             std::rotate(r.suggestions.begin(), it, it + 1);
     }
     // Autocorrect considers complete words only: at Space the word is
-    // finished, so the candidate is the best suggestion of the typed length.
+    // finished, so the candidate is the best suggestion of the typed length;
+    // an offensive one stands only for itself in another case.
     for (size_t i = 0; i < r.suggestions.size() && d.candidate < 0; ++i)
-        if (d.canFix(r.suggestions[i]))
+        if (d.canFix(r.suggestions[i]) && (!(r.suggestions[i].attrs & format::AttrOffensive)
+                                           || lower(r.suggestions[i].word) == d.typedLower))
             d.candidate = static_cast<int>(i);
     if (d.candidate >= 0)
         d.telex = readsAs(r.typed, r.suggestions[d.candidate].word, r.suggestions[d.candidate].languages, &d.marks);

@@ -817,6 +817,14 @@
         <source>A long press selects the most used accent of the language you are typing in</source>
         <translation>Dlouhý stisk vybere nejčastější diakritiku jazyka, ve kterém píšete</translation>
     </message>
+    <message>
+        <source>Suggest offensive words</source>
+        <translation>Navrhovat vulgární slova</translation>
+    </message>
+    <message>
+        <source>Also by swipe typing, never by autocorrect</source>
+        <translation>I při psaní přejetím, nikdy při automatických opravách</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

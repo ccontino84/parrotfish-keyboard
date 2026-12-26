@@ -35,6 +35,7 @@ struct SwipeParams {
     float restPerPoint = 0.15f;
     float margin = 10.0f;
     size_t maxNodes = 16000;
+    bool offensive = false;       // offensive words too (EngineParams::suggestOffensive)
 };
 
 // The words a path may stand for. The path must pass each word's keys in

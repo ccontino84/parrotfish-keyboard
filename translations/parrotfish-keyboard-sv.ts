@@ -815,6 +815,14 @@
         <source>A long press selects the most used accent of the language you are typing in</source>
         <translation>Ett långt tryck väljer den vanligaste accenten i språket du skriver på</translation>
     </message>
+    <message>
+        <source>Suggest offensive words</source>
+        <translation>Föreslå stötande ord</translation>
+    </message>
+    <message>
+        <source>Also by swipe typing, never by autocorrect</source>
+        <translation>Även vid svepskrivning, aldrig vid autokorrigering</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

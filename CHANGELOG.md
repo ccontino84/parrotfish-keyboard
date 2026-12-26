@@ -43,6 +43,10 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   it is on.
 - Offensive words that you typed yourself are no longer suggested or
   corrected to either, unless *Suggest offensive words* is on.
+- The common offensive words are no longer suggested in Bulgarian, Catalan,
+  Croatian, Czech, Danish, Finnish, Greek, Norwegian, Romanian, Slovenian
+  and Ukrainian either, and fewer of them in German, Italian and Russian.
+  Update the dictionaries in *Typing languages*.
 - Updated dictionaries for Greek (a few more next words), German, Spanish,
   French and Romanian (tiny corrections): update them in *Typing
   languages*.

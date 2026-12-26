@@ -35,7 +35,7 @@ FORMAT_VERSION = 5
 MAGIC = b"PFDICT\0\0"
 
 # Attribute flags (dictformat.h: AttrFlag)
-ATTR_OFFENSIVE = 1 << 0      # valid, never suggested unprompted
+ATTR_OFFENSIVE = 1 << 0      # valid, suggested only if the user wants such words
 ATTR_MISSPELLING = 1 << 1    # not a word: corrected to `target`
 ATTR_ABBREVIATION = 1 << 2
 ATTR_NONWORD = 1 << 3        # informal (gonna, kinda): valid, ranked as is
@@ -202,11 +202,24 @@ def add_lowercase(words, path):
     return added
 
 
+def mark_offensive(words, path):
+    """Flag the words of RULES_DIR/LANG.offensive (hand-written, optional).
+    Returns how many."""
+    marked = 0
+    for w in read_list(path):
+        e = words.get(w)
+        if e is None or e["attrs"] & (ATTR_MISSPELLING | ATTR_OFFENSIVE):
+            sys.exit(f"{path}: {w!r} is not a word of the wordlist, or is marked already")
+        e["attrs"] |= ATTR_OFFENSIVE
+        marked += 1
+    return marked
+
+
 def add_shorthands(words, path):
     """Add RULES_DIR/LANG.shorthands (hand-written, optional): chat
     shorthands (idk, btw), as words that stand when typed but are never
-    suggested (AttrOffensive: never offered unprompted) and kept as typed
-    (AttrShorthand: no case fix, no real-word fix).
+    suggested (AttrOffensive with AttrShorthand) and kept as typed
+    (no case fix, no real-word fix).
     Returns how many."""
     added = 0
     for w in read_list(path):
@@ -512,6 +525,7 @@ def main():
     marked += mark_misspellings(words, f"{args.rules_dir}/{args.lang}.manual-misspellings")
     raised, lowered = apply_boosts(words, f"{args.rules_dir}/{args.lang}.boost")
     lowercase = add_lowercase(words, f"{args.rules_dir}/{args.lang}.lowercase")
+    offensive = mark_offensive(words, f"{args.rules_dir}/{args.lang}.offensive")
     shorthands = add_shorthands(words, f"{args.rules_dir}/{args.lang}.shorthands")
     rules = spelling_rules(settings, f"{args.rules_dir}/{args.lang}.rules")
 
@@ -637,7 +651,8 @@ def main():
 
     print(f"{args.lang}: {len(words)} entries ({dropped} below min-freq dropped, "
           f"{foreign} with other letters dropped, {supplemented} supplement, {forms} verb forms, "
-          f"{raised} raised, {lowered} lowered, {lowercase} lowercase, {shorthands} shorthands), "
+          f"{raised} raised, {lowered} lowered, {lowercase} lowercase, "
+          f"{offensive} marked offensive, {shorthands} shorthands), "
           f"{len(order)} nodes, "
           f"{len(alphabet)} chars, {len(attrs)} attrs ({marked} accent misspellings, "
           f"{respelled} old spellings, {respelled_new} current forms added), "

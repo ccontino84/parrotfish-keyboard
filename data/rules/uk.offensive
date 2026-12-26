@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 ccontino84
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Hand-written: profanity and slurs that the wordlist doesn't mark. build-dict.py
+# sets their flag (AttrOffensive). Not words with an ordinary meaning too.
+бля
+гівна
+гівно
+гівном
+жид
+жида
+жидам
+жидами
+жиди
+жидом
+жидів
+жидівка
+жидівські
+засранці
+кацап
+кацапа
+кацапам
+кацапами
+кацапи
+кацапня
+кацапом
+кацапстану
+кацапський
+кацапських
+кацапські
+кацапів
+курва
+лайна
+лайно
+лайном
+лайні
+мудак
+мудака
+мудаки
+мудаків
+насрати
+пизд
+срака
+сраки
+сраку
+чмо
+шльондрою

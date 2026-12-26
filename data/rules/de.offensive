@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 ccontino84
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Hand-written: profanity and slurs that the wordlist doesn't mark. build-dict.py
+# sets their flag (AttrOffensive). Not words with an ordinary meaning too.
+Arsch
+Arschloch
+Ficker
+Hure
+Judensau
+Kanake
+Kanaken
+Missgeburt
+Missgeburten
+Neger
+Negerlein
+Negern
+Negers
+Nutte
+Nutten
+Scheiß
+Scheiße
+Schwuchtel
+Wichser
+bitches
+fick
+ficken
+huren
+scheiß
+schlampe
+schwuchteln
+shit

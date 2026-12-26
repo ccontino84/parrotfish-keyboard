@@ -29,7 +29,7 @@ foreach(entry ${PARROTFISH_LANGUAGES})
     endif()
     # Optional, hand-written (not every language has one).
     set(manual)
-    foreach(kind manual-misspellings lowercase shorthands)
+    foreach(kind manual-misspellings lowercase offensive shorthands)
         if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/rules/${lang}.${kind})
             list(APPEND manual ${CMAKE_CURRENT_SOURCE_DIR}/rules/${lang}.${kind})
         endif()

@@ -1162,6 +1162,23 @@ void testOffensiveLearned()
     }
 }
 
+// data/rules/LANG.offensive: words the lists don't mark themselves.
+void testOffensiveLists()
+{
+    struct Case { const char *lang, *typed, *word; };
+    for (const Case &c : {Case{"fi", "vitt", "vittu"}, {"de", "Arschloc", "Arschloch"}, {"it", "vaffancul", "vaffanculo"},
+                          {"hr", "sranj", "sranje"}, {"sr", "срањ", "срање"}}) {
+        Setup s({c.lang});
+        s.normal();
+        CHECK(!has(s.type(c.typed).suggestions, c.word));
+        CHECK_EQ(s.space(c.word), c.word);
+        EngineParams p = s.engine.params();
+        p.suggestOffensive = true;
+        s.engine.setParams(p);
+        CHECK(has(s.type(c.typed).suggestions, c.word));
+    }
+}
+
 void testSwipe()
 {
     Setup en({"en"}), it({"it"}, "en");
@@ -1807,6 +1824,7 @@ int main(int argc, char **argv)
     testSerbian();
     testOffensive();
     testOffensiveLearned();
+    testOffensiveLists();
     testLanguages();
     testNextWords();
     testUncertainTaps();

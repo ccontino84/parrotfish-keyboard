@@ -12,7 +12,7 @@ REPO=${1:-$(dirname "$(cd "$(dirname "$0")" && pwd)")}
 cd "$REPO" || exit 2
 hits=$(grep -n -E '\.(as|import|pragma)\b|=>|\blet |\bconst |`|\.\.\.[A-Za-z_]' \
         $(git ls-files '*.qml' '*.js') \
-    | grep -v -E '^[^:]+:[0-9]+:\s*(//|\*|/\*|\.pragma|import )' \
+    | grep -v -E '^[^:]+:[0-9]+:\s*(//|\*|/\*|\.(pragma|import) |import )' \
     | grep -v -E '"`"')
 if [ -n "$hits" ]; then echo "$hits"; exit 1; fi
 echo "no Qt 5.6 traps found"

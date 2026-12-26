@@ -25,7 +25,7 @@ know the language. Building and testing are described in
   With little text (under about 1 MB in both), the language is marked
   experimental: next words are thin and the benchmarks less reliable.
 - The letters on a keyboard: one of the arrangements in
-  `layouts/parrotfish/arrangements.js`, with the language's letters on long
+  `layouts/parrotfish/keydata.js`, with the language's letters on long
   press (`menu-letters`, below) and on its language keys (`extra-keys`:
   the most frequent ones, in the places of the language's own keyboard;
   `single-key`: the one letter for the Single key setting), or a new arrangement taken from Jolla's
@@ -77,7 +77,7 @@ final `ς` for `σ`: the rule `σ ς final` reads a word-final `σ` as `ς`.
 `tools/pf` and the benchmarks need a layout file for the script in
 `data/layouts/`. Set `script` in `xx.language` (`Cyrl`, `Grek`): a layout
 types its script's languages only. The keys come from Jolla's layout for
-the language, as they are (`jcuken` and `greek` in `arrangements.js`); one
+the language, as they are (`jcuken` and `greek` in `keydata.js`); one
 layout per script: another language of the script gets its own rows (and
 a `name` if the keys differ more than a few letters) under the
 arrangement's `languages` (uk, bg on `jcuken`), shown while it is typed. A mark that is written or left out at will (Russian `ё`):

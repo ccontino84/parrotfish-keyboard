@@ -255,6 +255,16 @@ KeyboardLayout {
         key: "/apps/parrotfish-keyboard/automatic-capitals"   // true (the default), false
         defaultValue: true
     }
+    ConfigurationValue {
+        id: clipboardConfig
+        key: "/apps/parrotfish-keyboard/clipboard-history"   // true (the default), false
+        defaultValue: true
+    }
+    Binding {
+        target: ClipboardHistory
+        property: "keepsOlder"
+        value: clipboardConfig.value !== false && clipboardConfig.value !== "false"
+    }
     // Swiping off (also with swipe typing on): a drag threshold longer than
     // the keyboard while a Parrotfish layout is shown, whichever handler the
     // field gets. Jolla keeps neighbouring layouts loaded: all write the same value.

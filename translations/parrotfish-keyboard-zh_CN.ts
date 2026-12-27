@@ -815,6 +815,14 @@
         <source>Suggest offensive words</source>
         <translation>推荐冒犯性词语</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>剪贴板历史记录</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>最近复制的十条文本，位于粘贴按钮左侧</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

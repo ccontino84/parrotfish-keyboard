@@ -819,6 +819,14 @@
         <source>Suggest offensive words</source>
         <translation>Ehdota loukkaavia sanoja</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>Leikepöydän historia</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>Kymmenen viimeksi kopioitua tekstiä liittämispainikkeen vasemmalla puolella</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

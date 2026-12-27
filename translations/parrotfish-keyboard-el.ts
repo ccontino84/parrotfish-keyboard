@@ -819,6 +819,14 @@
         <source>Suggest offensive words</source>
         <translation>Πρόταση προσβλητικών λέξεων</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>Ιστορικό προχείρου</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>Τα τελευταία δέκα κείμενα που αντιγράψατε, αριστερά από το κουμπί επικόλλησης</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

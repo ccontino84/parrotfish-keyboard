@@ -821,6 +821,14 @@
         <source>Suggest offensive words</source>
         <translation>Navrhovat vulgární slova</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>Historie schránky</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>Posledních deset zkopírovaných textů, vlevo od tlačítka pro vložení</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

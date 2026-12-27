@@ -34,6 +34,7 @@ What it adds to Jolla's keyboard:
   its emoji.
 - **Clipboard history.** Pull the suggestion bar to the right for the last
   ten texts you copied: tap one to paste it, long-press it to remove it.
+  *Typing aids* has a switch for it.
   Text copied from a password field shows as dots and leaves the bar after
   a minute. Other copies of a password are ordinary text: from a field
   that shows it (the eye button) once you have left it or in the browser,
@@ -183,7 +184,7 @@ rm -r ~/.local/share/parrotfish-keyboard
   Learned words are stored only on the phone. *Clear all learned data*, in
   the settings, removes them. Recent emoji are kept with the settings; a
   long press in the panel removes one. The clipboard history is kept only
-  in memory.
+  in memory, and can be switched off.
 - **No system file is changed.** Parrotfish adds its own layouts, handler
   and settings to the stock keyboard. Jolla's own layouts are left as they
   are.

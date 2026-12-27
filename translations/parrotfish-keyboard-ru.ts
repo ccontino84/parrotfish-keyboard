@@ -821,6 +821,14 @@
         <source>Suggest offensive words</source>
         <translation>Предлагать нецензурные слова</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>История буфера обмена</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>Последние десять скопированных текстов, слева от кнопки вставки</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

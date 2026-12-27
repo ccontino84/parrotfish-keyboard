@@ -819,6 +819,14 @@
         <source>Suggest offensive words</source>
         <translation>Foreslå støtende ord</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>Utklippshistorikk</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>De ti siste tekstene du har kopiert, til venstre for lim inn-knappen</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

@@ -30,6 +30,8 @@ class ClipboardHistory : public QObject
     Q_PROPERTY(int secretTime READ secretTime CONSTANT)
     // The clipboard's text is an older one, put back by use().
     Q_PROPERTY(bool reused READ reused NOTIFY changed)
+    // Off: only the text on the clipboard is kept.
+    Q_PROPERTY(bool keepsOlder READ keepsOlder WRITE setKeepsOlder NOTIFY keepsOlderChanged)
     // The focused field is, or was during this focus, a password field.
     Q_PROPERTY(bool secretField READ secretField WRITE setSecretField NOTIFY secretFieldChanged)
 
@@ -47,6 +49,8 @@ public:
     qreal now() const { return m_now; }
     int secretTime() const { return m_secretTime; }
     bool reused() const { return m_onClipboard && m_reused; }
+    bool keepsOlder() const { return m_keepsOlder; }
+    void setKeepsOlder(bool on);
     bool secretField() const { return m_secretField; }
     void setSecretField(bool on);
 
@@ -59,6 +63,7 @@ public:
 signals:
     void changed();
     void ticked();
+    void keepsOlderChanged();
     void secretFieldChanged();
 
 private:
@@ -72,6 +77,7 @@ private:
     void copied(const QString &text, bool secret);
     void cleared();     // by an app: password managers clear what they copied
     void otherData();   // an image: the texts stay
+    bool dropOlder();   // too many, or all while they aren't kept; whether any went
 
     int indexOf(int id) const;
 
@@ -87,6 +93,7 @@ private:
     // It is a secret past its time: kept, unseen, to know it when it is copied again.
     bool m_lapsed = false;
     bool m_reused = false;
+    bool m_keepsOlder = true;
     bool m_secretField = false;
     qint64 m_marked = 0;       // the mark's secret's end; 0: no mark
     qint64 m_leftSecret = 0;   // as it was at the start: the first text's

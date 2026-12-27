@@ -823,6 +823,14 @@
         <source>Suggest offensive words</source>
         <translation>Predlagaj žaljive besede</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>Zgodovina odložišča</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>Zadnjih deset kopiranih besedil, levo od gumba za lepljenje</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

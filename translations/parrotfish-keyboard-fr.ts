@@ -819,6 +819,14 @@
         <source>Suggest offensive words</source>
         <translation>Suggérer des mots offensants</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>Historique du presse-papiers</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>Les dix derniers textes copiés, à gauche du bouton de collage</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

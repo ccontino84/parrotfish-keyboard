@@ -281,6 +281,33 @@ int main(int argc, char **argv)
         check(late.until() - late.now() > 59000, "with all its time");
     }
 
+    {
+        // The history switched off: the clipboard's text alone.
+        ClipboardHistory off;
+        clipboard->setText(QStringLiteral("one"));
+        clipboard->setText(QStringLiteral("two"));
+        check(older(off).startsWith(QStringLiteral("one")), "on: the older one is there");
+        off.setKeepsOlder(false);
+        check(off.preview(), QStringLiteral("two"), "switched off: the clipboard's text stays");
+        check(older(off), QString(), "the older ones go");
+        clipboard->setText(QStringLiteral("three"));
+        check(off.preview() + older(off), QStringLiteral("three"), "a copy replaces the one before");
+        off.setSecretField(true);
+        clipboard->setText(QStringLiteral("hunter2"));
+        off.setSecretField(false);
+        check(off.preview(), dots, "a password: still dots");
+        check(off.until() > off.now(), "with its time");
+        QMimeData *image = new QMimeData;
+        image->setData(QStringLiteral("image/png"), QByteArray("png"));
+        clipboard->setMimeData(image);
+        check(off.preview() + older(off), QString(), "an image: no text kept");
+        off.setKeepsOlder(true);
+        check(older(off), QString(), "switched on: starts empty");
+        clipboard->setText(QStringLiteral("four"));
+        clipboard->setText(QStringLiteral("five"));
+        check(older(off), QStringLiteral("four"), "and keeps again");
+    }
+
     std::printf(failures ? "%d failures\n" : "all passed\n", failures);
     return failures ? 1 : 0;
 }

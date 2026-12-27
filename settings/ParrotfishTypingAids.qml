@@ -51,6 +51,13 @@ Page {
                 key: "offensive-words"
                 text: qsTr("Suggest offensive words")
             }
+
+            SettingSwitch {
+                key: "clipboard-history"
+                defaultValue: true
+                text: qsTr("Clipboard history")
+                description: qsTr("The last ten texts you copied, left of the paste button")
+            }
         }
 
         VerticalScrollDecorator {}

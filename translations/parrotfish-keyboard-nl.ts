@@ -819,6 +819,14 @@
         <source>Suggest offensive words</source>
         <translation>Aanstootgevende woorden voorstellen</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>Klembordgeschiedenis</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>De laatste tien gekopieerde teksten, links van de plakknop</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

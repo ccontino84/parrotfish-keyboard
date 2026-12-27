@@ -18,7 +18,7 @@ Page {
 
     // How many switches of ParrotfishTypingAids.qml are on.
     readonly property int aidsOn: [autocaps.on, doubleSpacePeriod.on, replaceEmoticons.on, accentFirst.on,
-                                   offensive.on]
+                                   offensive.on, clipboard.on]
                                   .filter(function(on) { return on }).length
 
     SettingFlag { id: autocaps; name: "automatic-capitals"; byDefault: true }
@@ -26,6 +26,7 @@ Page {
     SettingFlag { id: replaceEmoticons; name: "replace-emoticons" }
     SettingFlag { id: accentFirst; name: "long-press-accent" }
     SettingFlag { id: offensive; name: "offensive-words" }
+    SettingFlag { id: clipboard; name: "clipboard-history"; byDefault: true }
 
     SilicaFlickable {
         anchors.fill: parent

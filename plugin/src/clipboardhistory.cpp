@@ -84,6 +84,25 @@ QVariantList ClipboardHistory::older() const
     return out;
 }
 
+void ClipboardHistory::setKeepsOlder(bool on)
+{
+    if (m_keepsOlder == on)
+        return;
+    m_keepsOlder = on;
+    emit keepsOlderChanged();
+    if (dropOlder())
+        emit changed();
+}
+
+bool ClipboardHistory::dropOlder()
+{
+    const int most = m_keepsOlder ? MaxItems : m_onClipboard ? 1 : 0;
+    const bool any = m_items.size() > most;
+    while (m_items.size() > most)
+        m_items.removeLast();
+    return any;
+}
+
 void ClipboardHistory::setSecretField(bool on)
 {
     if (m_secretField == on)
@@ -147,9 +166,8 @@ void ClipboardHistory::copied(const QString &text, bool secret)
     dropLapsed();
     m_now = bootTime();
     m_items.prepend({ text, secret, m_nextId++, !secret ? 0 : m_leftSecret ? m_leftSecret : m_now + m_secretTime });
-    while (m_items.size() > MaxItems)
-        m_items.removeLast();
     m_onClipboard = true;
+    dropOlder();
     m_reused = false;
     if (secret && !m_tick.isActive())
         m_tick.start();
@@ -205,6 +223,7 @@ void ClipboardHistory::otherData()
     }
     dropLapsed();
     m_onClipboard = false;
+    dropOlder();
     emit changed();
 }
 

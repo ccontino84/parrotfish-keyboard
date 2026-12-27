@@ -821,6 +821,14 @@
         <source>Suggest offensive words</source>
         <translation>Sugerează cuvinte ofensatoare</translation>
     </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>Istoricul clipboardului</translation>
+    </message>
+    <message>
+        <source>The last ten texts you copied, left of the paste button</source>
+        <translation>Ultimele zece texte copiate, în stânga butonului de lipire</translation>
+    </message>
 </context>
 <context>
     <name>ParrotfishVoice</name>

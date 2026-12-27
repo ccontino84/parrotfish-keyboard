@@ -212,9 +212,10 @@ Item {
 
         function test_typingAids() {
             var p = load("ParrotfishTyping.qml")
-            compare(byLabel(p, "Typing aids").value, "2 on", "the default")
+            compare(byLabel(p, "Typing aids").value, "3 on", "the default")
             Dconf.values = {"/apps/parrotfish-keyboard/double-space-period": false,
-                            "/apps/parrotfish-keyboard/automatic-capitals": false}
+                            "/apps/parrotfish-keyboard/automatic-capitals": false,
+                            "/apps/parrotfish-keyboard/clipboard-history": false}
             compare(byLabel(p, "Typing aids").value, "Off")
             byLabel(p, "Typing aids").clicked(null)
             verify(pageStack.pushed[pageStack.pushed.length - 1].indexOf("ParrotfishTypingAids.qml") >= 0)
@@ -232,16 +233,19 @@ Item {
             verify(!byLabel(a, "Suggest offensive words").checked, "off by default")
             byLabel(a, "Suggest offensive words").clicked(null)
             compare(Dconf.values["/apps/parrotfish-keyboard/offensive-words"], true)
+            verify(byLabel(a, "Clipboard history").checked, "on by default")
+            byLabel(a, "Clipboard history").clicked(null)
+            compare(Dconf.values["/apps/parrotfish-keyboard/clipboard-history"], false)
             verify(byLabel(a, "Long-press menu delay") === null, "on the Typing page")
             verify(byLabel(a, "Space before ! ? : ;") === null, "on the Typing languages page")
             a.destroy()
             Dconf.values = {"/apps/parrotfish-keyboard/long-press-accent": true,
                             "/apps/parrotfish-keyboard/offensive-words": true}
             p = load("ParrotfishTyping.qml")
-            compare(byLabel(p, "Typing aids").value, "4 on")
+            compare(byLabel(p, "Typing aids").value, "5 on")
             Dconf.values = {"/apps/parrotfish-keyboard/space-before-punctuation": true,
                             "/apps/parrotfish-keyboard/languages": "fr"}
-            compare(byLabel(p, "Typing aids").value, "2 on", "French's option isn't one of them")
+            compare(byLabel(p, "Typing aids").value, "3 on", "French's option isn't one of them")
             verify(byLabel(p, "Drag Backspace to delete words") === null, "on the Gestures page")
             var delay = byLabel(p, "Long-press menu delay")
             compare(delay.value, 400, "the default")

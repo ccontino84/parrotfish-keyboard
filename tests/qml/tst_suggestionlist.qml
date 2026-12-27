@@ -541,6 +541,21 @@ Item {
             compare(ClipboardHistory.preview, "")
         }
 
+        function test_historyOff() {
+            copy("one"); copy("two")
+            pull(bar, 300, 500)
+            verify(label(bar, "one") !== null)
+            ClipboardHistory.keepsOlder = false
+            wait(30)
+            verify(label(bar, "one") === null, "gone at once")
+            compare(clipboard(bar).olderLength, 0)
+            copy("three")
+            compare(clipboard(bar).olderLength, 0)
+            mouseClick(button(bar))
+            compare(handler.pasted, ["three"], "the button pastes as before")
+            ClipboardHistory.keepsOlder = true
+        }
+
         function times(list) {
             var found = []
             function search(item) {

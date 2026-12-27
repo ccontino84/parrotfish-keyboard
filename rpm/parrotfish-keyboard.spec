@@ -108,7 +108,8 @@ Provides:   %{name}-voice = %{version}-%{release}
 Word suggestions, autocorrect with undo, learning and next-word prediction
 for the Sailfish OS keyboard, in several languages at once: the typing
 language follows the text, and emoji. Adds layouts (QWERTY, QWERTZ,
-AZERTY, Cyrillic with ЙЦУКЕН and ЯВЕРТЪ, Greek, and 拼音 for Chinese on aarch64) to the stock keyboard, with a prediction handler and
+AZERTY, Cyrillic with ЙЦУКЕН, ЯВЕРТЪ and ЉЊЕРТЗ, Greek, and 拼音 for
+Chinese on aarch64) to the stock keyboard, with a prediction handler and
 a settings section in Text input; no system files are modified, and Jolla's
 own layouts are left as they are.
 
@@ -172,10 +173,10 @@ Links:
 %endif
 
 %package languages-latin-experimental
-Summary:    Experimental languages for Parrotfish Keyboard: Catalan, Croatian, Danish
+Summary:    Experimental languages for Parrotfish Keyboard: Catalan, Croatian, Danish, Serbian (Latin), Vietnamese
 # The Catalan and Croatian dictionaries use Leipzig corpora and ParlaMint-ES-CT
-# and -HR (CC BY 4.0), the Serbian one the srLex lexicon and the srWaC corpus
-# (CC BY-SA 4.0) and ParlaMint-RS (CC BY 4.0).
+# and -HR, the Vietnamese one Leipzig's (all CC BY 4.0), the Serbian one the
+# srLex lexicon and the srWaC corpus (CC BY-SA 4.0) and ParlaMint-RS (CC BY 4.0).
 License:    Apache-2.0 AND CC0-1.0 AND LicenseRef-CC-BY-2.0-FR AND CC-BY-SA-4.0 AND CC-BY-4.0
 BuildArch:  noarch
 Requires:   %{name}
@@ -187,8 +188,9 @@ Provides:   parrotfish-languages-latin-experimental = %{version}-%{release}
 
 %description languages-latin-experimental
 Dictionaries for the Latin-script languages Parrotfish Keyboard supports
-less well, for lack of public text to build or test them: Catalan,
-Croatian and Danish. Installs Parrotfish Keyboard too.
+less well, for lack of public text or of native speakers to test them:
+Catalan, Croatian, Danish, Serbian in Latin letters and Vietnamese.
+Installs Parrotfish Keyboard too.
 
 %if 0%{?_chum}
 Title: Parrotfish Latin (exp.)
@@ -204,7 +206,7 @@ Links:
 %endif
 
 %package languages-cyrillic
-Summary:    Cyrillic languages for Parrotfish Keyboard: Bulgarian, Russian, Ukrainian
+Summary:    Cyrillic languages for Parrotfish Keyboard: Bulgarian, Russian, Serbian, Ukrainian
 # The Ukrainian and Bulgarian wordlists come from Leipzig Corpora Collection
 # counts, the Bulgarian forms and pairs also from ParlaMint-BG (CC BY 4.0), the
 # Serbian dictionary from the srLex lexicon and the srWaC corpus (CC BY-SA 4.0)
@@ -217,9 +219,10 @@ Provides:   parrotfish-dictionaries
 
 %description languages-cyrillic
 Dictionaries and word-pair data for Parrotfish Keyboard, for languages
-written in the Cyrillic script: Russian, and Bulgarian and Ukrainian
-(experimental). They are typed on the Auto (Кириллица) layout: ЙЦУКЕН
-for Russian and Ukrainian, ЯВЕРТЪ for Bulgarian. Installs Parrotfish Keyboard too.
+written in the Cyrillic script: Russian, and Bulgarian, Serbian and
+Ukrainian (experimental). They are typed on the Auto (Кириллица) layout:
+ЙЦУКЕН for Russian and Ukrainian, ЯВЕРТЪ for Bulgarian, ЉЊЕРТЗ for
+Serbian. Installs Parrotfish Keyboard too.
 
 %if 0%{?_chum}
 Title: Parrotfish Cyrillic

@@ -44,12 +44,12 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   Ordinary words that did (*naked* in English, *kommen* in German, *perro*
   in Spanish), and words about the body or sex, are suggested, corrected to
   and swiped again. Swear words the dictionaries lacked stay as you type
-  them. Update the dictionaries in *Typing languages*.
+  them.
 - With *Suggest offensive words* off, an offensive word you have typed three
   times is still suggested, but autocorrect no longer writes it for you.
-- Updated dictionaries for Greek (a few more next words), German, Spanish,
-  French and Romanian (tiny corrections): update them in *Typing
-  languages*.
+- Every dictionary but the Chinese one has an update for this, 2 to 7 MB
+  each, under *Updates* in *Typing languages*; Greek's also knows a few more
+  next words.
 
 ### Fixed
 

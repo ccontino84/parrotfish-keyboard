@@ -5,60 +5,70 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 
 # Changelog
 
-## 1.7.0 (unreleased)
+## 1.7.0 (2026-12-27)
 
 ### New
 
-- **Clipboard history.** The last ten texts you copied are to the left of
-  the paste button: pull the bar to the right, tap one to paste it,
-  long-press it to remove it. A small arrow at the edge shows that there
-  are more; long-press the button to clear them all. They are kept in
-  memory only.
-- **Vietnamese** (experimental), in *Typing languages*, on the QWERTY,
-  QWERTZ and AZERTY keyboards. Type it in Telex: `tieengs` stays in the
-  field, the bar shows *tiếng*, and Space writes it (with autocorrect off,
-  only a tap in the bar does). Without the marks the keyboard guesses
-  them, less surely. The language keys are ê ô ư đ ơ. *Tone placement*,
-  under Vietnamese while it is on, chooses *hòa, thủy* or *hoà, thuỷ*.
-- **Serbian** (experimental), in Latin letters (*Srpski*, on the QWERTY,
-  QWERTZ and AZERTY keyboards, language keys š č ć ž đ) and in Cyrillic ones
-  (*Српски*, on the Cyrillic keyboard, with its own keys: љ њ е р т з). Both
-  know ekavian and ijekavian words.
-- **Suggest offensive words,** a switch in *Typing aids*, off by default:
-  with it on, they are treated as any other word.
+- **Clipboard history.** The bar keeps the last ten texts you copied.
+  - Pull the bar to the right to see them. A small arrow at the edge shows
+    that there are more.
+  - Tap a text to paste it. Long-press it to remove it.
+  - Long-press the paste button to clear them all.
+  - They are kept in memory only, never saved.
+  - You can turn it off in *Typing aids*.
+- **Vietnamese** (experimental), on the QWERTY, QWERTZ and AZERTY keyboards.
+  Turn it on in *Typing languages*.
+  - Type in Telex. `tieengs` stays in the field while the bar shows *tiếng*;
+    Space then writes *tiếng*. With autocorrect off, tap the word in the bar
+    instead.
+  - You can also type without the marks. The keyboard then guesses them, but
+    it is wrong more often.
+  - The language keys are ê ô ư đ ơ.
+  - *Tone placement* chooses between *hòa, thủy* and *hoà, thuỷ*. It shows
+    under Vietnamese in *Typing languages* when Vietnamese is on.
+- **Serbian** (experimental), in both alphabets, with ekavian and ijekavian
+  words.
+  - *Srpski*: Latin letters, on the QWERTY, QWERTZ and AZERTY keyboards. The
+    language keys are š č ć ž đ.
+  - *Српски*: Cyrillic letters, on the Cyrillic keyboard, with the Serbian
+    keys (љ њ е р т з).
+- **Suggest offensive words**, a new switch in *Typing aids*. It is off by
+  default. When it is on, offensive words are treated like any other word.
 
 ### Improved
 
-- A text copied from a password field shows as dots in the bar, and leaves
-  the bar after a minute: its background runs out. An app's own *Paste*
-  still has it.
-- A small arrow at the bar's right end shows that there are more
-  suggestions.
-- After a drag from Backspace, the paste button stays in the bar beside the
-  deleted text, which now reaches the emoji button.
-- Chinese can be switched off in *Typing languages*, as every other
-  language: *Auto (拼音)* then types the letters as they are.
-- *Space before ! ? : ;* is now in *Typing languages*, under French while
-  it is on.
-- Only strong profanity and slurs count as offensive now, in every language.
-  Ordinary words that did (*naked* in English, *kommen* in German, *perro*
-  in Spanish), and words about the body or sex, are suggested, corrected to
-  and swiped again. Swear words the dictionaries lacked stay as you type
-  them.
-- With *Suggest offensive words* off, an offensive word you have typed three
-  times is still suggested, but autocorrect no longer writes it for you.
-- Every dictionary but the Chinese one has an update for this, 2 to 7 MB
-  each, under *Updates* in *Typing languages*; Greek's also knows a few more
-  next words.
-- *Updates* lists only the languages that are on.
+- **Copied passwords.** A text copied from a password field shows as dots in
+  the bar. It leaves the bar after a minute; its background shrinks to show
+  the time left. You can still paste it with the app's own *Paste*.
+- **More suggestions.** A small arrow at the right end of the bar shows that
+  there are more.
+- **Deleting with a drag from Backspace.** The paste button now stays in the
+  bar, next to the deleted text. The deleted text has more room.
+- **Chinese** can be switched off in *Typing languages*, like every other
+  language. *Auto (拼音)* then types plain letters.
+- **French:** *Space before ! ? : ;* has moved to *Typing languages*. It shows
+  under French when French is on.
+- **Fewer words count as offensive**, in every language: only strong
+  profanity and slurs.
+  - Ordinary words that were marked by mistake are suggested, corrected to
+    and swiped again: *naked* in English, *kommen* in German, *perro* in
+    Spanish. So are words about the body or sex.
+  - The dictionaries know more swear words, so these are no longer corrected
+    to something else.
+  - With *Suggest offensive words* off, an offensive word is still suggested
+    once you have typed it three times. Autocorrect never writes it for you.
+- **Dictionary updates.** Every language except Chinese has one, 2 to 7 MB
+  each. Greek also gets a few more next words. *Updates*, in *Typing
+  languages*, now lists only the languages that are on.
 
 ### Fixed
 
-- Swiping to another keyboard could stop working until the next key press:
-  after the spacebar's menu with the slide on the spacebar on, or when the system
-  took over a touch that began on Backspace, the spacebar or a letter.
-- In split landscape the suggestions stayed over the voice input panel.
-- After a download had failed or was stopped, the next try could end with
+- Swiping to another keyboard could stop working until you pressed a key.
+  This happened after opening the spacebar's menu with the slide on the
+  spacebar turned on, or when the system took over a touch that began on
+  Backspace, the spacebar or a letter.
+- In split landscape, the suggestions covered the voice input panel.
+- After a failed or stopped download, the next try could end with
   *A downloaded file was damaged*.
 
 ## 1.6.2 (2026-12-24)

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
 Name:       parrotfish-keyboard
-Version:    1.6.2
+Version:    1.7.0
 Release:    1
 Summary:    Better suggestions and autocorrect for the Sailfish OS keyboard
 URL:        https://github.com/ccontino84/parrotfish-keyboard

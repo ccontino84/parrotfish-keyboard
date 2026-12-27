@@ -137,7 +137,7 @@ private:
             fail(QStringLiteral("error write ") + m_file->fileName());
             return;
         }
-        if (m_file->size() > f.size)
+        if (m_file->size() >= f.size)   // complete, but never checked: nothing to ask the rest of
             m_file->resize(0);
         m_file->seek(m_file->size());
         QNetworkRequest request(f.url);
@@ -154,12 +154,18 @@ private:
     {
         if (!m_started) {
             m_started = true;
-            // Without a partial answer (206) the file starts over.
             const int status = m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            if (status != 206 && m_file->size() > 0) {
+            m_errorPage = status != 200 && status != 206;
+            m_resumed = m_resumed || (status == 206 && m_file->size() > 0);
+            // The whole file (200), not the rest: starts over.
+            if (status == 200 && m_file->size() > 0) {
                 m_file->resize(0);
                 m_file->seek(0);
             }
+        }
+        if (m_errorPage) {
+            m_reply->readAll();
+            return;
         }
         if (m_file->write(m_reply->readAll()) < 0) {
             m_reply->abort();
@@ -213,6 +219,12 @@ private:
             if (!file.open(QIODevice::ReadOnly) || !hash.addData(&file) || hash.result().toHex() != f.sha256) {
                 file.close();
                 QFile::remove(path(f));   // fetched again next time
+                if (m_resumed) {   // the partial file may have been another version's: all of it, once
+                    m_resumed = false;
+                    m_index = 0;
+                    next();
+                    return;
+                }
                 fail(QStringLiteral("error checksum ") + f.name);
                 return;
             }
@@ -243,6 +255,8 @@ private:
     QElapsedTimer m_progress;
     int m_index = 0;
     bool m_started = false;
+    bool m_errorPage = false;
+    bool m_resumed = false;
     bool m_failed = false;
 };
 

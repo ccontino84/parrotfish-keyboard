@@ -78,6 +78,7 @@ void DownloadJob::readLines()
         m_buffer.remove(0, end + 1);
         const QString word = parts.value(0);
         if (word == QStringLiteral("progress") && parts.size() >= 3) {
+            m_state = QStringLiteral("downloading");   // also after "verifying": fetched again
             m_received = parts.at(1).toLongLong();
             m_total = parts.at(2).toLongLong();
         } else if (word == QStringLiteral("verifying")) {

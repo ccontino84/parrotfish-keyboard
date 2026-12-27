@@ -37,7 +37,11 @@ class Server(http.server.BaseHTTPRequestHandler):
         Server.requests.append((self.path, self.headers.get("Range")))
         body = Server.files.get(self.path)
         if body is None:
-            self.send_error(404)
+            body = b"Not Found"   # as short as GitHub's
+            self.send_response(404)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
             return
         start = 0
         rng = self.headers.get("Range")
@@ -143,11 +147,48 @@ code, out = run("zz")
 check(code == 0 and installed("zz") == (first, sha(first)), "no partial answer: starts over", " | ".join(out))
 Server.ranges = True
 
+# A partial file of an older version, or a damaged one: fetched again whole, once.
+gz = publish("st", second)
+with open(os.path.join(dicts, "st.pfd.gz.part"), "wb") as f:
+    f.write(gzip.compress(first, mtime=0)[:100])
+Server.requests.clear()
+code, out = run("st")
+check(code == 0 and installed("st") == (second, sha(second)), "older partial file", " | ".join(out))
+check([r for _, r in Server.requests] == ["bytes=100-", None], "asked again for all of it", str(Server.requests))
+publish("st", first, gz_hash="0" * 64)
+with open(os.path.join(dicts, "st.pfd.gz.part"), "wb") as f:
+    f.write(gz[:100])
+Server.requests.clear()
+code, out = run("st")
+check(code == 1 and out[-1] == "error checksum st.pfd.gz" and len(Server.requests) == 2, "again only once",
+      f"{out} {Server.requests}")
+
+# A partial file as long as the whole one: there is no rest to ask for.
+gz = publish("fu", first)
+with open(os.path.join(dicts, "fu.pfd.gz.part"), "wb") as f:
+    f.write(gz)
+Server.requests.clear()
+code, out = run("fu")
+check(code == 0 and installed("fu") == (first, sha(first)), "full partial file", " | ".join(out))
+check([r for _, r in Server.requests] == [None], "asked for all of it", str(Server.requests))
+
+# An error keeps the partial file.
+gz = publish("ke", first)
+del Server.files["/languages-1/ke.pfd.gz"]
+with open(os.path.join(dicts, "ke.pfd.gz.part"), "wb") as f:
+    f.write(gz[:100])
+code, out = run("ke")
+check(code == 1 and open(os.path.join(dicts, "ke.pfd.gz.part"), "rb").read() == gz[:100],
+      "partial file kept after an error", " | ".join(out))
+
 # Not found, too short, not listed.
 publish("nf", first, path="/elsewhere/nf.pfd.gz")
 del Server.files["/elsewhere/nf.pfd.gz"]
 code, out = run("nf")
 check(code == 1 and out[-1].startswith("error network"), "not found", " | ".join(out))
+gz = Server.files["/elsewhere/nf.pfd.gz"] = gzip.compress(first, mtime=0)
+code, out = run("nf")
+check(code == 0 and installed("nf") == (first, sha(first)), "found later: the error page isn't in the file", " | ".join(out))
 gz = publish("sh", first)
 publish("sh", first, size=len(gz) + 10, gz_hash=sha(gz))
 code, out = run("sh")

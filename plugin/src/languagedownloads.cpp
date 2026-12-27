@@ -26,6 +26,7 @@ QVariantMap LanguageDownloads::jobs() const
         out.insert(code, QVariantMap{{QStringLiteral("state"), QStringLiteral("queued")}});
     if (!m_current.isEmpty())
         out.insert(m_current, QVariantMap{{QStringLiteral("state"), m_job.state()},
+                                          {QStringLiteral("error"), m_job.error()},
                                           {QStringLiteral("received"), m_job.received()},
                                           {QStringLiteral("total"), m_job.total()}});
     return out;

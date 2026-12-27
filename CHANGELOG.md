@@ -50,6 +50,7 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 - Every dictionary but the Chinese one has an update for this, 2 to 7 MB
   each, under *Updates* in *Typing languages*; Greek's also knows a few more
   next words.
+- *Updates* lists only the languages that are on.
 
 ### Fixed
 

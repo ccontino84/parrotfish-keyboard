@@ -133,8 +133,8 @@ Ukrainian),
 the settings is used instead of the package's.
 
 **Upgrading** works the same way: install the new RPM over the old one.
-A language with a newer dictionary is listed under *Updates* in *Typing
-languages*, and the suggestion bar says so.
+A language that is on and has a newer dictionary is listed under *Updates*
+in *Typing languages*.
 Your settings and learned words are kept. Voice input is part of the
 keyboard since 1.4: the update replaces the old voice package by itself.
 

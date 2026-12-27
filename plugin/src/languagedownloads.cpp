@@ -44,15 +44,6 @@ void LanguageDownloads::download(const QString &code)
         emit changed();
 }
 
-void LanguageDownloads::updateAll()
-{
-    for (const QVariant &v : Languages::instance().all()) {
-        const QVariantMap l = v.toMap();
-        if (l.value(QStringLiteral("update")).toBool())
-            download(l.value(QStringLiteral("code")).toString());
-    }
-}
-
 void LanguageDownloads::cancel(const QString &code)
 {
     m_failed.remove(code);

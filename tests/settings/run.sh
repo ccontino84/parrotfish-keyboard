@@ -48,8 +48,8 @@ cp "$SRC/data/chinese.json" "$TMP/data/"
 mkdir -p "$TMP/home/.local/share/parrotfish-keyboard/dictionaries/zh-Hans"
 export PARROTFISH_CJK_HELPER=/bin/true
 export PARROTFISH_TEST_CHINESE="$TMP/home/.local/share/parrotfish-keyboard/dictionaries/zh-Hans"
-# A downloader that only leaves the version file: chinese DIR.
-printf '#!/bin/sh\nmkdir -p "$2" && echo chinese-test > "$2/version"\n' > "$TMP/downloader"
+# A downloader that only leaves the version file: chinese DIR; a language's never ends.
+printf '#!/bin/sh\nif [ $1 = language ]; then echo "progress 1 2"; exec sleep 60; fi\nmkdir -p "$2" && echo chinese-test > "$2/version"\n' > "$TMP/downloader"
 chmod +x "$TMP/downloader"
 export PARROTFISH_DOWNLOADER="$TMP/downloader"
 # What the Chinese helper would have learned: its count.

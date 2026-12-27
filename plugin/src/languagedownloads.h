@@ -25,8 +25,6 @@ public:
     QVariantMap jobs() const;
 
     Q_INVOKABLE void download(const QString &code);
-    // Every installed language with an update.
-    Q_INVOKABLE void updateAll();
     // Stops or unqueues it; a failed one is forgotten.
     Q_INVOKABLE void cancel(const QString &code);
     // Deletes the downloaded dictionary (the package's stays).

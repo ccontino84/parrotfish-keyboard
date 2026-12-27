@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //
 // The typing languages: the ones on the phone (from a language package or
-// downloaded) switched on or off (InstalledRow.qml), their updates, and
-// the ones to download (LanguageDownloads, LanguageGetItem.qml); the
+// downloaded) switched on or off (InstalledRow.qml), the updates of those
+// that are on, and the ones to download (LanguageDownloads, LanguageGetItem.qml); the
 // pinyin data with them (ChineseData, ChineseGetItem.qml).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -35,6 +35,13 @@ Page {
             n += Languages.all[i].script === script && Languages.all[i][key] ? 1 : 0
         return n
     }
+    function offersUpdate(l) {
+        var job = LanguageDownloads.jobs[l.code]
+        return l.update && (typed.indexOf(l.code) >= 0 || (!!job && running(job.state)))
+    }
+    function running(state) {
+        return state !== "" && state !== "failed"
+    }
     function downloadable(l) {
         return !l.installed && l.size > 0
     }
@@ -51,13 +58,14 @@ Page {
     // The pinyin data (Chinese input installed), not part of Languages.
     readonly property bool chineseToGet: ChineseData.installed && !ChineseData.ready
     readonly property bool pinyinOn: typing.scriptsOn.indexOf("Hans") >= 0
-    readonly property int updateCount: _count("update", true) + (ChineseData.update ? 1 : 0)
-    readonly property real updateBytes: {
-        var n = ChineseData.update ? ChineseData.downloadSize : 0
-        for (var i = 0; i < Languages.all.length; ++i)
-            n += Languages.all[i].update ? Languages.all[i].size : 0
-        return n
-    }
+    readonly property bool chineseOn: pinyinOn && !typing.isOff("Hans")
+    // The updates offered: only of what is on, or of one turned off while
+    // it downloads (its row has the ✕).
+    readonly property var updates: Languages.all.filter(offersUpdate)
+    readonly property bool chineseUpdate: ChineseData.update && (chineseOn || running(ChineseData.state))
+    readonly property int updateCount: updates.length + (chineseUpdate ? 1 : 0)
+    readonly property real updateBytes: updates.reduce(function(n, l) { return n + l.size },
+                                                       chineseUpdate ? ChineseData.downloadSize : 0)
     // Indexes into Languages.all: the system language first.
     readonly property var order: {
         var first = [], rest = []
@@ -113,8 +121,8 @@ Page {
                 text: page.mobileData ? qsTr("Update all on mobile data (%1 MB)").arg(page.megabytes(page.updateBytes))
                                       : qsTr("Update all (%1 MB)").arg(page.megabytes(page.updateBytes))
                 onClicked: {
-                    LanguageDownloads.updateAll()
-                    if (ChineseData.update)
+                    page.updates.forEach(function(l) { LanguageDownloads.download(l.code) })
+                    if (page.chineseUpdate)
                         ChineseData.download()
                 }
             }
@@ -159,13 +167,13 @@ Page {
                 LanguageGetItem {
                     languagesPage: page
                     language: Languages.all[index]
-                    visible: language.update
+                    visible: page.offersUpdate(language)
                 }
             }
 
             ChineseGetItem {
                 languagesPage: page
-                visible: ChineseData.update
+                visible: page.chineseUpdate
             }
 
             // An alphabet's languages on the phone, switched on or off.
@@ -277,7 +285,7 @@ Page {
                 visible: ChineseData.installed && ChineseData.ready
                 code: ChineseData.code
                 name: ChineseData.name
-                on: layoutOn && !typing.isOff("Hans")
+                on: page.chineseOn
                 layoutOn: page.pinyinOn
                 packaged: ChineseData.packaged
                 downloaded: ChineseData.downloaded

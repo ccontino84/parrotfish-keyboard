@@ -433,7 +433,7 @@ Item {
         function test_languagesPage() {
             var p = load("ParrotfishLanguages.qml")
             // The Keyboards key unread: every alphabet with a language installed.
-            compare(headers(p), ["Updates", "Latin", "Cyrillic", "Download"])
+            compare(headers(p), ["Latin", "Cyrillic", "Download"])
             compare(p.typed.join(" "), "en", "Cyrillic: none on unless the system's")
             verify(row(p, "en") && row(p, "en").on, "en"); verify(row(p, "ru") && !row(p, "ru").on, "ru"); verify(row(p, "it") && !row(p, "it").on, "it")
             verify(byLabel(p, "Tap a language to turn it on.") !== null, "Cyrillic, none on")
@@ -478,7 +478,7 @@ Item {
 
             // Keyboards: the Greek layout on, the Cyrillic one off.
             Dconf.values = {"/sailfish/text_input/enabled_layouts": ["en.qml", "parrotfish.qml", "parrotfish_greek.qml"]}
-            compare(headers(p), ["Updates", "Latin", "Cyrillic", "Greek", "Download"])
+            compare(headers(p), ["Latin", "Cyrillic", "Greek", "Download"])
             verify(byLabel(p, "Turn on Auto (Кириллица) in Keyboards to type these.") !== null)
             verify(byLabel(p, "No languages yet: download one below.") !== null, "Greek")
             verify(!row(p, "ru").on, "Cyrillic off: its languages too")
@@ -501,9 +501,21 @@ Item {
 
         function test_updates() {
             var p = load("ParrotfishLanguages.qml")
-            verify(row(p, "de", true) !== null, "de's update")
             verify(row(p, "de").downloadUsed, "tried first, though not this release's")
+            verify(!row(p, "de").on && row(p, "de", true) === null, "off: no update offered")
+            compare([p.updateCount, p.updateBytes], [0, 0])
+            row(p, "de").clicked(null)
+            verify(row(p, "de", true) !== null, "on: de's update")
             compare(p.updateCount, 1)
+            verify(p.updateBytes > 1000000, p.updateBytes)
+            compare(headers(p)[0], "Updates")
+            LanguageDownloads.download("de")
+            row(p, "de").clicked(null)
+            verify(!row(p, "de").on && row(p, "de", true).busy, "off while it downloads: still there, to stop it")
+            row(p, "de", true).cancel()
+            verify(row(p, "de", true) === null, "stopped: gone")
+            Dconf.values = {"/apps/parrotfish-keyboard/languages": "de", "/sailfish/text_input/enabled_layouts": ["parrotfish_greek.qml"]}
+            compare(p.updateCount, 0, "its layout off")
             p.destroy()
         }
 
@@ -645,6 +657,7 @@ Item {
             chinese.clicked(null)
             compare(Dconf.values["/apps/parrotfish-keyboard/languages"], "-Hans")
             verify(!chinese.on)
+            compare(p.updateCount, 0, "off: no update offered")
             compare(byLabel(t, "Typing languages").value, "English")
             row(p, "it").clicked(null)
             compare(Dconf.values["/apps/parrotfish-keyboard/languages"], "en it -Hans", "another language: still off")
